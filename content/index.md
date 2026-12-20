@@ -50,9 +50,9 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 ## 🐳 容器實作（Docker）
 
-在 Codespaces 練 Docker，動作 01～40。分類：[[tags/虛擬化/Docker|虛擬化/Docker]]
+在 Codespaces 練 Docker，動作 01～50。分類：[[tags/虛擬化/Docker|虛擬化/Docker]]
 
-- [[容器實作紀錄總覽]]：Docker 容器實作 1-1～4-2 的目錄、指令整理和踩過的坑
+- [[容器實作紀錄總覽]]：Docker 容器實作 1-1～5-3 的目錄、指令整理和踩過的坑
 - [[容器 1-1 建立環境與確認 Docker]]：在 Codespaces 準備好環境，拉一個映像檔、執行一次、再清掉容器
 - [[容器 1-2 啟動、停止並重啟 nginx 網站]]：用一行指令開一個 nginx 網站，練習停止和重新啟動容器
 - [[容器 2-1 檢查 nginx 容器並修改首頁]]：看容器的日誌、進到容器裡面，把預設首頁改成施工頁
@@ -61,6 +61,20 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[容器 3-2 建置快取、dockerignore 與正式版 v2]]：v1 有 1.53 GB，改用 nginx 只送靜態網頁後，v2 剩 105 MB
 - [[容器 4-1 把映像檔推上 Docker Hub]]：把 v2 推上 Docker Hub，再用一台空白環境下載下來跑，模擬交付給同事
 - [[容器 4-2 用 compose 管理寫作環境]]：把一長串 docker run 的參數寫進 compose.yaml，一行指令啟動和收掉
+- [[容器 5-1 從零寫 Dockerfile，單階段到多階段建置]]：自己寫 Dockerfile：v1 只把原文丟給 nginx，v2 用多階段建置先跑 Quartz 再交給 nginx
+- [[容器 5-3 用 compose 讓兩個服務互相找到]]：網站和檢查服務放進同一份 compose，用服務名稱互相連線，再停站、復站看檢查結果怎麼變
+
+## 📈 監控實作（Prometheus）
+
+用 Prometheus 監控 nginx 網站、設定告警，動作 01～29。分類：[[tags/雲端|雲端]]
+
+- [[監控實作紀錄總覽]]：Prometheus 監控實作 1-1～3-2 的目錄、整個架構和用到的查詢
+- [[監控 1-1 開好練習網站，看懂哪裡可以被監控]]：用範本建 repo、在 Codespaces 開 nginx 網站，先讀懂 compose.yaml
+- [[監控 1-2 讓網站自己報出狀態數字]]：nginx 開 8081 的內部狀態頁，加上 exporter 翻成 Prometheus 看得懂的格式
+- [[監控 2-1 讓 Prometheus 每 5 秒記下網站狀態]]：寫 prometheus.yml、把 Prometheus 加進 compose，到 Target health 確認抓到
+- [[監控 2-2 用查詢和圖看出網站有多忙]]：查 nginx_up 和請求數，用 rate 換算每秒請求數，畫成圖
+- [[監控 3-1 網站掛了，不用等客訴就知道]]：nginx_up 變 0 持續 30 秒就告警，停掉網站看 PENDING、FIRING 再救回來
+- [[監控 3-2 流量暴增，第一時間發現]]：每秒請求數超過 5 就告警，用 while 迴圈製造流量看告警升起來再退下去
 
 ## ☁️ 雲端與 DevOps
 
