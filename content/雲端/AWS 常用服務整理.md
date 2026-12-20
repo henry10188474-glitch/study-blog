@@ -1,0 +1,135 @@
+---
+title: AWS 常用服務整理
+date: 2026-12-20
+tags:
+  - 雲端
+description: "AWS 最常用的服務照用途分類：運算、儲存、網路、資料庫、帳號權限、監控、容器，附 GCP 和 Azure 的對照"
+draft: false
+---
+
+> [!abstract] 這篇在整理什麼
+> AWS 的服務有好幾百個，名字又很像。這篇只挑最常用的，照「拿來做什麼」分類，最後附上 GCP、Azure 對應的名字，換一家雲也找得到。
+
+## 一、運算：讓程式跑起來
+
+- **EC2（Elastic Compute Cloud）**：租一台虛擬機，自己選作業系統、CPU、記憶體。屬於 IaaS。
+
+- **Auto Scaling**：照負載自動加開或關掉 EC2，例如 CPU 超過 70% 就多開一台。
+
+- **ELB（Elastic Load Balancing）**：負載平衡器，把進來的流量平均分給後面好幾台機器。其中 ALB 看 HTTP 網址分流，NLB 處理 TCP/UDP。
+
+- **Lambda**：Serverless，上傳一段程式，有事件（例如有人上傳檔案、有 HTTP 請求）才執行，照執行時間收費。
+
+- **Elastic Beanstalk**：PaaS，把程式丟上去，它幫你開 EC2、負載平衡、Auto Scaling。
+
+## 二、儲存：把檔案放好
+
+| 服務 | 類型 | 像什麼 | 用在哪 |
+|---|---|---|---|
+| S3 | 物件儲存 | 無限大的網路硬碟，一個檔案一個網址 | 圖片、備份、靜態網站 |
+| EBS | 區塊儲存 | 插在 EC2 上的硬碟 | EC2 的系統碟、資料碟 |
+| EFS | 檔案儲存 | 很多台 EC2 可以一起掛的共用資料夾 | 共用檔案 |
+
+> [!warning] S3 權限
+> S3 的檔案預設是私有的。新聞上常看到的「資料外洩」，很多都是有人把 S3 設成公開。對照 [[雲端運算的服務模式與部署模式|責任分擔模型]]，這是使用者自己的責任。
+
+## 三、網路：機器之間怎麼連
+
+- **VPC（Virtual Private Cloud）**：在雲端圈出一塊自己的私有網路，自己決定 IP 範圍（例如 `10.0.0.0/16`）。
+
+- **子網路（Subnet）**：VPC 再切小，切法跟 [[3-1 VLAN 與子網路切割|子網路切割]] 一樣。能直接連網際網路的叫公有子網路，連不到的叫私有子網路（資料庫通常放這裡）。
+
+- **Internet Gateway**：VPC 對外的大門，公有子網路要靠它上網。
+
+- **NAT Gateway**：讓私有子網路的機器可以「出去」下載更新，但外面連不進來。
+
+- **安全群組（Security Group）**：綁在 EC2 上的防火牆，只寫「允許」的規則，而且會記住連線狀態（有狀態，回應的封包自動放行）。
+
+- **網路 ACL（NACL）**：綁在子網路上的防火牆，可以寫允許和拒絕，不記狀態（無狀態，進出都要各寫一條）。
+
+- **Route 53**：DNS 服務，把網域名稱對應到 IP。
+
+- **CloudFront**：CDN，把網站內容快取到世界各地的節點，讓使用者從最近的地方拿。
+
+```mermaid
+flowchart LR
+  U[使用者] --> IGW[Internet Gateway]
+  subgraph VPC 10.0.0.0/16
+    subgraph 公有子網路
+      ALB[負載平衡器] --> EC2a[EC2]
+      ALB --> EC2b[EC2]
+      NAT[NAT Gateway]
+    end
+    subgraph 私有子網路
+      DB[(RDS 資料庫)]
+    end
+    EC2a --> DB
+    EC2b --> DB
+  end
+  IGW --> ALB
+```
+
+## 四、資料庫
+
+- **RDS**：託管的關聯式資料庫（MySQL、PostgreSQL 等），備份、更新、故障切換 AWS 幫你處理。
+
+- **DynamoDB**：NoSQL 的鍵值資料庫，不用管伺服器，讀寫很快。
+
+- **ElastiCache**：放在記憶體裡的快取（Redis 等），讓常用的資料不用每次都去查資料庫。
+
+## 五、帳號和權限：IAM
+
+**IAM（Identity and Access Management）** 管「誰可以做什麼」，是最重要、也最容易設錯的服務。
+
+- **使用者（User）**：一個人或一支程式的帳號。
+
+- **群組（Group）**：把權限一樣的使用者放在一起，權限設在群組上。
+
+- **角色（Role）**：給「服務」用的身分。例如讓 EC2 可以讀 S3，就給 EC2 一個角色，不要把金鑰寫在程式裡。
+
+- **政策（Policy）**：一份 JSON，寫允許或拒絕哪些動作。
+
+> [!tip] 幾個一定要做的
+> - **根帳號（root）不要拿來日常使用**，開好 MFA 之後就收起來。
+> - **最小權限原則**：只給剛好夠用的權限，不要一開始就給 `AdministratorAccess`。
+> - 金鑰不要推上 GitHub，推上去了要先作廢，順序可以看 [[實作 5-2 不小心推出敏感檔案時的補救]]。
+
+## 六、監控和紀錄
+
+- **CloudWatch**：看 CPU、流量這些指標、收日誌、設告警。概念跟 [[監控實作紀錄總覽|Prometheus]] 很像，只是 AWS 幫你架好了。
+
+- **CloudTrail**：記錄「誰在什麼時候對帳號做了什麼操作」，出事的時候查是誰改的。
+
+## 七、容器相關
+
+- **ECR**：放映像檔的倉庫，跟 Docker Hub 一樣的角色，只是在 AWS 裡面。
+
+- **ECS**：AWS 自己的容器管理服務。
+
+- **EKS**：AWS 託管的 Kubernetes，詳細看 [[Kubernetes 入門，架構和為什麼需要它]]。
+
+- **Fargate**：搭配 ECS 或 EKS，連跑容器的機器都不用管。
+
+## 八、三家雲端對照
+
+| 用途 | AWS | GCP | Azure |
+|---|---|---|---|
+| 虛擬機 | EC2 | Compute Engine | Virtual Machines |
+| 物件儲存 | S3 | Cloud Storage | Blob Storage |
+| 私有網路 | VPC | VPC | Virtual Network |
+| 關聯式資料庫 | RDS | Cloud SQL | Azure SQL Database |
+| Serverless | Lambda | Cloud Functions | Azure Functions |
+| 託管 Kubernetes | EKS | GKE | AKS |
+| 映像檔倉庫 | ECR | Artifact Registry | Container Registry |
+| 監控 | CloudWatch | Cloud Monitoring | Azure Monitor |
+| 帳號權限 | IAM | IAM | Entra ID + RBAC |
+| DNS | Route 53 | Cloud DNS | Azure DNS |
+
+> [!note] 價錢和名稱會變
+> 雲端服務更新很快，名稱和收費方式都有可能改。真的要用之前，以官方文件為準。
+
+## 相關筆記
+
+- [[雲端運算的服務模式與部署模式]]
+- [[監控的三種資料，指標、日誌、追蹤]]
+- [[Kubernetes 入門，架構和為什麼需要它]]

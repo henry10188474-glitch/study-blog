@@ -64,6 +64,15 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[容器 5-1 從零寫 Dockerfile，單階段到多階段建置]]：自己寫 Dockerfile：v1 只把原文丟給 nginx，v2 用多階段建置先跑 Quartz 再交給 nginx
 - [[容器 5-3 用 compose 讓兩個服務互相找到]]：網站和檢查服務放進同一份 compose，用服務名稱互相連線，再停站、復站看檢查結果怎麼變
 
+## ☸️ 容器與 Kubernetes
+
+觀念整理，建議照順序讀。分類：[[tags/虛擬化|虛擬化]]
+
+- [[虛擬機和容器差在哪]]：架構差異、Hypervisor 的兩種類型，以及容器靠 namespace 和 cgroup 做到隔離
+- [[Kubernetes 入門，架構和為什麼需要它]]：Docker 管一台、K8s 管一群：期望狀態、自我修復、控制平面和工作節點
+- [[Kubernetes 常用物件和 kubectl 指令]]：Pod、Deployment、Service、Ingress、ConfigMap、Secret，一份 nginx 的 YAML 和常用指令
+- [[從 Docker Compose 到 Kubernetes]]：compose 的每個設定在 K8s 對應什麼，拿容器 5-3 改寫成 K8s 的 YAML
+
 ## 📈 監控實作（Prometheus）
 
 用 Prometheus 監控 nginx 網站、設定告警，動作 01～29。分類：[[tags/雲端|雲端]]
@@ -80,6 +89,9 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 分類：[[tags/雲端|雲端]]
 
+- [[雲端運算的服務模式與部署模式]]：IaaS、PaaS、SaaS、FaaS 差在哪，雲端廠商和自己各要管什麼，以及公有雲、混合雲和區域、可用區
+- [[AWS 常用服務整理]]：AWS 常用服務照用途分類：運算、儲存、網路、資料庫、IAM、監控、容器，附 GCP 和 Azure 對照
+- [[監控的三種資料，指標、日誌、追蹤]]：指標、日誌、追蹤各回答什麼問題，Prometheus 的拉取模式和要先盯哪些數字
 - [[DevOps]]：用傳統工廠接單到出貨的流程，對照 DevOps 從寫程式到上線的軟體生產流程
 - [[DevOps 課堂白板圖解]]：把老師的 10 張白板改畫成流程圖：Git、GitHub Actions、Docker、Compose、部落格發布、存取授權和兩條上線路線
 
