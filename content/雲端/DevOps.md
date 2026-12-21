@@ -26,7 +26,7 @@ DevOps 就是把這兩邊接起來，從寫程式到上線變成一條生產線�
 | 倉庫集中放料 | 程式碼放進共享儲存庫 | [[GitHub]]、GitLab |
 | 品管檢驗 | 自動測試（單元測試、整合測試） | [[GitHub Actions]] |
 | 包裝成成品、入庫 | 打包成執行檔／映像檔存起來 | [[Docker Registry]] |
-| 物流配送給客戶 | 安裝部署到正式環境 | [[AWS]]、Linux 主機 |
+| 物流配送給客戶 | 安裝部署到正式環境 | [[AWS 常用服務整理|AWS]]、Linux 主機 |
 
 ## CI/CD 是哪一段
 
@@ -51,5 +51,5 @@ DevOps 就是把這兩邊接起來，從寫程式到上線變成一條生產線�
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 相關筆記
 
-- 概念：[[DevOps概念|DevOps]]、[[GitHub]]、[[GitHub Actions]]、[[Docker Registry]]、[[AWS]]
+- 概念：[[DevOps概念|DevOps]]、[[GitHub]]、[[GitHub Actions]]、[[Docker Registry]]、[[AWS 常用服務整理|AWS]]
 %% AI 管理區：結束 %%

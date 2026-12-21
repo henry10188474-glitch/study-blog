@@ -84,13 +84,13 @@ AH、ESP 是 IP Protocol 編號，不是 TCP／UDP Port。記法：**AH 不加�
 
 ## Cisco 和 AWS 的差別
 
-- **觀念一樣**：[[AWS]] Site-to-Site VPN 也是用 IKE 協商、IPSec 加密，上面的觀念都適用
+- **觀念一樣**：[[AWS 常用服務整理|AWS]] Site-to-Site VPN 也是用 IKE 協商、IPSec 加密，上面的觀念都適用
 - **設定方式不同**：Cisco 是在 Router 上打指令；AWS 是在 Console 上建立連線、勾選選項
 - **演算法比較新**：AWS 加密只能選 AES 系列，沒有 DES、3DES；講義 LAB 用的舊參數（例如 DH Group 2）只是上課練習用，實際環境要選比較新的
 
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 相關筆記
 
-- 概念：[[VPN概念|VPN]]、[[AWS]]
+- 概念：[[VPN概念|VPN]]、[[AWS 常用服務整理|AWS]]
 - 相關文章：[[DevOps]]（雲端環境同樣會用到 AWS）
 %% AI 管理區：結束 %%
