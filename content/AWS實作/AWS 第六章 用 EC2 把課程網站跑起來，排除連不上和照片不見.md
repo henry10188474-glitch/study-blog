@@ -1,5 +1,5 @@
 ---
-title: AWS 3-2 用 EC2 把課程網站跑起來，排除連不上和照片不見
+title: AWS 第六章 用 EC2 把課程網站跑起來，排除連不上和照片不見
 date: 2026-12-21
 tags:
   - 實作
@@ -8,8 +8,8 @@ description: "建 IAM 角色讓 EC2 讀 S3，用 User Data 開機自動裝好網
 draft: false
 ---
 
-> [!abstract] 這節在做什麼
-> 把課程網站放到 [[AWS 常用服務整理|EC2]] 上，讓外面的人用瀏覽器打得開，而且課堂照片要從 S3 同步過來。這節我卡了兩次，後半段是排查紀錄。
+> [!abstract] 這章在做什麼
+> 把課程網站放到 [[AWS 常用服務整理|EC2]] 上，讓外面的人用瀏覽器打得開，而且課堂照片要從 S3 同步過來。這章我卡了兩次，後半段是排查紀錄。對照講義第六章。
 
 ## 一、建 IAM 角色，讓 EC2 可以讀 S3
 
@@ -23,19 +23,19 @@ draft: false
 
 4. 角色名字取 `course-site-role`，確認信任政策是允許 EC2 來扮演這個角色。
 
-![[附件/實作/aws3-2/01-iam角色清單.jpg]]
+![[附件/實作/aws-ch6/01-iam角色清單.jpg]]
 *圖 1　IAM 角色清單，按建立角色*
 
-![[附件/實作/aws3-2/02-信任實體ec2.jpg]]
+![[附件/實作/aws-ch6/02-信任實體ec2.jpg]]
 *圖 2　可信實體選 AWS 服務、EC2*
 
-![[附件/實作/aws3-2/03-s3唯讀政策.jpg]]
+![[附件/實作/aws-ch6/03-s3唯讀政策.jpg]]
 *圖 3　勾 AmazonS3ReadOnlyAccess*
 
-![[附件/實作/aws3-2/04-角色名稱.jpg]]
+![[附件/實作/aws-ch6/04-角色名稱.jpg]]
 *圖 4　角色名稱和信任政策*
 
-![[附件/實作/aws3-2/05-角色建好.jpg]]
+![[附件/實作/aws-ch6/05-角色建好.jpg]]
 *圖 5　course-site-role 建好了*
 
 ## 二、第一次開 EC2（失敗）
@@ -48,32 +48,32 @@ draft: false
 
 4. User Data 貼上講義的啟動腳本：裝 Docker 和 Git、下載課程網站、從 S3 同步照片。
 
-![[附件/實作/aws3-2/06-第一次ami與類型.jpg]]
+![[附件/實作/aws-ch6/06-第一次ami與類型.jpg]]
 *圖 6　Amazon Linux 2023、t3.micro*
 
-![[附件/實作/aws3-2/07-選到private1.jpg]]
+![[附件/實作/aws-ch6/07-選到private1.jpg]]
 *圖 7　子網路選到 private1（問題在這）*
 
-![[附件/實作/aws3-2/08-iam設定檔.jpg]]
+![[附件/實作/aws-ch6/08-iam設定檔.jpg]]
 *圖 8　IAM 設定檔選 course-site-role*
 
-![[附件/實作/aws3-2/09-user-data.jpg]]
+![[附件/實作/aws-ch6/09-user-data.jpg]]
 *圖 9　貼上啟動腳本*
 
 啟動成功，執行個體也在跑，但摘要上看得到它還是在 private1。
 
-![[附件/實作/aws3-2/10-啟動成功.jpg]]
+![[附件/實作/aws-ch6/10-啟動成功.jpg]]
 *圖 10　啟動成功*
 
-![[附件/實作/aws3-2/11-還在private1.jpg]]
+![[附件/實作/aws-ch6/11-還在private1.jpg]]
 *圖 11　摘要顯示在 private1*
 
 > [!failure] 為什麼選到 private1 就連不到
-> 就算「自動分配公有 IP」有開，private1 的路由表只有 `10.0.0.0/16 → local`，沒有往網際網路閘道的路（[[AWS 1-5 核對網站要用的 VPC 和安全群組]] 第五步）。封包回不去，瀏覽器就連不上。
+> 就算「自動分配公有 IP」有開，private1 的路由表只有 `10.0.0.0/16 → local`，沒有往網際網路閘道的路（[[AWS 第五章 核對網站要用的 VPC 和安全群組]] 第五節）。封包回不去，瀏覽器就連不上。
 
 所以我把這台終止掉，重開一台。
 
-![[附件/實作/aws3-2/12-舊主機終止.jpg]]
+![[附件/實作/aws-ch6/12-舊主機終止.jpg]]
 *圖 12　舊的那台已終止*
 
 ## 三、第二次開 EC2（開在公有子網路）
@@ -88,34 +88,34 @@ draft: false
 
 5. User Data 貼一樣的啟動腳本。
 
-![[附件/實作/aws3-2/13-名稱與標籤.jpg]]
+![[附件/實作/aws-ch6/13-名稱與標籤.jpg]]
 *圖 13　Name 和 Project 標籤*
 
-![[附件/實作/aws3-2/14-第二次ami與類型.jpg]]
+![[附件/實作/aws-ch6/14-第二次ami與類型.jpg]]
 *圖 14　AMI 和類型*
 
-![[附件/實作/aws3-2/15-改選public1.jpg]]
+![[附件/實作/aws-ch6/15-改選public1.jpg]]
 *圖 15　改選 public1、用 course-site-web 安全群組*
 
-![[附件/實作/aws3-2/16-iam設定檔.jpg]]
+![[附件/實作/aws-ch6/16-iam設定檔.jpg]]
 *圖 16　一樣掛 course-site-role*
 
-![[附件/實作/aws3-2/17-user-data.jpg]]
+![[附件/實作/aws-ch6/17-user-data.jpg]]
 *圖 17　啟動腳本（後來發現這裡貼壞了）*
 
 新主機啟動了，摘要上：正在運行、有公有 IPv4、在 public1、有掛 course-site-role。
 
-![[附件/實作/aws3-2/18-新主機啟動.jpg]]
+![[附件/實作/aws-ch6/18-新主機啟動.jpg]]
 *圖 18　新主機啟動成功*
 
-![[附件/實作/aws3-2/19-新主機摘要.jpg]]
+![[附件/實作/aws-ch6/19-新主機摘要.jpg]]
 *圖 19　新主機摘要*
 
 ## 四、排查一：網站打不開
 
 一開始用瀏覽器開，出現 `ERR_CONNECTION_TIMED_OUT`。
 
-![[附件/實作/aws3-2/20-連線逾時.jpg]]
+![[附件/實作/aws-ch6/20-連線逾時.jpg]]
 *圖 20　連線逾時*
 
 我照這個順序查：
@@ -141,7 +141,7 @@ http://<EC2 公有 IPv4>/aws-saa.html
 
 - `ut: command not found`。
 
-用 EC2 Instance Connect 連進去，打開 `/usr/local/bin/sync-photos.sh`，發現 `--output text` 被拆成兩行：第一行最後是 `--outp`，下一行才是 `ut text`。是我從 PDF 複製貼上的時候被斷行了，跟 [[AWS 1-3 在 Codespaces 檢查工程師交來的課程網站]] 的 git log 寫的是同一個問題。
+用 EC2 Instance Connect 連進去，打開 `/usr/local/bin/sync-photos.sh`，發現 `--output text` 被拆成兩行：第一行最後是 `--outp`，下一行才是 `ut text`。是我從 PDF 複製貼上的時候被斷行了，跟 [[AWS 第三章 在 Codespaces 檢查工程師交來的課程網站]] 的 git log 寫的是同一個問題。
 
 修正的步驟：
 
@@ -162,7 +162,7 @@ ls -lh /srv/course-site-photos/aws-saa/class-{01,02}.jpg
 
 重新整理 AWS 課程頁，「課堂照片」兩張都正常顯示了。左邊是課程宣傳圖，右邊是教室照片（細節打了馬賽克）。
 
-![[附件/實作/aws3-2/21-照片出現.jpg]]
+![[附件/實作/aws-ch6/21-照片出現.jpg]]
 *圖 21　兩張照片都出來了*
 
 > [!warning] 只修到這一台
@@ -182,8 +182,8 @@ ls -lh /srv/course-site-photos/aws-saa/class-{01,02}.jpg
 ## 相關文章
 
 - [[AWS 實作紀錄總覽]]
-- [[AWS 1-4 建 S3 儲存貯體，把課程照片放上雲端]]：照片的來源
-- [[AWS 1-5 核對網站要用的 VPC 和安全群組]]：public1、private1 的路由表和安全群組
-- [[AWS 1-3 在 Codespaces 檢查工程師交來的課程網站]]：git log 早就提到斷行的問題
+- [[AWS 第四章 建 S3 儲存貯體，把課程照片放上雲端]]：照片的來源
+- [[AWS 第五章 核對網站要用的 VPC 和安全群組]]：public1、private1 的路由表和安全群組
+- [[AWS 第三章 在 Codespaces 檢查工程師交來的課程網站]]：git log 早就提到斷行的問題
 - [[AWS 常用服務整理]]：EC2、IAM 那段
 %% AI 管理區：結束 %%

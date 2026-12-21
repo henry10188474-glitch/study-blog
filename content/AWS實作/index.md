@@ -1,7 +1,7 @@
 ---
 title: AWS 實作
 date: 2026-12-21
-description: "企業新事業部上雲的 AWS 實作 1-2～3-2"
+description: "企業新事業部上雲的 AWS 實作，講義第二～六章"
 ---
 
 > [!note] 這個資料夾放什麼

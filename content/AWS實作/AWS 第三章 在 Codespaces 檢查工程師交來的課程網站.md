@@ -1,5 +1,5 @@
 ---
-title: AWS 1-3 在 Codespaces 檢查工程師交來的課程網站
+title: AWS 第三章 在 Codespaces 檢查工程師交來的課程網站
 date: 2026-12-21
 tags:
   - 實作
@@ -8,7 +8,7 @@ description: "上雲之前先驗貨：看 course-site 的 Dockerfile 和 courses
 draft: false
 ---
 
-> [!abstract] 這節在做什麼
+> [!abstract] 這章在做什麼
 > 工程師把課程網站交過來了，放上 AWS 之前，先在 GitHub Codespaces 自己跑一次，確認網站真的能動。對照講義第三章第 16～25 頁。
 
 ## 一、打開課程儲存庫
@@ -17,7 +17,7 @@ draft: false
 
 接著按綠色的 Code → Codespaces → Create codespace on main，開一個雲端的開發環境。
 
-![[附件/實作/aws1-3/01-course-site儲存庫.jpg]]
+![[附件/實作/aws-ch3/01-course-site儲存庫.jpg]]
 *圖 1　course-site 儲存庫的檔案清單*
 
 > [!note] 這次沒截到
@@ -41,7 +41,7 @@ CMD ["nginx", "-g", "daemon off;"]
 
 - `EXPOSE 80`：容器裡的網站開在 80 埠。
 
-![[附件/實作/aws1-3/02-dockerfile.jpg]]
+![[附件/實作/aws-ch3/02-dockerfile.jpg]]
 *圖 2　Dockerfile*
 
 ## 三、看課程資料檔 courses.json
@@ -54,7 +54,7 @@ CMD ["nginx", "-g", "daemon off;"]
 
 - `photos`：課堂照片的路徑，例如 `photos/aws-saa/class-01.jpg`。這兩張照片之後會放到 S3。
 
-![[附件/實作/aws1-3/03-courses.json.jpg]]
+![[附件/實作/aws-ch3/03-courses.json.jpg]]
 *圖 3　courses.json，紅框是梯次和評價*
 
 ## 四、用 git log 看最新版本
@@ -67,11 +67,11 @@ git log
 
 最上面那筆就是最新的提交，可以看到作者、日期和說明。看完按 `q` 離開。
 
-![[附件/實作/aws1-3/04-git-log.jpg]]
+![[附件/實作/aws-ch3/04-git-log.jpg]]
 *圖 4　git log，最新一筆在 main 上*
 
 > [!tip] 這裡有個伏筆
-> 第二筆提交的說明有寫到：長的 list-buckets 那行指令被貼上時斷成 `--outp` 和 `ut text`，照片同步就失敗了。後來我在 [[AWS 3-2 用 EC2 把課程網站跑起來，排除連不上和照片不見]] 真的遇到一模一樣的問題。
+> 第二筆提交的說明有寫到：長的 list-buckets 那行指令被貼上時斷成 `--outp` 和 `ut text`，照片同步就失敗了。後來我在 [[AWS 第六章 用 EC2 把課程網站跑起來，排除連不上和照片不見]] 真的遇到一模一樣的問題。
 
 ## 五、建置映像檔
 
@@ -83,7 +83,7 @@ docker build -t coures-site .
 
 最後的 `.` 是「用目前這個資料夾」的意思。畫面會跑過載入 Dockerfile、下載 nginx、複製設定和網頁這幾步。
 
-![[附件/實作/aws1-3/05-docker-build.jpg]]
+![[附件/實作/aws-ch3/05-docker-build.jpg]]
 *圖 5　docker build*
 
 > [!warning] 標籤打錯了
@@ -101,41 +101,41 @@ docker run --rm -p 8080:80 coures-site
 
 看到 `start worker processes` 就代表 nginx 起來了。
 
-![[附件/實作/aws1-3/06-docker-run.jpg]]
+![[附件/實作/aws-ch3/06-docker-run.jpg]]
 *圖 6　nginx 啟動*
 
 ## 七、在瀏覽器看課程列表
 
 到 Codespaces 的 Ports 分頁，按 8080 那一列的地球圖示打開預覽。網頁出現 AWS 和 GCP 兩個課程入口就對了。
 
-![[附件/實作/aws1-3/07-課程列表.jpg]]
+![[附件/實作/aws-ch3/07-課程列表.jpg]]
 *圖 7　課程列表*
 
 ## 八、停止容器
 
 回到跑 Docker 的終端機按 `Ctrl+C`。nginx 收到 SIGINT 之後結束，工作程序的結束碼是 0，然後回到命令提示字元。
 
-![[附件/實作/aws1-3/08-ctrlc停止.jpg]]
+![[附件/實作/aws-ch3/08-ctrlc停止.jpg]]
 *圖 8　Ctrl+C 停掉容器*
 
 ## 九、刪掉這次的 Codespace
 
 驗完就沒用了，留著會一直吃 GitHub 的免費額度。到 GitHub 的 Codespaces 清單，先確認這個環境顯示 No changes（沒有沒存的修改），再按「⋯」→ Delete，在視窗裡按 Delete 確認。
 
-![[附件/實作/aws1-3/09-刪除codespace.jpg]]
+![[附件/實作/aws-ch3/09-刪除codespace.jpg]]
 *圖 9　確認是 No changes 再刪*
 
 上面出現 deleted 的通知，清單裡也沒有這次的環境了。
 
-![[附件/實作/aws1-3/10-已刪除.jpg]]
+![[附件/實作/aws-ch3/10-已刪除.jpg]]
 *圖 10　Codespace 已刪除*
 
 %% AI 管理區：開始 %%
 ## 相關文章
 
 - [[AWS 實作紀錄總覽]]
-- [[AWS 1-2 邀請團隊成員，跟工程師共用同一個專案]]：上一節
-- [[AWS 1-4 建 S3 儲存貯體，把課程照片放上雲端]]：下一節
+- [[AWS 第二章 邀請團隊成員，跟工程師共用同一個專案]]：上一節
+- [[AWS 第四章 建 S3 儲存貯體，把課程照片放上雲端]]：下一節
 - [[容器 3-1 查看 Dockerfile 並建置映像檔]]：之前練過 Dockerfile 和 build
 - [[容器 1-2 啟動、停止並重啟 nginx 網站]]：之前練過 docker run -p
 %% AI 管理區：結束 %%
