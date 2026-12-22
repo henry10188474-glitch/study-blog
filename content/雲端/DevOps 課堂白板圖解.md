@@ -763,4 +763,5 @@ volumes:
 
 - [[DevOps]]
 - 概念：[[DevOps概念|DevOps]]、[[GitHub]]、[[GitHub Actions]]、[[Docker Registry]]
+- [[AWS 課堂白板圖解]]：AWS 課的白板，部署到 EC2 那張可以跟這篇對照
 %% AI 管理區：結束 %%
