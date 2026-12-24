@@ -142,4 +142,6 @@ flowchart LR
 - [[AWS 第五章 核對網站要用的 VPC 和安全群組]]：VPC、子網路、安全群組
 - [[AWS 第六章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]：IAM 角色、EC2
 - [[AWS 課堂白板圖解]]：老師白板上的 EC2、VPC、CloudWatch 流程圖
+- [[AWS 第七章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]、[[AWS 第八章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]：CloudWatch、SNS
+- [[AWS 第九章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]：CloudTrail
 %% AI 管理區：結束 %%

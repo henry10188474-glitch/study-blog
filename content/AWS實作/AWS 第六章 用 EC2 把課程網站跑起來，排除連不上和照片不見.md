@@ -186,4 +186,5 @@ ls -lh /srv/course-site-photos/aws-saa/class-{01,02}.jpg
 - [[AWS 第五章 核對網站要用的 VPC 和安全群組]]：public1、private1 的路由表和安全群組
 - [[AWS 第三章 在 Codespaces 檢查工程師交來的課程網站]]：git log 早就提到斷行的問題
 - [[AWS 常用服務整理]]：EC2、IAM 那段
+- [[AWS 第七章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]：下一章
 %% AI 管理區：結束 %%
