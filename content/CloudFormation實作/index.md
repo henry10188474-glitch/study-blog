@@ -1,0 +1,8 @@
+---
+title: CloudFormation 實作
+date: 2026-12-25
+description: "用 CloudFormation 範本管理 AWS 資源的實作紀錄"
+---
+
+> [!note] 這個資料夾放什麼
+> 用 CloudFormation 把 S3、VPC 這些資源寫成一份範本來建，再練習用變更集安全地改設定、用漂移偵測抓出手動修改。照單元順序看，做完一個單元放一篇。

@@ -23,6 +23,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[容器與 Kubernetes/index\|☸️ 容器與 Kubernetes]] | 容器和 K8s 觀念 | 7 |
 | [[監控實作/index\|📈 監控實作]] | Prometheus 實作 | 7 |
 | [[AWS實作/index\|🚀 AWS 實作]] | AWS 上雲實作 | 11 |
+| [[CloudFormation實作/index\|🧱 CloudFormation 實作]] | 用範本建 AWS 資源 | 2 |
 | [[暖身賽/index\|🎮 暖身賽]] | Luanti 伺服器維運 | 2 |
 | [☁️ 雲端與 DevOps](./雲端/) | 雲端觀念、白板圖解、流程圖 | 10 |
 
@@ -118,6 +119,13 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[AWS 第八章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]：裝 CloudWatch Agent 收 Log 和記憶體，錯誤次數太多就寄信
 - [[AWS 第九章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]：故意刪掉 80 埠規則，用 AWS assistant 和 CloudTrail 查出原因
 - [[AWS 第十章 收尾清理，把課程資源刪乾淨]]：照順序把 EC2、VPC、S3、日誌和角色刪乾淨
+
+## 🧱 CloudFormation 實作
+
+用範本建 AWS 資源（IaC），照 CloudFormation 講義的單元做。分類：[[tags/實作|實作]]
+
+- [[CloudFormation 單元一 第一次部署，用一份範本建出 S3 和 VPC]]：上傳範本一次建出 S3 和整套 VPC，檢查 4 筆輸出，用 Template studio 看 10 項資源
+- [[CloudFormation 單元二 用變更集開版本控制，再用漂移偵測抓出手動修改]]：用變更集預覽並幫 S3 開版本控制，手動暫停後用漂移偵測抓出 MODIFIED，改回來恢復 IN_SYNC
 
 ## 🎮 暖身賽（Luanti 遊戲伺服器維運）
 
