@@ -123,3 +123,8 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 沒有放講義原檔，講義裡的密碼、老師主機 IP、VM 帳密都沒有寫進文章
 - 標籤：虛擬化（沒有新增標籤）
 - 連結：首頁、容器與 Kubernetes index 的閱讀順序；入門、常用物件、從 compose 到 K8s 三篇加上 AI 管理區回連
+
+## [2026-12-25] 新增 | AWS 架構和部署流程圖
+- 新增 [[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]]（content/雲端/）：3 張 mermaid 流程圖（地端上雲架構、DevOps 循環、GitHub Actions 用 OIDC＋SSM 部署到 EC2），從對話中畫的圖整理
+- 標籤：雲端、CI-CD（沒有新增標籤）
+- 連結：首頁、雲端 index、[[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]] 的 AI 管理區回連
