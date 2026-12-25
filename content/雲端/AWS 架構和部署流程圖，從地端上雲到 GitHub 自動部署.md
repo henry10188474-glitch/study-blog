@@ -47,6 +47,18 @@ flowchart LR
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **區域（Region）**：AWS 在世界各地的機房群，例如雪梨 ap-southeast-2；資源開在哪個區域，就跑在那裡的機房
+> - **地端（On-premises）**：放在公司自己機房裡的伺服器，相對於租用的雲端
+> - **VPC**：Virtual Private Cloud，在 AWS 上圈出一塊自己的私有網路，裡面的主機預設跟別人隔開
+> - **Subnet（子網路）**：把 VPC 再切成小塊；公有子網路可以直接連網際網路，私有子網路外面連不進來
+> - **EC2**：Elastic Compute Cloud，AWS 的虛擬主機，可以想成租一台雲端上的電腦
+> - **S3**：Simple Storage Service，放檔案的雲端倉庫，照片、備份、網站檔案都可以放，不用開主機
+> - **RDS**：Relational Database Service，AWS 幫你管好的資料庫（例如 MySQL），備份、更新都由 AWS 處理
+> - **IAM**：Identity and Access Management，管「誰可以對哪些資源做什麼事」，例如只能讀 S3、不能刪
+> - **CloudWatch**：AWS 的監控服務，收集 CPU、記憶體、Log 這些數字，超過門檻就發警報
+> - **Alarm（警報）**：設定一個門檻，例如 CPU 超過 80%，超過就寄信或通知
+
 ### 流程步驟解說
 
 1. **規劃**：先決定要放哪個區域（離使用者近的），開一個 **VPC**，切出公有、私有子網路，設好安全群組（防火牆）。
@@ -86,6 +98,17 @@ flowchart LR
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **CloudWatch**：AWS 的監控服務，收集 CPU、記憶體、Log 這些數字，超過門檻就發警報
+> - **Prometheus**：開源的監控工具，定時去各個服務「拉」數字回來存，再用規則判斷要不要告警
+> - **Git**：版本控制工具，把每次修改存成一個版本，改壞了可以回到之前的版本
+> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
+> - **GitHub Actions**：GitHub 內建的自動化工具，push 之後自動執行 yml 檔寫好的步驟，例如建置、測試、部署
+> - **部署（Deploy）**：把做好的程式或網站放到伺服器上，讓使用者可以用
+> - **Dev／Staging／Prod**：開發環境給工程師隨便試，測試環境設定跟正式一樣、用來驗收，正式環境是真正的使用者在用
+> - **Docker**：把程式和它需要的環境打包成「容器」的工具，在哪台電腦跑結果都一樣
+> - **Container（容器）**：用映像檔跑起來的一個執行中的程式，彼此隔開，砍掉重開很快
 
 ### 流程步驟解說
 
@@ -132,6 +155,21 @@ flowchart LR
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **EC2**：Elastic Compute Cloud，AWS 的虛擬主機，可以想成租一台雲端上的電腦
+> - **IAM**：Identity and Access Management，管「誰可以對哪些資源做什麼事」，例如只能讀 S3、不能刪
+> - **IAM Role（角色）**：一組可以「暫時借用」的權限，不用帳號密碼；例如讓 EC2 或 GitHub Actions 扮演這個角色去存取 S3
+> - **OIDC**：一種身分證明的標準，GitHub Actions 用它向 AWS 證明「我是哪個 repo」，換到幾分鐘就過期的臨時權限，不用存密碼或金鑰
+> - **SSM Run Command**：Systems Manager 的功能，從 AWS 對 EC2 下指令，不用開 SSH 22 埠，也不用登入主機
+> - **Git**：版本控制工具，把每次修改存成一個版本，改壞了可以回到之前的版本
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
+> - **GitHub Actions**：GitHub 內建的自動化工具，push 之後自動執行 yml 檔寫好的步驟，例如建置、測試、部署
+> - **yml（YAML）**：一種用縮排表示階層的設定檔格式，GitHub Actions、CloudFormation、compose 都用它
+> - **部署（Deploy）**：把做好的程式或網站放到伺服器上，讓使用者可以用
+> - **Docker**：把程式和它需要的環境打包成「容器」的工具，在哪台電腦跑結果都一樣
+> - **Container（容器）**：用映像檔跑起來的一個執行中的程式，彼此隔開，砍掉重開很快
 
 ### 為什麼要自動部署
 

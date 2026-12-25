@@ -69,6 +69,15 @@ flowchart LR
   IGW --> ALB
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **VPC**：Virtual Private Cloud，在 AWS 上圈出一塊自己的私有網路，裡面的主機預設跟別人隔開
+> - **Subnet（子網路）**：把 VPC 再切成小塊；公有子網路可以直接連網際網路，私有子網路外面連不進來
+> - **Internet Gateway**：VPC 通往網際網路的大門，公有子網路要靠它才能上網
+> - **NAT Gateway**：讓私有子網路的機器可以「主動連出去」（例如下載更新），但外面還是連不進來
+> - **負載平衡器（Load Balancer）**：站在多台主機前面，把使用者的連線平均分給後面的主機，一台壞了就不送給它
+> - **EC2**：Elastic Compute Cloud，AWS 的虛擬主機，可以想成租一台雲端上的電腦
+> - **RDS**：Relational Database Service，AWS 幫你管好的資料庫（例如 MySQL），備份、更新都由 AWS 處理
+
 ## 四、資料庫
 
 - **RDS**：託管的關聯式資料庫（MySQL、PostgreSQL 等），備份、更新、故障切換 AWS 幫你處理。

@@ -46,6 +46,9 @@ flowchart LR
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **IAM**：Identity and Access Management，管「誰可以對哪些資源做什麼事」，例如只能讀 S3、不能刪
+
 ### 流程步驟解說
 
 1. 使用者從外面連進來，先碰到外面那個大框，也就是**網路架構設計**：VPC、子網路、安全群組，決定誰連得進來。
@@ -85,6 +88,10 @@ flowchart LR
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **CloudFormation**：AWS 的 IaC 服務，照一份範本（YAML）一次建好整套資源
+> - **範本的 Parameter／Resource／Output**：範本的三個區塊：參數（每次可以填不同的值）、要建的資源、建好後要顯示的結果
 
 ### 流程步驟解說
 
@@ -130,6 +137,14 @@ flowchart LR
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **VPC**：Virtual Private Cloud，在 AWS 上圈出一塊自己的私有網路，裡面的主機預設跟別人隔開
+> - **S3**：Simple Storage Service，放檔案的雲端倉庫，照片、備份、網站檔案都可以放，不用開主機
+> - **CloudFormation**：AWS 的 IaC 服務，照一份範本（YAML）一次建好整套資源
+> - **Stack（堆疊）**：CloudFormation 依照範本建出來的一整組資源；刪掉堆疊，裡面的資源會一起刪掉
+> - **Change set（變更集）**：改範本後先產生的「預覽」，列出會改哪些資源、會不會重建，確認後才真的執行
+> - **Drift（漂移）**：有人沒透過範本、直接在主控台改設定，實際狀態就跟範本對不上
+
 ### 流程步驟解說
 
 1. 人寫好範本，交給 CloudFormation，建出一個 **Stack（堆疊）**，白板上畫的堆疊裡面有一個 VPC 和一個 S3。
@@ -169,6 +184,15 @@ flowchart LR
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **IaC（基礎設施即程式碼）**：Infrastructure as Code，把主機、網路這些設定寫成程式碼（例如 YAML），用程式碼建，不用手動點
+> - **CloudFormation**：AWS 的 IaC 服務，照一份範本（YAML）一次建好整套資源
+> - **yml（YAML）**：一種用縮排表示階層的設定檔格式，GitHub Actions、CloudFormation、compose 都用它
+> - **CI（持續整合）**：Continuous Integration，每次 push 就自動建置和測試，盡早發現改壞的地方
+> - **部署（Deploy）**：把做好的程式或網站放到伺服器上，讓使用者可以用
+> - **GitHub Pages**：GitHub 免費幫你架靜態網站的服務，這個部落格就是放在這裡
+> - **DevSecOps**：在 DevOps 流水線的每一關都加上資安檢查，不要等上線才檢查
 
 ### 流程步驟解說
 

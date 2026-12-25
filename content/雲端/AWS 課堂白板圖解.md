@@ -49,6 +49,16 @@ flowchart LR
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Security Group（安全群組）**：掛在 EC2 上的防火牆，規定哪些埠、哪些來源可以連進來，預設全部擋掉
+> - **ENI（彈性網路介面）**：EC2 的虛擬網卡，IP 和安全群組其實是綁在它身上
+> - **Instance（執行個體）**：用 EC2 開出來的「一台」主機就叫一個 Instance
+> - **AMI**：Amazon Machine Image，開 EC2 用的系統映像檔，裡面已經裝好作業系統（例如 Ubuntu），開機就用它複製出一台主機
+> - **Marketplace**：AWS 的映像檔商店，可以找到別人做好的 AMI（例如已經裝好 WordPress 的系統），有些要付費
+> - **Key pair（金鑰對）**：用 SSH 登入 EC2 用的一組鑰匙，公鑰放在主機上，私鑰自己保管，弄丟就登不進去
+> - **EBS**：Elastic Block Store，掛在 EC2 上的雲端硬碟，主機關機資料還在，也可以拔下來接到別台
+> - **Tag（標籤）**：貼在資源上的「名稱＝值」標記，例如 Project=course-site，可以用來找資源、分攤帳單
+
 ### 流程步驟解說
 
 1. 老師把左邊（以前學 VirtualBox 那套）和右邊（AWS）並排寫，一個一個對起來。
@@ -104,6 +114,23 @@ flowchart TD
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Security Group（安全群組）**：掛在 EC2 上的防火牆，規定哪些埠、哪些來源可以連進來，預設全部擋掉
+> - **ENI（彈性網路介面）**：EC2 的虛擬網卡，IP 和安全群組其實是綁在它身上
+> - **Elastic IP（彈性外部 IP）**：固定不變的公有 IP，主機停機再開機也不會變；沒有綁在主機上會另外收費
+> - **臨時外部 IP**：EC2 開機時自動拿到的公有 IP，停機再開機就會換一個
+> - **Instance（執行個體）**：用 EC2 開出來的「一台」主機就叫一個 Instance
+> - **AMI**：Amazon Machine Image，開 EC2 用的系統映像檔，裡面已經裝好作業系統（例如 Ubuntu），開機就用它複製出一台主機
+> - **Marketplace**：AWS 的映像檔商店，可以找到別人做好的 AMI（例如已經裝好 WordPress 的系統），有些要付費
+> - **機器規格（Instance type）**：主機的大小，例如 t3.micro 是 2 顆虛擬 CPU、1GB 記憶體，越大越貴
+> - **On-Demand／Reservation／Spot**：三種付費方式：隨開隨付最彈性；預約一到三年比較便宜；Spot 撿 AWS 的空閒機器最便宜，但可能被收回
+> - **Key pair（金鑰對）**：用 SSH 登入 EC2 用的一組鑰匙，公鑰放在主機上，私鑰自己保管，弄丟就登不進去
+> - **User data**：開 EC2 時先寫好的一段腳本，主機第一次開機會自動執行，例如自動裝 Docker
+> - **Metadata（169.254.169.254）**：EC2 內部才連得到的特殊網址，主機可以從這裡查到自己的 ID、IP、角色權限
+> - **EBS**：Elastic Block Store，掛在 EC2 上的雲端硬碟，主機關機資料還在，也可以拔下來接到別台
+> - **Instance store**：主機本身附的暫存硬碟，速度快，但主機停機資料就沒了
+> - **Tag（標籤）**：貼在資源上的「名稱＝值」標記，例如 Project=course-site，可以用來找資源、分攤帳單
 
 ### 流程步驟解說
 
@@ -172,6 +199,20 @@ flowchart LR
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **VPC**：Virtual Private Cloud，在 AWS 上圈出一塊自己的私有網路，裡面的主機預設跟別人隔開
+> - **Subnet（子網路）**：把 VPC 再切成小塊；公有子網路可以直接連網際網路，私有子網路外面連不進來
+> - **Route Table（路由表）**：子網路的「交通指引」，決定封包要往哪裡送，例如往網際網路就送到 Internet Gateway
+> - **Internet Gateway**：VPC 通往網際網路的大門，公有子網路要靠它才能上網
+> - **NAT Gateway**：讓私有子網路的機器可以「主動連出去」（例如下載更新），但外面還是連不進來
+> - **Security Group（安全群組）**：掛在 EC2 上的防火牆，規定哪些埠、哪些來源可以連進來，預設全部擋掉
+> - **NACL**：Network ACL，掛在子網路上的防火牆，比安全群組多一層，可以設定「允許」和「拒絕」
+> - **VPC Endpoint**：讓 VPC 裡的機器不經過網際網路，直接走 AWS 內部網路連到 S3 這類服務
+> - **VPC Peering**：把兩個 VPC 接起來，讓它們用內部網路互相連線，例如連到廠商的 VPC
+> - **VPC Sharing**：同一個公司裡，把一個 VPC 的子網路分享給其他部門的帳號一起用
+> - **VPC Flow Logs**：記錄進出 VPC 的連線（誰連誰、允許還是拒絕），出事時用來查
+> - **S3**：Simple Storage Service，放檔案的雲端倉庫，照片、備份、網站檔案都可以放，不用開主機
+
 ### 流程步驟解說
 
 1. 外面的請求先到 **Internet Gateway**，這是 VPC 對外的大門。
@@ -230,6 +271,15 @@ flowchart LR
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **EC2**：Elastic Compute Cloud，AWS 的虛擬主機，可以想成租一台雲端上的電腦
+> - **Agent（代理程式）**：裝在主機上的小程式，幫忙收集資料再送出去，例如 CloudWatch Agent 收記憶體和 Log
+> - **Metric（指標）**：一直在變的數字，例如 CPU 使用率、在線人數，可以畫成折線圖
+> - **Log（日誌）**：程式一行一行寫下的紀錄，例如誰連進來、哪裡出錯
+> - **Alarm（警報）**：設定一個門檻，例如 CPU 超過 80%，超過就寄信或通知
+> - **Dashboard（儀表板）**：把好幾個指標的圖表放在同一頁，一眼看出系統狀態
+> - **Event-Driven（事件驅動）**：「發生某件事就自動做某件事」的設計，例如主機被停機就自動寄信
+
 ### 流程步驟解說
 
 1. EC2 本身會送出 CPU 這類主機指標。
@@ -286,6 +336,25 @@ flowchart LR
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **AWS Account（AWS 帳號）**：在 AWS 上的一個帳號，所有資源和帳單都算在這個帳號底下；公司常把開發和正式環境放在不同帳號
+> - **EC2**：Elastic Compute Cloud，AWS 的虛擬主機，可以想成租一台雲端上的電腦
+> - **S3**：Simple Storage Service，放檔案的雲端倉庫，照片、備份、網站檔案都可以放，不用開主機
+> - **IAM**：Identity and Access Management，管「誰可以對哪些資源做什麼事」，例如只能讀 S3、不能刪
+> - **IAM Role（角色）**：一組可以「暫時借用」的權限，不用帳號密碼；例如讓 EC2 或 GitHub Actions 扮演這個角色去存取 S3
+> - **CloudWatch**：AWS 的監控服務，收集 CPU、記憶體、Log 這些數字，超過門檻就發警報
+> - **CloudTrail**：記錄「誰在什麼時候對 AWS 做了什麼操作」，例如誰刪了主機，出事時拿來查
+> - **Metric（指標）**：一直在變的數字，例如 CPU 使用率、在線人數，可以畫成折線圖
+> - **Log（日誌）**：程式一行一行寫下的紀錄，例如誰連進來、哪裡出錯
+> - **Dashboard（儀表板）**：把好幾個指標的圖表放在同一頁，一眼看出系統狀態
+> - **Filter（篩選）**：從一大堆 Log 裡挑出符合條件的，例如只看狀態碼 404 的
+> - **Tag（標籤）**：貼在資源上的「名稱＝值」標記，例如 Project=course-site，可以用來找資源、分攤帳單
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
+> - **branch（分支）**：從主線分出一條支線來改東西，改好再合併回 main，不會影響正在用的版本
+> - **PR（Pull Request）**：「請把我分支上的修改合併進 main」的申請，組員可以先審查再按合併
+> - **部署（Deploy）**：把做好的程式或網站放到伺服器上，讓使用者可以用
 
 ### 流程步驟解說
 

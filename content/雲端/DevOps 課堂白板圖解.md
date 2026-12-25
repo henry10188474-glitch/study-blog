@@ -59,6 +59,18 @@ flowchart TD
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Git**：版本控制工具，把每次修改存成一個版本，改壞了可以回到之前的版本
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
+> - **GitHub Actions**：GitHub 內建的自動化工具，push 之後自動執行 yml 檔寫好的步驟，例如建置、測試、部署
+> - **CI（持續整合）**：Continuous Integration，每次 push 就自動建置和測試，盡早發現改壞的地方
+> - **Docker**：把程式和它需要的環境打包成「容器」的工具，在哪台電腦跑結果都一樣
+> - **Image（映像檔）**：容器的模板，裡面有程式和執行環境；用同一個映像檔可以開出很多個容器
+> - **Container（容器）**：用映像檔跑起來的一個執行中的程式，彼此隔開，砍掉重開很快
+> - **Dockerfile**：做映像檔的食譜：FROM 選基底、COPY 放檔案、RUN 安裝、CMD 設定啟動指令
+> - **Docker Hub／ECR（映像檔倉庫）**：放映像檔的地方，push 上去之後換一台電腦也能 pull 下來用；ECR 是 AWS 的映像檔倉庫
+
 ### 流程步驟解說
 
 1. 開發者在自己電腦寫好程式，用 `git push` 送上 GitHub。
@@ -124,6 +136,14 @@ flowchart TD
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Git**：版本控制工具，把每次修改存成一個版本，改壞了可以回到之前的版本
+> - **工作目錄／暫存區／本機儲存庫**：Git 的三個區域：平常編輯檔案的地方 → git add 選好要提交的 → git commit 存成一個版本
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
+> - **repo（儲存庫）**：一個專案的所有檔案和每次修改的紀錄
+> - **branch（分支）**：從主線分出一條支線來改東西，改好再合併回 main，不會影響正在用的版本
 
 ### 流程步驟解說
 
@@ -191,6 +211,11 @@ gitGraph
   merge feature/login id: "審查通過，合併"
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Git**：版本控制工具，把每次修改存成一個版本，改壞了可以回到之前的版本
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **branch（分支）**：從主線分出一條支線來改東西，改好再合併回 main，不會影響正在用的版本
+
 一個功能從開分支到合併的步驟：
 
 ```mermaid
@@ -207,6 +232,12 @@ flowchart TD
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Git**：版本控制工具，把每次修改存成一個版本，改壞了可以回到之前的版本
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **branch（分支）**：從主線分出一條支線來改東西，改好再合併回 main，不會影響正在用的版本
+> - **PR（Pull Request）**：「請把我分支上的修改合併進 main」的申請，組員可以先審查再按合併
 
 ### 流程步驟解說
 
@@ -280,6 +311,17 @@ flowchart TD
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Secrets（機密）**：密碼、金鑰這類不能公開的資料，要放在專門保管的地方（例如 GitHub Secrets、AWS Secrets Manager），不要寫進程式碼
+> - **Git**：版本控制工具，把每次修改存成一個版本，改壞了可以回到之前的版本
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
+> - **GitHub Actions**：GitHub 內建的自動化工具，push 之後自動執行 yml 檔寫好的步驟，例如建置、測試、部署
+> - **Docker**：把程式和它需要的環境打包成「容器」的工具，在哪台電腦跑結果都一樣
+> - **Image（映像檔）**：容器的模板，裡面有程式和執行環境；用同一個映像檔可以開出很多個容器
+> - **Dockerfile**：做映像檔的食譜：FROM 選基底、COPY 放檔案、RUN 安裝、CMD 設定啟動指令
+> - **Docker Hub／ECR（映像檔倉庫）**：放映像檔的地方，push 上去之後換一台電腦也能 pull 下來用；ECR 是 AWS 的映像檔倉庫
+
 ### 流程步驟解說
 
 1. 開發者推送到 main，GitHub 就照 `.github/workflows/` 裡的流程檔開始跑。
@@ -345,6 +387,15 @@ flowchart TD
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Docker**：把程式和它需要的環境打包成「容器」的工具，在哪台電腦跑結果都一樣
+> - **Image（映像檔）**：容器的模板，裡面有程式和執行環境；用同一個映像檔可以開出很多個容器
+> - **Container（容器）**：用映像檔跑起來的一個執行中的程式，彼此隔開，砍掉重開很快
+> - **Docker Hub／ECR（映像檔倉庫）**：放映像檔的地方，push 上去之後換一台電腦也能 pull 下來用；ECR 是 AWS 的映像檔倉庫
+> - **連接埠對應（Port mapping）**：把主機的某個埠接到容器裡的埠，例如主機 8080 → 容器 80，外面才連得到容器
+> - **Nginx**：常用的網頁伺服器，負責把網頁送給瀏覽器；`nginx -t` 是檢查設定檔有沒有寫錯
+> - **127.0.0.1（localhost）**：代表「自己這台電腦」的位址，只有本機連得到
 
 ### 流程步驟解說
 
@@ -418,6 +469,13 @@ flowchart TD
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Log（日誌）**：程式一行一行寫下的紀錄，例如誰連進來、哪裡出錯
+> - **Docker**：把程式和它需要的環境打包成「容器」的工具，在哪台電腦跑結果都一樣
+> - **Container（容器）**：用映像檔跑起來的一個執行中的程式，彼此隔開，砍掉重開很快
+> - **Nginx**：常用的網頁伺服器，負責把網頁送給瀏覽器；`nginx -t` 是檢查設定檔有沒有寫錯
+> - **sh（Shell）**：在終端機打指令的程式，`docker exec -it web sh` 就是進到容器裡打指令
+
 ### 流程步驟解說
 
 1. 用 `docker ps` 看容器有沒有在跑。
@@ -482,6 +540,17 @@ flowchart TD
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Git**：版本控制工具，把每次修改存成一個版本，改壞了可以回到之前的版本
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
+> - **部署（Deploy）**：把做好的程式或網站放到伺服器上，讓使用者可以用
+> - **GitHub Pages**：GitHub 免費幫你架靜態網站的服務，這個部落格就是放在這裡
+> - **Markdown**：用 # 當標題、- 當條列的簡單寫作格式，這個部落格的文章都是 .md 檔
+> - **Obsidian**：寫 Markdown 筆記的軟體，可以用 [[ ]] 讓文章互相連結
+> - **Quartz**：把 Markdown 筆記轉成網站的工具，這個部落格就是用它產生的
+> - **LLM**：大型語言模型，例如 Claude、ChatGPT，這裡用來幫忙整理文章、標籤和連結
 
 ### 流程步驟解說
 
@@ -552,6 +621,10 @@ flowchart TD
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **部署（Deploy）**：把做好的程式或網站放到伺服器上，讓使用者可以用
 
 ### 流程步驟解說
 
@@ -624,6 +697,16 @@ flowchart TD
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
 
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **GitHub Pages**：GitHub 免費幫你架靜態網站的服務，這個部落格就是放在這裡
+> - **Docker**：把程式和它需要的環境打包成「容器」的工具，在哪台電腦跑結果都一樣
+> - **Image（映像檔）**：容器的模板，裡面有程式和執行環境；用同一個映像檔可以開出很多個容器
+> - **Container（容器）**：用映像檔跑起來的一個執行中的程式，彼此隔開，砍掉重開很快
+> - **Dockerfile**：做映像檔的食譜：FROM 選基底、COPY 放檔案、RUN 安裝、CMD 設定啟動指令
+> - **Docker Hub／ECR（映像檔倉庫）**：放映像檔的地方，push 上去之後換一台電腦也能 pull 下來用；ECR 是 AWS 的映像檔倉庫
+> - **Nginx**：常用的網頁伺服器，負責把網頁送給瀏覽器；`nginx -t` 是檢查設定檔有沒有寫錯
+> - **Markdown**：用 # 當標題、- 當條列的簡單寫作格式，這個部落格的文章都是 .md 檔
+
 ### 流程步驟解說
 
 1. **白板最上面一排是 Dockerfile 的基本用法**：把程式和 Dockerfile 放在一起，Build 之後得到 Docker Image。Dockerfile 就是 Build 時照著做的食譜。
@@ -689,6 +772,13 @@ flowchart TD
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Docker**：把程式和它需要的環境打包成「容器」的工具，在哪台電腦跑結果都一樣
+> - **Image（映像檔）**：容器的模板，裡面有程式和執行環境；用同一個映像檔可以開出很多個容器
+> - **Container（容器）**：用映像檔跑起來的一個執行中的程式，彼此隔開，砍掉重開很快
+> - **Dockerfile**：做映像檔的食譜：FROM 選基底、COPY 放檔案、RUN 安裝、CMD 設定啟動指令
+> - **network（容器網路）**：讓幾個容器在同一個網路裡，可以直接用服務名稱互相連線
 
 ### 流程步驟解說
 
