@@ -160,6 +160,11 @@ kubectl apply -f deploy-mydb.yaml                           # 還原
 - **映像檔版本**：講義有的地方寫 `mariadb:10.5`，有的寫 `mariadb:latest`。最好固定版本，免得哪天 latest 更新了行為不一樣，這跟暖身賽把 Luanti 固定在 5.18.1 是同一個道理
 
 %% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]
+- 回到目錄：[[容器與 Kubernetes/index|容器與 Kubernetes]]
+
 ## 相關筆記
 
 - [[從 Docker Compose 到 Kubernetes]]：compose 的設定在 K8s 對應哪個物件

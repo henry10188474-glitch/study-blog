@@ -189,3 +189,10 @@ git push
 - frontmatter 的冒號後面要空一格；改 frontmatter 用記事本，不要用 Obsidian 貼上。
 - 改流程檔之前先 git pull，改完先 git diff 看差異，再 commit、push。
 
+%% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[實作 3-2 從 GitHub Actions 紀錄找出網站沒有更新的原因]]
+- 下一篇：[[實作 5-1 用 branch 和 PR 安全地修改自己的部落格]]
+- 回到目錄：[[部落格實作紀錄總覽]]
+%% AI 管理區：結束 %%

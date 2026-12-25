@@ -133,6 +133,12 @@ spec:
 - [[Kubernetes 入門，架構和為什麼需要它]]
 
 %% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[Kubernetes 常用物件和 kubectl 指令]]
+- 下一篇：[[Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]
+- 回到目錄：[[容器與 Kubernetes/index|容器與 Kubernetes]]
+
 ## 延伸閱讀
 
 - [[在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]：另一個兩個服務互連的例子：WordPress＋MariaDB

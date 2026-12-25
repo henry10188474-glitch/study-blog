@@ -179,6 +179,12 @@ ls -lh /srv/course-site-photos/aws-saa/class-{01,02}.jpg
 - 從 PDF 複製長指令很容易被斷行，貼上之後要看一下。
 
 %% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[AWS 第五章 核對網站要用的 VPC 和安全群組]]
+- 下一篇：[[AWS 第七章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]
+- 回到目錄：[[AWS 實作紀錄總覽]]
+
 ## 相關文章
 
 - [[AWS 實作紀錄總覽]]

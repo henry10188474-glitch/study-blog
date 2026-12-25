@@ -287,3 +287,9 @@ git status
 - raw、wiki 寫進 .gitignore，存之前先 git status 確認沒被帶進去。
 - git 的指令前面一定要有 git，只打 log 會變成 PowerShell 不認得的指令。
 
+%% AI 管理區：開始 %%
+## 系列導覽
+
+- 下一篇：[[實作 1-2 用 Git 追蹤一篇讀後筆記的每一次修改]]
+- 回到目錄：[[部落格實作紀錄總覽]]
+%% AI 管理區：結束 %%

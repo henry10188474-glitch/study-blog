@@ -147,6 +147,12 @@ kind create cluster --config kind-three-node-cluster.yaml
 - **不管哪一種**：kubectl 的版本最好跟叢集一樣，或只差一個小版本
 
 %% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[從 Docker Compose 到 Kubernetes]]
+- 下一篇：[[Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]
+- 回到目錄：[[容器與 Kubernetes/index|容器與 Kubernetes]]
+
 ## 相關筆記
 
 - [[Kubernetes 入門，架構和為什麼需要它]]：控制平面和工作節點各有哪些元件

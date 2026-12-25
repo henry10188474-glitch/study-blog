@@ -166,6 +166,12 @@ flowchart LR
 - **master 節點預設就有污點**，所以一般的 Pod 不會被放到 master 上，保留給 K8s 自己的元件。講義的練習是把這個污點拿掉，再觀察 Pod 會不會開始被排到 master
 
 %% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]
+- 下一篇：[[在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]
+- 回到目錄：[[容器與 Kubernetes/index|容器與 Kubernetes]]
+
 ## 相關筆記
 
 - [[Kubernetes 常用物件和 kubectl 指令]]：Pod、Deployment、Service 基本介紹和 Pod 狀態排錯表

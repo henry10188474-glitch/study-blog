@@ -210,3 +210,10 @@ git log --oneline --graph -5
 - 網頁合併會用帳號的 email 當作者，不想公開私人信箱要先設定 Keep my email addresses private。
 - branch 用完就刪：遠端在 PR 頁按 Delete branch，本機用 git branch -d 加 git fetch --prune。
 
+%% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[實作 4-1 在部署流程加上 test，擋下格式錯誤的文章]]
+- 下一篇：[[實作 5-2 不小心推出敏感檔案時的補救]]
+- 回到目錄：[[部落格實作紀錄總覽]]
+%% AI 管理區：結束 %%

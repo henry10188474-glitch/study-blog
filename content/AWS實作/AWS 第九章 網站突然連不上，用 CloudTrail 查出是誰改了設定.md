@@ -177,6 +177,12 @@ responseElements 寫被移除的規則：TCP，fromPort 80，cidrIpv4 0.0.0.0/0�
 - 新版專案帳號大家共用同一個角色，CloudTrail 裡要看 onBehalfOf 才知道是哪位成員。
 
 %% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[AWS 第八章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]
+- 下一篇：[[AWS 第十章 收尾清理，把課程資源刪乾淨]]
+- 回到目錄：[[AWS 實作紀錄總覽]]
+
 ## 相關文章
 
 - [[AWS 實作紀錄總覽]]

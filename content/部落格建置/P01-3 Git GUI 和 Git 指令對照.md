@@ -188,3 +188,11 @@ git pull origin main
 | 分支是 master 不是 main | Git GUI 預設用 master | Branch ➜ Rename 改成 main |
 | You are in the middle of a change | Obsidian 自動排版了標籤表，有沒 commit 的修改 | 先 commit 那個修改，再 merge |
 | `.github` 資料夾建不起來 | Obsidian 不能建立「.」開頭的資料夾 | 直接在 GitHub 網頁新增 deploy.yml |
+
+%% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[P01-2 交給 AI 建好部落格、發出第一篇]]
+- 下一篇：[[三站筆記]]
+- 回到目錄：[[部落格建置/index|部落格建置]]
+%% AI 管理區：結束 %%

@@ -173,3 +173,10 @@ notepad .github/workflows/deploy.yml
 - Settings → Pages 的 Source 要選 GitHub Actions。
 - needs 決定順序：前一站沒過，後面就不會跑，網站也不會被換成壞掉的版本。
 
+%% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[實作 2-1 把本機的部落格版控資料夾推上 GitHub 遠端儲存庫]]
+- 下一篇：[[實作 3-2 從 GitHub Actions 紀錄找出網站沒有更新的原因]]
+- 回到目錄：[[部落格實作紀錄總覽]]
+%% AI 管理區：結束 %%

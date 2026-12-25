@@ -175,6 +175,12 @@ spec:
 - [[容器實作紀錄總覽]]
 
 %% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[Kubernetes 入門，架構和為什麼需要它]]
+- 下一篇：[[從 Docker Compose 到 Kubernetes]]
+- 回到目錄：[[容器與 Kubernetes/index|容器與 Kubernetes]]
+
 ## 延伸閱讀
 
 - [[Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]：探針、Label、Namespace 和調度的細節

@@ -128,6 +128,12 @@ flowchart TB
 - [[虛擬機和容器差在哪]]
 
 %% AI 管理區：開始 %%
+## 系列導覽
+
+- 上一篇：[[虛擬機和容器差在哪]]
+- 下一篇：[[Kubernetes 常用物件和 kubectl 指令]]
+- 回到目錄：[[容器與 Kubernetes/index|容器與 Kubernetes]]
+
 ## 延伸閱讀
 
 - [[Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]：裝一個自己的叢集有哪些方法
