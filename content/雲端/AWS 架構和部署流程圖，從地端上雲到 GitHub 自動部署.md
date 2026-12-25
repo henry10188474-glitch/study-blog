@@ -177,12 +177,12 @@ permissions:
 → 檢查 compose 有沒有寫錯，有錯就停在這裡
 
 ```yaml
-- uses: aws-actions/configure-aws-credentials@v4
+- uses: aws-actions/configure-aws-credentials@v6
   with:
     role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
     aws-region: ap-southeast-2
 ```
-→ 用 OIDC 扮演 IAM 角色，區域是雪梨，角色的 ARN 放在 GitHub Secrets，不寫進 repo（版本號請照官方 README 填最新的）
+→ 用 OIDC 扮演 IAM 角色，區域是雪梨，角色的 ARN 放在 GitHub Secrets，不寫進 repo（寫這篇時官方最新版是 v6）
 
 ```yaml
 - run: |
