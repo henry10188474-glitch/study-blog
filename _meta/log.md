@@ -128,3 +128,8 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 新增 [[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]]（content/雲端/）：3 張 mermaid 流程圖（地端上雲架構、DevOps 循環、GitHub Actions 用 OIDC＋SSM 部署到 EC2），從對話中畫的圖整理
 - 標籤：雲端、CI-CD（沒有新增標籤）
 - 連結：首頁、雲端 index、[[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]] 的 AI 管理區回連
+
+## [2026-12-25] 新增 | 工作環境架構流程圖
+- 新增 [[工作環境架構流程圖，我的學習環境和公司的開發到正式環境]]（content/雲端/）：2 張 mermaid 架構圖（我的學習環境、公司的 Dev／Staging／Prod），加一張對照表
+- 標籤：雲端、CI-CD（沒有新增標籤）
+- 連結：首頁、雲端 index、[[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]] 的 AI 管理區回連
