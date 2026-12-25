@@ -101,6 +101,13 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[AWS 第九章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]：故意刪掉 80 埠規則，用 AWS assistant 和 CloudTrail 查出原因
 - [[AWS 第十章 收尾清理，把課程資源刪乾淨]]：照順序把 EC2、VPC、S3、日誌和角色刪乾淨
 
+## 🎮 暖身賽（Luanti 遊戲伺服器維運）
+
+考前暖身課，分組在 AWS 維運遊戲伺服器，我負責 R2 主機工程師。分類：[[tags/雲端|雲端]]
+
+- [[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]：CloudFormation 開 EC2、Docker 跑 Luanti、拿掉 SSH、驗收 T02～T05，再開 Prometheus 指標給監控用
+- [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：主機開打前被刪，用 CloudTrail 查原因、接回舊存檔碟重建，再處理三次停機和一次灌記憶體
+
 ## ☁️ 雲端與 DevOps
 
 分類：[[tags/雲端|雲端]]
