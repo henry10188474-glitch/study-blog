@@ -123,6 +123,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[DevOps]]：用傳統工廠接單到出貨的流程，對照 DevOps 從寫程式到上線的軟體生產流程
 - [[DevOps 課堂白板圖解]]：把老師的 10 張白板改畫成流程圖：Git、GitHub Actions、Docker、Compose、部落格發布、存取授權和兩條上線路線
 - [[AWS 課堂白板圖解]]：把 AWS 課的 7 張白板整理成 5 張流程圖：虛擬機對照 EC2、EC2 的組成、VPC 網路、CloudWatch 監控、部署與權限
+- [[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構]]：用大樓比喻 VPC 的核心名詞，以及在 S3 上搭儲存架構要決定的事（儲存類別、上傳方式、加密、版本控制）
 - [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]：課程回顧的 3 張白板整理成 4 張流程圖：上雲要顧的五件事、CloudFormation 範本結構、堆疊和漂移，以及加上 IaC 和 DevSecOps 的部署流水線
 
 ## 🙋 關於

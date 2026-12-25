@@ -394,4 +394,5 @@ flowchart LR
 - [[AWS 實作紀錄總覽]]
 - [[DevOps 課堂白板圖解]]：DevOps 課的白板，Git、Actions、Docker 那幾張可以跟 05 對照
 - [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]：課程回顧的白板，接著這篇看
+- [[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構]]：同一門課的另外 3 張白板（VPC 比喻、S3 儲存架構）
 %% AI 管理區：結束 %%
