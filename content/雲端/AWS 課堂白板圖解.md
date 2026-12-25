@@ -324,4 +324,5 @@ flowchart LR
 - [[AWS 常用服務整理]]
 - [[AWS 實作紀錄總覽]]
 - [[DevOps 課堂白板圖解]]：DevOps 課的白板，Git、Actions、Docker 那幾張可以跟 05 對照
+- [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]：課程回顧的白板，接著這篇看
 %% AI 管理區：結束 %%
