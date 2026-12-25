@@ -131,3 +131,9 @@ spec:
 - [[容器 5-3 用 compose 讓兩個服務互相找到]]：原本的 compose 版本
 - [[Kubernetes 常用物件和 kubectl 指令]]
 - [[Kubernetes 入門，架構和為什麼需要它]]
+
+%% AI 管理區：開始 %%
+## 延伸閱讀
+
+- [[在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]：另一個兩個服務互連的例子：WordPress＋MariaDB
+%% AI 管理區：結束 %%

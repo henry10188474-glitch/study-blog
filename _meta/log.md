@@ -116,3 +116,10 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 照片放 content/附件/aws-whiteboards/原照/（2763～2765，縮到 1800 寬），右邊線上會議畫面有同學名字，已裁掉
 - 標籤：雲端、實作（沒有新增標籤）
 - 連結：首頁、雲端 index、[[AWS 課堂白板圖解]] 的 AI 管理區回連
+
+## [2026-12-25] 新增 | Kubernetes 安裝方式、Pod 進階觀念、WordPress 上 K8s
+- 從桌面 K8s 資料夾的講義（kubernetes 新手村）整理 3 篇觀念筆記，放 content/容器與 Kubernetes/：[[Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]、[[Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]、[[在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]
+- 講義前半的 Docker 部分已有容器實作系列，沒有重寫；講義裡的 Lab 還沒實際做過，所以寫成觀念筆記，不是實作紀錄
+- 沒有放講義原檔，講義裡的密碼、老師主機 IP、VM 帳密都沒有寫進文章
+- 標籤：虛擬化（沒有新增標籤）
+- 連結：首頁、容器與 Kubernetes index 的閱讀順序；入門、常用物件、從 compose 到 K8s 三篇加上 AI 管理區回連

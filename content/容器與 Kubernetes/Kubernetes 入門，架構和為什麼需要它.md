@@ -126,3 +126,10 @@ flowchart TB
 - [[Kubernetes 常用物件和 kubectl 指令]]：Pod、Deployment、Service 這些實際怎麼寫
 - [[從 Docker Compose 到 Kubernetes]]：拿實作的 compose 對照看
 - [[虛擬機和容器差在哪]]
+
+%% AI 管理區：開始 %%
+## 延伸閱讀
+
+- [[Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]：裝一個自己的叢集有哪些方法
+- [[Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]：元件之外，Pod 的生命週期和調度
+%% AI 管理區：結束 %%

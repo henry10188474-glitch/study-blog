@@ -173,3 +173,10 @@ spec:
 - [[Kubernetes 入門，架構和為什麼需要它]]
 - [[從 Docker Compose 到 Kubernetes]]
 - [[容器實作紀錄總覽]]
+
+%% AI 管理區：開始 %%
+## 延伸閱讀
+
+- [[Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]：探針、Label、Namespace 和調度的細節
+- [[在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]：用 ConfigMap、Secret、Service 架一個 WordPress
+%% AI 管理區：結束 %%

@@ -72,6 +72,9 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[Kubernetes 入門，架構和為什麼需要它]]：Docker 管一台、K8s 管一群：期望狀態、自我修復、控制平面和工作節點
 - [[Kubernetes 常用物件和 kubectl 指令]]：Pod、Deployment、Service、Ingress、ConfigMap、Secret，一份 nginx 的 YAML 和常用指令
 - [[從 Docker Compose 到 Kubernetes]]：compose 的每個設定在 K8s 對應什麼，拿容器 5-3 改寫成 K8s 的 YAML
+- [[Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]：minikube、kubeadm、kind、Vagrant 四種建叢集的方法各適合什麼情況
+- [[Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]：Pod 的狀態和重啟策略、存活與就緒探針、Label 和 Namespace，以及親和性、污點怎麼決定 Pod 放哪台
+- [[在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]：講義的 WordPress＋MariaDB 範例：NFS、ConfigMap、Secret、HostPath、Service 怎麼串，以及範例裡要注意的地方
 
 ## 📈 監控實作（Prometheus）
 
