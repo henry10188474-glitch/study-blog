@@ -148,5 +148,5 @@ flowchart LR
 - [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]：課程回顧的白板
 - [[AWS 常用服務整理]]：VPC、S3 的介紹
 - [[AWS 第四章 建 S3 儲存貯體，把課程照片放上雲端]]：動手建 S3 桶子
-- [[AWS 第五章 核對網站要用的 VPC 和安全群組]]：動手建 VPC
+- [[AWS 第五章 核對網站要用的 VPC 和安全群組]]：在主控台核對 VPC 和安全群組
 %% AI 管理區：結束 %%
