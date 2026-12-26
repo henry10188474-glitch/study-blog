@@ -1,0 +1,198 @@
+---
+title: 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路
+date: 2026-12-26
+tags:
+  - 雲端
+  - CI-CD
+description: "把四篇白板圖解的 21 個主題整合成一張大流程圖：從 Git 寫程式、GitHub Actions 自動建置、部署上線，到 AWS 的 VPC、EC2、S3、監控和 CloudFormation，最後補上業界最常見的部署方式"
+draft: false
+---
+
+四篇白板圖解各自講一段，這篇把它們接起來，看一次就知道每一段在整條路上的哪個位置。每一區的細節，回到原本那篇看。
+
+> [!info] 怎麼看這篇
+> - 流程圖的顏色：**紫色**是人，**藍色**是在自己電腦上做的事，**綠色**是雲端上的服務，**黃色**是自動執行的步驟，**紅色**是容易出錯的地方。
+> - 第一張是整條路，第二張是業界最常見的部署方式。
+> - 之後有新的白板，會一起更新到這張圖。
+
+| 區塊 | 內容 | 細節在哪一篇 |
+|---|---|---|
+| ① 寫程式和版本控制 | Git 的四個位置、分支和 PR | [[DevOps 課堂白板圖解]] 02、03 |
+| ② 自動化建置 | GitHub Actions、Docker 映像檔 | [[DevOps 課堂白板圖解]] 04、05 |
+| ③ 部署上線 | GitHub Pages、主機拉映像檔、SSM 部署到 EC2 | [[DevOps 課堂白板圖解]] 07～09、[[AWS 課堂白板圖解]] 05 |
+| ④ 網路 | 請求怎麼走進 VPC | [[AWS 課堂白板圖解]] 03、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 01 |
+| ⑤ 主機和儲存 | EC2 的組成、Elastic IP、S3 | [[AWS 課堂白板圖解]] 01、02、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 02 |
+| ⑥ 監控和稽核 | CloudWatch、SNS、CloudTrail、預算 | [[AWS 課堂白板圖解]] 04、05 |
+| ⑦ IaC 和 DevSecOps | CloudFormation 範本、堆疊、漂移、變更集 | [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] |
+
+---
+
+## 一、整條路：從寫程式到 AWS 上線
+
+```mermaid
+flowchart TB
+  subgraph s1 [① 寫程式和版本控制]
+    direction LR
+    g1[寫程式<br/>工作目錄]:::local --> g2[暫存區<br/>git add]:::local --> g3[本機儲存庫<br/>git commit]:::local --> g4[GitHub<br/>git push]:::cloud --> g5[開分支、發 PR<br/>審查後合併]:::cloud
+  end
+  subgraph s2 [② 自動化建置]
+    direction LR
+    a1[自動測試<br/>沒過就停]:::step --> a2[建置映像檔<br/>docker build]:::step --> a3[上傳倉庫<br/>docker push]:::step --> a4[(Docker Hub)]:::cloud
+    a1 --> a5[建置部落格<br/>Quartz 轉網頁]:::step
+  end
+  subgraph s3 [③ 部署上線]
+    direction LR
+    d1[路線 A<br/>GitHub Pages]:::cloud
+    d2[路線 B<br/>主機 docker pull、run]:::cloud
+    d3[路線 C<br/>SSM 部署到 EC2<br/>OIDC 借 IAM Role]:::cloud
+    d4([使用者看網站<br/>或連進遊戲]):::person
+    d1 --> d4
+    d2 --> d4
+  end
+  subgraph s4 [④ 網路 VPC]
+    direction LR
+    v1([使用者]):::person --> v2[Internet Gateway]:::cloud --> v3[公有子網路路由表]:::cloud --> v4[NACL]:::cloud --> v5[Security Group]:::cloud --> v6[EC2 網頁伺服器]:::cloud
+    v6 -->|內部連線| v7[私有子網路的機器]:::cloud
+    v7 -->|連外| v8[NAT Gateway]:::cloud
+    v7 -->|連 S3| v9[VPC Endpoint]:::cloud
+  end
+  subgraph s5 [⑤ 主機和儲存]
+    direction LR
+    h1[EC2 主機<br/>AMI、EBS、ENI、Key pair<br/>User Data、IAM Role]:::cloud
+    h2[Elastic IP<br/>停機再開 IP 不變]:::cloud
+    h3[User Data 只在<br/>第一次開機執行]:::bad
+    h4[(S3 儲存桶<br/>在 VPC 外面)]:::cloud
+    h1 --- h2
+    h1 --- h3
+  end
+  subgraph s6 [⑥ 監控和稽核]
+    direction LR
+    m1[CloudWatch<br/>指標、Log、Dashboard]:::cloud --> m2[警報 Alarm]:::cloud --> m3[SNS 寄 Email]:::cloud
+    m4[CloudTrail<br/>誰改了什麼]:::cloud
+    m5[預算和 Tag<br/>照專案分帳]:::cloud
+  end
+  subgraph s7 [⑦ IaC 和 DevSecOps]
+    direction LR
+    i1[寫範本<br/>Parameters、Resources、Outputs]:::local --> i2[CloudFormation]:::cloud --> i3[Stack 堆疊]:::cloud
+    i3 -.-> i4[有人在主控台手動改<br/>漂移 MODIFIED]:::bad --> i5[改範本、建變更集<br/>確認才套用]:::local
+  end
+  s1 -->|合併進 main，觸發自動流程| s2
+  s2 -->|建置好的網頁和映像檔| s3
+  s3 -->|路線 C 部署到 EC2| s5
+  s4 -->|請求走到主機| s5
+  s5 -->|送指標和 Log| s6
+  s6 ~~~ s7
+  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
+  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
+  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **工作目錄、暫存區、本機儲存庫**：Git 的三個位置。改檔案在工作目錄，`git add` 放進暫存區，`git commit` 存成一個版本
+> - **PR**：Pull Request，請同事審查你的修改，同意了才合併
+> - **GitHub Actions**：GitHub 的自動化工具，push 之後照 yml 設定檔自動測試、建置、部署
+> - **Docker Hub**：放 Docker 映像檔的公開倉庫
+> - **Quartz**：把 Markdown 筆記轉成網頁的工具，這個部落格就是用它做的
+> - **SSM**：Systems Manager，可以不開 22 埠就連進 EC2，或叫 EC2 執行指令
+> - **OIDC**：讓 GitHub Actions 暫時借用 AWS 的 IAM Role，不用把金鑰存在 GitHub
+> - **Internet Gateway**：VPC 對外的大門
+> - **NACL**：子網路的防火牆，可以設允許和拒絕
+> - **Security Group**：網卡的防火牆，只能設允許
+> - **NAT Gateway**：讓私有子網路的機器可以主動連外，外面還是連不進來
+> - **VPC Endpoint**：VPC 裡的機器走 AWS 內部網路連到 S3，不用繞到網際網路
+> - **AMI**：開機用的系統映像檔
+> - **EBS**：接在 EC2 上的硬碟，關機資料還在
+> - **ENI**：EC2 的網卡，IP 和安全群組都掛在上面
+> - **User Data**：EC2 第一次開機時自動執行的腳本
+> - **Elastic IP**：固定的公有 IP，申請了就會收錢
+> - **CloudWatch**：AWS 的監控服務，收指標和 Log、設警報
+> - **SNS**：通知服務，警報響的時候寄 Email
+> - **CloudTrail**：記錄帳號裡誰在什麼時候做了什麼
+> - **CloudFormation**：把 AWS 資源寫成範本，照範本一次建好
+> - **Stack（堆疊）**：用一份範本建出來的一整組資源
+> - **漂移**：有人不透過範本直接改資源，實際狀況跟範本對不上
+> - **變更集**：改範本之後，先看會新增、修改還是重建哪些資源，確認才套用
+
+### 流程步驟解說
+
+1. **① 寫程式**：在自己電腦改檔案，`git add`、`git commit` 存成版本，再 `git push` 推上 GitHub，開分支發 PR，審查過才合併進 main。
+
+2. **② 自動化建置**：合併進 main 會觸發 GitHub Actions。先跑自動測試，沒過就停下來，不會上線；過了才建置映像檔、推到 Docker Hub，或把部落格轉成網頁。
+
+3. **③ 部署上線**：有三條路。部落格走路線 A 發布到 GitHub Pages；容器可以走路線 B，主機自己拉映像檔來跑；也可以走路線 C，用 OIDC 借 IAM Role，再用 SSM 叫 EC2 更新。
+
+4. **④ 網路**：使用者的請求從 Internet Gateway 進來，查路由表、過 NACL 和 Security Group，才到 EC2。私有子網路的機器要連外走 NAT Gateway，連 S3 走 VPC Endpoint。
+
+5. **⑤ 主機和儲存**：一台 EC2 由 AMI、EBS、ENI、Key pair 組成，開機用 User Data 自動安裝，用 IAM Role 拿權限；Elastic IP 讓 IP 固定。S3 在 VPC 外面，用來放檔案。
+
+6. **⑥ 監控和稽核**：EC2 把指標和 Log 送到 CloudWatch，超過門檻就響警報，透過 SNS 寄信。CloudTrail 記錄誰改了什麼，預算和 Tag 管錢。
+
+7. **⑦ IaC**：上面這些 AWS 資源可以寫成 CloudFormation 範本，一次建成一個堆疊。有人直接在主控台改，就會漂移；正確的改法是改範本、建變更集，確認之後才套用。
+
+### 容易搞混的地方
+
+- **路線 B 和路線 C 的差別**：路線 B 是主機自己去拉映像檔；路線 C 是 GitHub Actions 主動叫主機更新。路線 C 才是 push 之後全自動部署。
+
+- **S3 不在 VPC 裡面**：VPC Endpoint 只是 VPC 裡通往 S3 的內部通道。
+
+- **User Data 只在第一次開機執行**：第一行一定要是 `#!/bin/bash`，不然整份都不會執行。改了內容再重開機也不會重跑，要開一台新的主機。
+
+- **CloudWatch 和 CloudTrail**：CloudWatch 看「機器現在好不好」，CloudTrail 記「誰在什麼時候改了什麼」。
+
+---
+
+## 二、業界最常見的部署方式：所有變更都從 Git 開始
+
+上面那張是課堂上學的做法。到了公司，最常見的是程式碼走 CI/CD、架構走 IaC、前端用託管平台，三條線都從 Git 開始。
+
+```mermaid
+flowchart TB
+  subgraph app [程式碼：CI/CD 自動化]
+    direction LR
+    p1[開分支寫程式<br/>git push]:::local --> p2[發 PR<br/>審查後合併]:::cloud --> p3[CI 自動測試]:::step --> p4[建置映像檔<br/>掃描漏洞]:::step --> p5[(映像檔倉庫<br/>ECR、Docker Hub)]:::cloud --> p6[CD 自動部署<br/>Kubernetes、ECS]:::step --> p7[滾動更新<br/>藍綠、金絲雀]:::step --> p8[上線後監控<br/>出事退回]:::cloud
+  end
+  subgraph infra [架構：IaC]
+    direction LR
+    r1[架構寫成範本<br/>Terraform、CloudFormation]:::local --> r2[發 PR<br/>先看會改什麼]:::cloud --> r3[合併後自動套用]:::step --> r4[建出 VPC<br/>容器叢集、資料庫]:::cloud
+  end
+  subgraph web [前端網站、部落格：託管平台]
+    direction LR
+    w1[push 到 GitHub]:::local --> w2[平台自動建置上線<br/>GitHub Pages、Vercel]:::cloud
+  end
+  app ~~~ infra
+  infra ~~~ web
+  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
+  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
+  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **CI**：持續整合，每次合併程式都自動測試、建置
+> - **CD**：持續部署，測試過了就自動部署上線
+> - **ECR**：Elastic Container Registry，AWS 的映像檔倉庫
+> - **Kubernetes**：管理很多容器的平台，會自動重啟壞掉的容器、分配流量
+> - **ECS**：Elastic Container Service，AWS 自己的容器平台
+> - **滾動更新**：好幾台主機一台一台換成新版，不用整個停機
+> - **藍綠部署**：先建一套新環境，測好再把流量切過去，出事馬上切回
+> - **金絲雀部署**：先讓一小部分使用者用新版，沒問題再慢慢放大
+> - **Terraform**：跨雲端的 IaC 工具，AWS、GCP、Azure 都能用
+> - **Vercel**：前端網站的託管平台，連上 GitHub 就自動部署
+
+### 容易搞混的地方
+
+- **手動部署不是不能用**：自己練習、出事要緊急排查的時候還是會用，但正式環境通常不讓工程師直接改。緊急手動改了，事後要補回 Git 和範本，不然就會漂移。
+
+- **暖身賽不是路線 C**：暖身賽的範本放在 GitHub，但是手動拿去 CloudFormation 建堆疊，主機上的設定也是用 SSM 進去改，沒有 push 之後自動部署。
+
+%% AI 管理區：開始 %%
+## 相關筆記
+
+- [[DevOps 課堂白板圖解]]
+- [[AWS 課堂白板圖解]]
+- [[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構]]
+- [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]
+- [[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]]
+- [[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]
+%% AI 管理區：結束 %%
