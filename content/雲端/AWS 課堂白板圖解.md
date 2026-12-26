@@ -182,17 +182,27 @@ flowchart TD
 ```mermaid
 flowchart LR
   req([使用者的請求]):::person --> igw[Internet Gateway]:::cloud
-  igw --> rt[Route Table]:::cloud --> nacl[NACL<br/>子網路的防火牆]:::cloud
   subgraph vpc [VPC]
-    subgraph subnet [Subnet]
-      nacl --> sg[Security Group]:::cloud --> app[Application]:::local
+    igw --> rt[Route Table]:::cloud
+    subgraph pub [公有子網路]
+      rt --> nacl[NACL<br/>子網路的防火牆]:::cloud --> sg[Security Group]:::cloud --> app[Application]:::local
+      nat[NAT Gateway]:::cloud
     end
-    priv[私有子網路的機器]:::local -->|私網連外| nat[NAT Gateway]:::cloud
-    priv -->|走內網| ep[VPC Endpoint]:::cloud --> s3[(S3 等 AWS 資源)]:::cloud
+    subgraph pri [私有子網路]
+      priv[私有子網路的機器]:::local
+    end
+    priv -->|主動連外| nat
+    priv -->|走內網| ep[VPC Endpoint]:::cloud
   end
-  vpc -.->|流量紀錄| flow[VPC Flow Logs]:::step
-  vpc <-->|VPC 之間走內網| peer[VPC Peering<br/>廠商的 VPC]:::cloud
-  vpc <-->|組織內共享| share[VPC Sharing<br/>同企業其他部門]:::cloud
+  nat -->|經過大門出去| igw
+  ep --> s3[(S3 等 AWS 服務<br/>在 VPC 外面)]:::cloud
+  subgraph more [VPC 還可以搭配]
+    direction TB
+    flow[VPC Flow Logs<br/>記錄進出的流量]:::step
+    peer[VPC Peering<br/>跟廠商的 VPC 走內網互通]:::cloud
+    share[VPC Sharing<br/>分享給同企業其他部門]:::cloud
+  end
+  vpc -.- more
   classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
   classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
@@ -223,9 +233,9 @@ flowchart LR
 
 4. 到了機器前面再過 **Security Group**，才會到應用程式。
 
-5. **私有子網路**的機器要連外（例如更新套件），走 **NAT Gateway**，外面的人連不進來。
+5. **私有子網路**的機器要連外（例如更新套件），先送到放在**公有子網路**的 **NAT Gateway**，再從 **Internet Gateway** 出去；外面的人還是連不進來。
 
-6. 要連 S3 這類 AWS 服務，可以走 **VPC Endpoint**，不用繞到網際網路。
+6. 要連 S3 這類 AWS 服務，可以走 **VPC Endpoint**，不用繞到網際網路。S3 本身不在 VPC 裡面，Endpoint 只是 VPC 裡通往它的內部通道。
 
 7. **VPC Flow Logs** 會記下進出的流量，出事時可以查。
 
