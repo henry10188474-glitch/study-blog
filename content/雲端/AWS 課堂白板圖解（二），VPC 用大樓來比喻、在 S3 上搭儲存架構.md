@@ -133,6 +133,69 @@ flowchart LR
 
 - **右上角那張小圖和左邊兩個圈圈我看不懂**：右上角像是一個網路圖，下面有「權限」和兩個人；左邊圈圈裡的字和最後一張照片左邊的 9:00～11:30、12:30～19:00，可能是在舉「什麼時段會存取資料」的例子，但我不確定，先不寫進流程圖。
 
+### 我自己整理的版本
+
+照白板重新整理一次，改成「先建 Bucket → 再上傳檔案 → 存放之後」三段，順序比較接近實際操作：
+
+```mermaid
+flowchart TD
+  user[地端電腦／使用者]:::person
+  subgraph setup [① 先建立 Bucket：基本設定]
+    region[Region 儲存區域]:::cfg --> bk[建立 Bucket 儲存貯體]:::cfg
+    bk --> type[Bucket 種類：General Purpose]:::cfg
+    bk --> perm[存取權限<br/>預設封鎖公開存取]:::sec
+    bk --> prot[資料保護設定]:::sec
+    prot --> ver[Versioning 版本管理]:::sec
+    prot --> enc[Encryption 加密<br/>預設 SSE-S3]:::sec
+    enc -.-> kms[KMS 金鑰管理（選用）]:::sec
+  end
+  user --> region
+  subgraph up [② 準備並上傳檔案]
+    obj[準備檔案 Object]:::file --> cls{選擇儲存類別<br/>沒選就是 Standard}:::step
+    cls -->|經常使用| std[S3 Standard]:::store
+    cls -->|較少使用| ia[S3 Standard-IA]:::store
+    cls -->|較少使用且資料可重建| oz[S3 One Zone-IA]:::store
+    std --> size
+    ia --> size
+    oz --> size
+    size{檔案大小、資料量<br/>及網路條件}:::step
+    size -->|一般檔案| b1[瀏覽器或 AWS CLI 上傳]:::file
+    size -->|大型檔案| b2[Multipart Upload 分段上傳]:::file
+    size -->|大量資料及頻寬受限| b3[離線移轉：Snow Family]:::file
+    b1 --> chk[存取權限檢查]:::sec
+    b2 --> chk
+    b3 --> chk
+    chk --> store[Object 儲存至 S3 Bucket]:::store
+  end
+  bk ==>|建好之後| obj
+  perm -.-> chk
+  subgraph after [③ 存放之後]
+    lc[生命週期規則<br/>一段時間後自動轉換類別]:::step
+    c1[Standard：儲存成本＋操作成本]:::cost
+    c2[IA 類：儲存成本＋操作成本＋取回費用<br/>最少收 30 天、小於 128KB 照 128KB 算]:::cost
+  end
+  store -.-> lc
+  store --> c1
+  store --> c2
+  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+  classDef cfg fill:#fef3c7,stroke:#d97706,color:#451a03
+  classDef sec fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+  classDef file fill:#dbeafe,stroke:#2563eb,color:#172554
+  classDef step fill:#fef9c3,stroke:#ca8a04,color:#422006
+  classDef store fill:#dcfce7,stroke:#16a34a,color:#052e16
+  classDef cost fill:#fee2e2,stroke:#dc2626,color:#450a0a
+```
+
+跟白板比，我調整了這幾個地方：
+
+- **先建 Bucket 再上傳**：桶子的區域、權限、版本控制、加密都要先設定好，檔案才有地方放
+
+- **儲存類別在上傳時就選**：沒選就是 Standard；之後要換，通常交給「生命週期規則」在一段時間後自動轉
+
+- **加密預設就開著**：新上傳的檔案預設用 S3 自己管的金鑰加密（SSE-S3），想自己管金鑰、留稽核紀錄才用 KMS
+
+- **IA 類的隱藏規則**：最少收 30 天的儲存費，小於 128KB 的檔案也照 128KB 算，所以很快就會刪掉的小檔案不適合放 IA
+
 ### 老師白板原圖
 
 > [!example]- 2752.jpg：S3 儲存架構，寫滿的版本（點開展開）
