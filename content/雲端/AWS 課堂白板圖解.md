@@ -11,7 +11,7 @@ draft: false
 AWS 課上老師在白板畫了好幾張圖，我把 7 張照片整理成 5 個主題。服務的介紹在 [[AWS 常用服務整理]]，實際操作在 [[AWS 實作紀錄總覽]]，這篇專門放圖。
 
 > [!info] 怎麼看這篇
-> - 每一張都分成五個部分：主題、流程圖、步驟解說、容易搞混的地方、老師白板原圖。
+> - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 實際設定範例 → 容易搞混的地方。先看老師原本畫什麼，再看整理過的圖和說明，最後是實際怎麼做、哪裡容易弄錯。
 > - 流程圖的顏色：**紫色**是人，**藍色**是機器或本機，**綠色**是 AWS 的服務，**黃色**是自動執行的步驟，**紅色**是要特別注意的地方。
 > - 老師白板原圖預設是收起來的，點一下標題就會展開。白板字是手寫的，有幾個字我看不太清楚，會用「（看不清楚）」標出來。
 
@@ -26,6 +26,11 @@ AWS 課上老師在白板畫了好幾張圖，我把 7 張照片整理成 5 個�
 ---
 
 ## 01　虛擬機對照 EC2
+
+### 老師白板原圖
+
+> [!example]- 2757.jpg：虛擬機和 EC2 對照（點開展開）
+> ![[附件/aws-whiteboards/原照/2757.jpg]]
 
 ### 流程圖
 
@@ -73,20 +78,42 @@ flowchart LR
 
 6. 多出來的是 **Key pair**：AWS 上連進機器要用金鑰，不是帳號密碼。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
+
+以前在 VirtualBox 用滑鼠點的步驟，在 AWS 上都可以用指令（AWS CLI）做：
+
+| 指令 | 用途 |
+|---|---|
+| `aws ec2 create-key-pair --key-name my-key --query KeyMaterial --output text > my-key.pem` | 建一組 Key pair，把私鑰存成檔案，之後連進機器用 |
+| `aws ec2 describe-images --owners amazon --filters "Name=name,Values=al2023-ami-*-x86_64"` | 找 Amazon Linux 2023 的 AMI，等於以前去挑映像檔 |
+| `aws ec2 run-instances --image-id ami-xxxx --instance-type t3.micro --key-name my-key --security-group-ids sg-xxxx --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=web}]'` | 用 AMI 開一台 Instance，同時指定規格、金鑰、安全群組和 Name 標籤 |
+| `aws ec2 describe-volumes` | 看這個帳號有哪些 EBS 硬碟 |
+
 ### 容易搞混的地方
 
 - **Tag 不只是取名字**：`Name` 只是其中一個標籤，後面帳務、權限也會用到標籤（見 02）。
 
 - **Security Group 掛在網卡上**：所以它管的是進出這張網卡的流量，不是整個子網路。
 
-### 老師白板原圖
-
-> [!example]- 2757.jpg：虛擬機和 EC2 對照（點開展開）
-> ![[附件/aws-whiteboards/原照/2757.jpg]]
-
 ---
 
 ## 02　一台 EC2 由哪些東西組成
+
+### 老師白板原圖
+
+老師是一邊講一邊往上加，所以有三張，越後面越完整。
+
+> [!example]- 2758.jpg：EC2 剛開始畫（點開展開）
+> ![[附件/aws-whiteboards/原照/2758.jpg]]
+
+> [!example]- 2759.jpg：加上 IP、租賃方式和備份（點開展開）
+> ![[附件/aws-whiteboards/原照/2759.jpg]]
+
+> [!example]- 2760.jpg：完整版，加上 User data、Metadata、Instance store、帳務（點開展開）
+> ![[附件/aws-whiteboards/原照/2760.jpg]]
 
 ### 流程圖
 
@@ -150,6 +177,35 @@ flowchart TD
 
 8. **Tag**：拿來分權限，也拿來分帳，可以照標籤算出每個專案花多少錢。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
+
+**User data：開機自動裝 Apache**
+
+```bash
+#!/bin/bash
+dnf install -y httpd
+systemctl enable --now httpd
+```
+
+**在機器裡問 Metadata**（Amazon Linux 2023 預設要先拿 token，也就是 IMDSv2）
+
+```bash
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id
+```
+
+**常用指令**
+
+| 指令 | 用途 |
+|---|---|
+| `ssh -i my-key.pem ec2-user@<公有 IP>` | 用 Key pair 連進 Amazon Linux，預設帳號是 ec2-user |
+| `aws ec2 stop-instances --instance-ids i-xxxx` | 停止機器，EBS 的資料還在，外部 IP 會被收回 |
+| `aws ec2 allocate-address` | 申請一個彈性 IP |
+| `aws ec2 associate-address --instance-id i-xxxx --allocation-id eipalloc-xxxx` | 把彈性 IP 綁到機器上，停機再開 IP 也不會變 |
+
 ### 容易搞混的地方
 
 - **停止再啟動，外部 IP 會變**：第九章網站連不上時，我第一件查的事就是 IP 有沒有換。要固定 IP 才需要彈性 IP。
@@ -160,22 +216,14 @@ flowchart TD
 
 - 白板左上角還有 DMZ、單一（看不清楚）這幾個字，老師是在講對外服務要放在哪一區，這張沒有展開講。
 
-### 老師白板原圖
-
-老師是一邊講一邊往上加，所以有三張，越後面越完整。
-
-> [!example]- 2758.jpg：EC2 剛開始畫（點開展開）
-> ![[附件/aws-whiteboards/原照/2758.jpg]]
-
-> [!example]- 2759.jpg：加上 IP、租賃方式和備份（點開展開）
-> ![[附件/aws-whiteboards/原照/2759.jpg]]
-
-> [!example]- 2760.jpg：完整版，加上 User data、Metadata、Instance store、帳務（點開展開）
-> ![[附件/aws-whiteboards/原照/2760.jpg]]
-
 ---
 
 ## 03　一個請求怎麼走進 VPC
+
+### 老師白板原圖
+
+> [!example]- 2756.jpg：VPC 網路（點開展開）
+> ![[附件/aws-whiteboards/原照/2756.jpg]]
 
 ### 流程圖
 
@@ -295,14 +343,14 @@ NACL 跟以前在 Cisco 設的 ACL 很像，規則照編號由小到大比對。
 
 - 白板右下角還畫了幾個小圖（Chandler（看不清楚）等），老師是補充講的，這裡沒有整理。
 
-### 老師白板原圖
-
-> [!example]- 2756.jpg：VPC 網路（點開展開）
-> ![[附件/aws-whiteboards/原照/2756.jpg]]
-
 ---
 
 ## 04　CloudWatch：從資料到警報
+
+### 老師白板原圖
+
+> [!example]- 2761.jpg：CloudWatch 流程（點開展開）
+> ![[附件/aws-whiteboards/原照/2761.jpg]]
 
 ### 流程圖
 
@@ -348,6 +396,38 @@ flowchart LR
 
 5. 一個應用要看的指標很多，所以要做 **Dashboard** 把它們排在一起看。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
+
+**建一個 CPU 太高就通知的警報**
+
+```bash
+aws cloudwatch put-metric-alarm \
+  --alarm-name cpu-high \
+  --namespace AWS/EC2 --metric-name CPUUtilization \
+  --dimensions Name=InstanceId,Value=i-xxxx \
+  --statistic Average --period 300 --evaluation-periods 1 \
+  --threshold 80 --comparison-operator GreaterThanOrEqualToThreshold \
+  --alarm-actions arn:aws:sns:ap-southeast-2:<帳號 ID>:alert-topic
+```
+
+**常用指令**
+
+| 指令 | 用途 |
+|---|---|
+| `aws sns subscribe --topic-arn <主題 ARN> --protocol email --notification-endpoint you@example.com` | 讓警報寄 Email，要去信箱按確認才會生效 |
+| `sudo dnf install -y amazon-cloudwatch-agent` | 在 EC2 上裝 CloudWatch Agent，才收得到記憶體和 Log |
+| `aws cloudwatch describe-alarms --state-value ALARM` | 看現在有哪些警報在響 |
+
+**比較條件怎麼選**
+
+| 寫法 | 意思 |
+|---|---|
+| `GreaterThanThreshold` | 大於門檻才響 |
+| `GreaterThanOrEqualToThreshold` | 大於或等於門檻就響，只有 0 和 1 的指標要用這個 |
+
 ### 容易搞混的地方
 
 - **記憶體不是 EC2 原本就有的指標**：要裝 CloudWatch Agent。第八章我就是裝了 Agent 之後，才多出 CWAgent 底下的 mem_used_percent。
@@ -356,14 +436,16 @@ flowchart LR
 
 - 白板左下角寫「CloudWatch → 監控、設定、使用」（有一個字看不清楚），老師是在說 CloudWatch 是整個監控的入口。
 
-### 老師白板原圖
-
-> [!example]- 2761.jpg：CloudWatch 流程（點開展開）
-> ![[附件/aws-whiteboards/原照/2761.jpg]]
-
 ---
 
 ## 05　從 GitHub 部署到 EC2，權限和紀錄
+
+### 老師白板原圖
+
+> [!example]- 2762.jpg：部署、權限和紀錄（點開展開）
+> ![[附件/aws-whiteboards/原照/2762.jpg]]
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 
 ### 流程圖
 
@@ -430,6 +512,36 @@ flowchart LR
 
 8. 整個帳號用**預算**和**項目 Tag** 管錢，出事時寄 Email 給有權限的人。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
+
+**GitHub Actions 用 OIDC 借 IAM Role，不放金鑰**
+
+```yaml
+permissions:
+  id-token: write
+  contents: read
+steps:
+  - uses: aws-actions/configure-aws-credentials@v6
+    with:
+      role-to-assume: arn:aws:iam::<帳號 ID>:role/github-deploy
+      aws-region: ap-southeast-2
+  - run: |
+      aws ssm send-command --document-name AWS-RunShellScript \
+        --targets Key=tag:Name,Values=web \
+        --parameters 'commands=["cd /app && git pull"]'
+```
+
+**常用指令**
+
+| 指令 | 用途 |
+|---|---|
+| `aws sts get-caller-identity` | 確認現在是用哪個身分在操作 |
+| `aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=RevokeSecurityGroupIngress` | 查是誰刪了安全群組的規則，第九章就是這樣查的 |
+| `aws ec2 describe-instances --filters Name=tag:project,Values=course-site` | 用 Tag 找出同一個專案的機器 |
+
 ### 容易搞混的地方
 
 - **IAM Role 給的是機器的權限，不是人的**：第六章的 course-site-role 就是讓 EC2 讀 S3 照片用的。
@@ -438,12 +550,6 @@ flowchart LR
 
 - 白板左上角還有 Prometheus → 圖表，是對照之前上過的 Prometheus，跟 CloudWatch 做的是同一類事情。
 
-### 老師白板原圖
-
-> [!example]- 2762.jpg：部署、權限和紀錄（點開展開）
-> ![[附件/aws-whiteboards/原照/2762.jpg]]
-
-%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 相關筆記
 
 - [[AWS 常用服務整理]]

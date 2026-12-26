@@ -11,7 +11,7 @@ draft: false
 老師在課程回顧時，用同一塊白板一邊講一邊往上加，把這幾週學的 AWS、CloudFormation 和 DevOps 串成一條線。我把 3 張照片整理成 4 個主題。前一批白板在 [[AWS 課堂白板圖解]]，這篇接著放。
 
 > [!info] 怎麼看這篇
-> - 每一張都分成五個部分：主題、流程圖、步驟解說、容易搞混的地方、老師白板原圖。
+> - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 實際設定範例 → 容易搞混的地方。先看老師原本畫什麼，再看整理過的圖和說明，最後是實際怎麼做、哪裡容易弄錯。
 > - 流程圖的顏色：**紫色**是人，**藍色**是機器或檔案，**綠色**是 AWS 的服務，**黃色**是自動執行的步驟，**紅色**是要特別注意的地方。
 > - 老師白板原圖預設是收起來的，點一下標題就會展開。白板字是手寫的，有幾個字我看不太清楚，會用「（看不清楚）」標出來。
 > - 照片右邊的線上會議畫面有同學的名字，已經裁掉。
@@ -26,6 +26,11 @@ draft: false
 ---
 
 ## 01　一個服務上雲要顧的五件事
+
+### 老師白板原圖
+
+> [!example]- 2765.jpg：上雲的五件事和範本結構（點開展開）
+> ![[附件/aws-whiteboards/原照/2765.jpg]]
 
 ### 流程圖
 
@@ -61,20 +66,36 @@ flowchart LR
 
 5. 監控分成兩種：**軟硬體**（CPU、記憶體、主機活著沒）和**行為**（誰在什麼時候做了什麼）。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
+
+把五件事各對到一個「先看這個」的指令，接手一個環境時可以照順序檢查：
+
+| 要顧的事 | AWS 服務 | 先看這個 |
+|---|---|---|
+| 網路架構設計 | VPC、安全群組 | `aws ec2 describe-security-groups` |
+| 伺服器作業 | EC2 | `aws ec2 describe-instances` |
+| 資料儲存 | S3、EBS | `aws s3 ls`、`aws ec2 describe-volumes` |
+| 權限管理 | IAM | `aws sts get-caller-identity`、`aws iam list-roles` |
+| 監控（軟硬體） | CloudWatch | `aws cloudwatch describe-alarms` |
+| 監控（行為） | CloudTrail | `aws cloudtrail lookup-events --max-results 5` |
+
 ### 容易搞混的地方
 
 - **監控不是只有看 CPU**：「行為」那一半要靠 CloudTrail 這種紀錄，出事時才查得到是誰改的。暖身賽主機被刪，就是靠 CloudTrail 查出來的。
 
 - **權限是包住整個架構的**：不是只管某一台主機，網路、儲存、監控的設定也都要有權限才能改。
 
-### 老師白板原圖
-
-> [!example]- 2765.jpg：上雲的五件事和範本結構（點開展開）
-> ![[附件/aws-whiteboards/原照/2765.jpg]]
-
 ---
 
 ## 02　CloudFormation 範本的三個區塊
+
+### 老師白板原圖
+
+> [!example]- 2763.jpg：範本結構、資源清點和部署流程（點開展開）
+> ![[附件/aws-whiteboards/原照/2763.jpg]]
 
 ### 流程圖
 
@@ -107,20 +128,52 @@ flowchart LR
 
 3. 第一張中間那排字是「變更的正常程序 → 權限、配置、驗證（看不清楚）→ 紀錄、稽核…（看不清楚）」，意思是要改東西，就要照流程走、留下紀錄。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
+
+**最小的三區塊範本**
+
+```yaml
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  ProjectName:
+    Type: String
+    Default: course-site
+Resources:
+  PhotoBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      Tags:
+        - Key: project
+          Value: !Ref ProjectName
+Outputs:
+  BucketName:
+    Value: !Ref PhotoBucket
+```
+
+**常用指令**
+
+| 指令 | 用途 |
+|---|---|
+| `aws cloudformation validate-template --template-body file://template.yaml` | 檢查範本格式有沒有寫錯 |
+| `cfn-lint template.yaml` | 更嚴格的檢查，連屬性名稱打錯都抓得到 |
+
 ### 容易搞混的地方
 
 - **Parameter 和 Output 都可以不寫**：最小的範本只要有 Resource 就能建。
 
 - **範本只管它建出來的東西**：在主控台另外手動建的資源，不會出現在這張清單裡。
 
-### 老師白板原圖
-
-> [!example]- 2763.jpg：範本結構、資源清點和部署流程（點開展開）
-> ![[附件/aws-whiteboards/原照/2763.jpg]]
-
 ---
 
 ## 03　堆疊、漂移和變更集
+
+### 老師白板原圖
+
+> [!example]- 2764.jpg：堆疊、漂移和變更集（點開展開）
+> ![[附件/aws-whiteboards/原照/2764.jpg]]
 
 ### 流程圖
 
@@ -153,20 +206,33 @@ flowchart LR
 
 3. 正確的改法在右下：先改範本，建一個 **change set（變更集）**，先看清楚會改到哪些資源、會不會重建，確認後才套用到 AWS 上的堆疊。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
+
+| 指令 | 用途 |
+|---|---|
+| `aws cloudformation deploy --template-file template.yaml --stack-name course-site-stack` | 用範本建出堆疊 |
+| `aws cloudformation detect-stack-drift --stack-name course-site-stack` | 開始做漂移偵測 |
+| `aws cloudformation describe-stack-resource-drifts --stack-name course-site-stack` | 看哪個資源被手動改過（MODIFIED） |
+| `aws cloudformation create-change-set --stack-name course-site-stack --change-set-name cs-v2 --template-body file://v2.yaml` | 用新版範本建變更集 |
+| `aws cloudformation describe-change-set --stack-name course-site-stack --change-set-name cs-v2` | 先看會新增、修改還是重建哪些資源 |
+| `aws cloudformation execute-change-set --stack-name course-site-stack --change-set-name cs-v2` | 確認沒問題才真的套用 |
+
 ### 容易搞混的地方
 
 - **漂移偵測不會自己改回去**：它只會告訴你哪裡不一樣，要自己修正後再偵測一次。我在 CloudFormation 單元二手動把 S3 版本控制改成暫停，偵測結果就是 MODIFIED，改回來再偵測才變成 IN_SYNC。
 
 - **變更集不是改完才看**：它是「執行之前的預覽」，看到 Replacement 是 True 就要小心，代表資源會被砍掉重建，S3 這種資源重建會掉資料。
 
-### 老師白板原圖
-
-> [!example]- 2764.jpg：堆疊、漂移和變更集（點開展開）
-> ![[附件/aws-whiteboards/原照/2764.jpg]]
-
 ---
 
 ## 04　部署流水線，加上 IaC 和 DevSecOps
+
+### 老師白板原圖
+
+白板原圖跟 02 是同一張（2763.jpg），下半部就是這條流水線。
 
 ### 流程圖
 
@@ -206,15 +272,28 @@ flowchart LR
 
 5. 右邊紅圈圈的是「變更」和「權限操作」，箭頭連到 IaC，意思是要改架構，也要走程式碼和權限這條路。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
+
+流水線每一關可以放的檢查：
+
+| 關卡 | 工具或指令 | 檢查什麼 |
+|---|---|---|
+| 送出程式碼 | GitHub 的 PR 審查 | 有人看過才能合併 |
+| 自動化建置測試 | `.github/workflows/*.yml` | 每次 push 自動跑測試 |
+| 檢查 IaC | `cfn-lint template.yaml` | CloudFormation 範本有沒有寫錯 |
+| 成品儲存 | `docker build`、`docker push` | 做出映像檔放到倉庫 |
+| 資安檢查 | `trivy image my-app:latest` | 掃描映像檔裡有沒有已知漏洞 |
+| 部署 | `aws cloudformation deploy` | 用範本改架構，不手動點 |
+| 監控 | CloudWatch 警報 | 上線之後出事第一個知道 |
+
 ### 容易搞混的地方
 
 - **DevSecOps 不是另一套流程**：還是同一條 DevOps 流水線，只是每一關都多一道安全檢查，例如掃描程式碼和映像檔、不把金鑰放進 repo。
 
 - **IaC 和 CI/CD 管的東西不同**：CI/CD 管「程式」怎麼上線，IaC 管「主機、網路這些基礎設施」怎麼建。兩個可以放在同一條流水線裡。
-
-### 老師白板原圖
-
-白板原圖跟 02 是同一張（2763.jpg），下半部就是這條流水線。
 
 ---
 
