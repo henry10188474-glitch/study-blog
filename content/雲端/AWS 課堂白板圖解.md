@@ -249,11 +249,49 @@ flowchart TB
 
 8. VPC 還可以搭配：跟廠商的 VPC 互通用 **VPC Peering**；把子網路分給組織內其他帳號用 **VPC Sharing**；用 **VPC Flow Logs** 記下進出的流量，出事時可以查。
 
+### 實際設定範例
+
+> [!note] 這一段是我補充的
+> 白板上沒有寫，是為了把以前學的路由、ACL 串起來另外整理的。網段 10.0.0.0/16 只是舉例。
+
+**公有子網路的路由表**
+
+| 目的地（Destination） | 下一站（Target） | 意思 |
+| --- | --- | --- |
+| 10.0.0.0/16 | local | VPC 裡面的機器互相連，直接走內部 |
+| 0.0.0.0/0 | Internet Gateway | 其他所有地方，都從大門出去 |
+
+**私有子網路的路由表**
+
+| 目的地（Destination） | 下一站（Target） | 意思 |
+| --- | --- | --- |
+| 10.0.0.0/16 | local | VPC 裡面的機器互相連，直接走內部 |
+| 0.0.0.0/0 | NAT Gateway | 要連外，先交給 NAT Gateway 代連 |
+| S3 的網段清單（Prefix List） | VPC Endpoint（Gateway 型） | 要連 S3，走內部通道 |
+
+所以同一台私有 EC2，跑 `apt update` 下載套件會走 NAT Gateway，讀 S3 的檔案會走 VPC Endpoint，是路由表幫它分開的。
+
+**NACL 和 Security Group 比一比**
+
+| 比較 | NACL | Security Group |
+| --- | --- | --- |
+| 管的範圍 | 整個子網路 | 單一台機器的網卡 |
+| 規則 | 可以「允許」也可以「拒絕」 | 只能「允許」，沒寫到的都擋 |
+| 回程的流量 | 不會記得連線（Stateless），回程也要另外開規則 | 會記得連線（Stateful），進來的連線回程自動放行 |
+
+NACL 跟以前在 Cisco 設的 ACL 很像，規則照編號由小到大比對。
+
 ### 容易搞混的地方
 
 - **NACL 和 Security Group**：NACL 管整個子網路，Security Group 管單一台機器的網卡。第九章刪掉的是 Security Group 的 80 埠規則，所以只有那台機器連不到。
 
 - **有公有 IP 不代表連得到**：路由表要有往 Internet Gateway 的路。我第六章把 EC2 開在 private1 就是這樣連不到。
+
+- **VPC Peering 不是接上就通**：兩邊的路由表都要加往對方網段的路，兩個 VPC 的網段也不能重疊。而且不能「借道」：A 接 B、B 接 C，A 還是連不到 C。
+
+- **VPC Sharing 要透過 AWS RAM**：在 Resource Access Manager 裡把子網路分享出去，對象是同一個 AWS Organizations 裡的其他帳號。
+
+- **VPC Flow Logs 只記「誰連誰」**：記的是來源、目的地、埠號、允許還是拒絕，不會記封包內容。連不到的時候看到 REJECT，就知道是被 NACL 或 Security Group 擋掉的。
 
 - 白板右下角還畫了幾個小圖（Chandler（看不清楚）等），老師是補充講的，這裡沒有整理。
 

@@ -180,3 +180,8 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 加上網頁伺服器 → 內部連線 → 應用程式伺服器、公有和私有子網路各自的路由表、私有子網路經 NAT Gateway 和 Internet Gateway 連外、經 VPC Endpoint 連 S3
 - 修正 ChatGPT 版本的問題：Flow Logs 箭頭沒有來源、Peering 只接私有路由表、NAT 線繞太遠；改成淺色配色
 - 步驟解說改寫成 8 步，補上路由表是查方向的地圖、不是設備；名詞註解框加兩條
+
+## [2026-12-26] 修改 | AWS 課堂白板圖解 03 補「實際設定範例」（照我的要求改內文，參考 ChatGPT 最新建議）
+- 新增公有、私有子網路的路由表範例（local、0.0.0.0/0、S3 Prefix List → Gateway Endpoint），以及 NACL 和 Security Group 比較表；標明是自己補充、不是白板內容
+- 容易搞混的地方加三條：Peering 要兩邊路由、網段不能重疊、不能借道；Sharing 透過 AWS RAM；Flow Logs 只記連線紀錄不記內容
+- ChatGPT 本機的 aws-1-vpc.md 修訂稿看不到，內容是照它列的建議自己寫的
