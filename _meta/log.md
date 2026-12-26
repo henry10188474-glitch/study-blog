@@ -175,3 +175,8 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - AWS 課堂白板圖解 03：VPC 流程圖改成公有／私有子網路兩塊，S3 移到 VPC 外面，NAT Gateway 放在公有子網路並補上經過 Internet Gateway 連外；Flow Logs、Peering、Sharing 收成「VPC 還可以搭配」一區；步驟 5、6 跟著補充說明
 - AWS 課堂白板圖解（二）：兩個名詞註解框的 Snow Family 補上「2025 年 11 月起已不接受新客戶，改用 DataSync」
 - 查證來源：AWS Snowball Edge Developer Guide（availability change）；S3 物件上限 50 TB 跟文章寫的單次上傳 5GB 是兩回事，沒有改
+
+## [2026-12-26] 修改 | AWS 課堂白板圖解 03 的 VPC 圖換成參考 ChatGPT 版本重畫的架構（照我的要求改內文）
+- 加上網頁伺服器 → 內部連線 → 應用程式伺服器、公有和私有子網路各自的路由表、私有子網路經 NAT Gateway 和 Internet Gateway 連外、經 VPC Endpoint 連 S3
+- 修正 ChatGPT 版本的問題：Flow Logs 箭頭沒有來源、Peering 只接私有路由表、NAT 線繞太遠；改成淺色配色
+- 步驟解說改寫成 8 步，補上路由表是查方向的地圖、不是設備；名詞註解框加兩條

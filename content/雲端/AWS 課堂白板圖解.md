@@ -180,27 +180,33 @@ flowchart TD
 ### 流程圖
 
 ```mermaid
-flowchart LR
-  req([使用者的請求]):::person --> igw[Internet Gateway]:::cloud
-  subgraph vpc [VPC]
-    igw --> rt[Route Table]:::cloud
-    subgraph pub [公有子網路]
-      rt --> nacl[NACL<br/>子網路的防火牆]:::cloud --> sg[Security Group]:::cloud --> app[Application]:::local
+flowchart TB
+  req([使用者的請求]):::person --> net[Internet 網際網路]:::person
+  net <--> igw
+  subgraph vpc [AWS VPC 虛擬私有網路]
+    igw[Internet Gateway<br/>網際網路閘道]:::cloud
+    subgraph pub [Public Subnet 公有子網路]
+      rt1[公有子網路的路由表]:::cloud --> nacl[NACL<br/>子網路的防火牆]:::cloud --> sg[Security Group]:::cloud --> web[EC2 網頁伺服器]:::local
       nat[NAT Gateway]:::cloud
     end
-    subgraph pri [私有子網路]
-      priv[私有子網路的機器]:::local
+    subgraph pri [Private Subnet 私有子網路]
+      app[EC2 應用程式伺服器]:::local
     end
-    priv -->|主動連外| nat
-    priv -->|走內網| ep[VPC Endpoint]:::cloud
+    rt2[私有子網路的路由表]:::cloud
+    ep[VPC Endpoint]:::cloud
+    web -->|內部連線| app
+    app --> rt2
+    rt2 -->|要連外| nat
+    nat -->|經過大門出去| igw
+    rt2 -->|要連 S3| ep
   end
-  nat -->|經過大門出去| igw
-  ep --> s3[(S3 等 AWS 服務<br/>在 VPC 外面)]:::cloud
+  igw --> rt1
+  ep --> s3[(Amazon S3<br/>在 VPC 外面)]:::cloud
   subgraph more [VPC 還可以搭配]
     direction TB
-    flow[VPC Flow Logs<br/>記錄進出的流量]:::step
-    peer[VPC Peering<br/>跟廠商的 VPC 走內網互通]:::cloud
-    share[VPC Sharing<br/>分享給同企業其他部門]:::cloud
+    peer[VPC Peering<br/>跟其他 VPC 走內網互通<br/>例如廠商的 VPC]:::cloud
+    share[VPC Sharing<br/>把子網路共用給<br/>組織內其他 AWS 帳號]:::cloud
+    logs[VPC Flow Logs<br/>記錄進出 VPC 的流量]:::step
   end
   vpc -.- more
   classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
@@ -218,6 +224,8 @@ flowchart LR
 > - **Security Group（安全群組）**：掛在 EC2 上的防火牆，規定哪些埠、哪些來源可以連進來，預設全部擋掉
 > - **NACL**：Network ACL，掛在子網路上的防火牆，比安全群組多一層，可以設定「允許」和「拒絕」
 > - **VPC Endpoint**：讓 VPC 裡的機器不經過網際網路，直接走 AWS 內部網路連到 S3 這類服務
+> - **Public Subnet／Private Subnet**：公有子網路的路由表有通往 Internet Gateway 的路，外面連得進來；私有子網路沒有，外面連不進來
+> - **EC2 網頁伺服器／應用程式伺服器**：常見的兩層架構，網頁伺服器負責接客人，應用程式伺服器負責真正的運算，放在私有子網路比較安全
 > - **VPC Peering**：把兩個 VPC 接起來，讓它們用內部網路互相連線，例如連到廠商的 VPC
 > - **VPC Sharing**：同一個公司裡，把一個 VPC 的子網路分享給其他部門的帳號一起用
 > - **VPC Flow Logs**：記錄進出 VPC 的連線（誰連誰、允許還是拒絕），出事時用來查
@@ -225,21 +233,21 @@ flowchart LR
 
 ### 流程步驟解說
 
-1. 外面的請求先到 **Internet Gateway**，這是 VPC 對外的大門。
+1. 外面的請求經過網際網路，先到 **Internet Gateway**，這是 VPC 對外的大門。
 
-2. **Route Table** 決定封包往哪個子網路送。
+2. **公有子網路的路由表**決定封包往哪裡送。路由表是查方向用的「地圖」，不是一台真的設備，這裡照老師白板畫成一站，方便看順序。
 
 3. 進子網路前先過 **NACL**，這是整個子網路的防火牆。
 
-4. 到了機器前面再過 **Security Group**，才會到應用程式。
+4. 到了機器前面再過 **Security Group**，才會到 **EC2 網頁伺服器**。
 
-5. **私有子網路**的機器要連外（例如更新套件），先送到放在**公有子網路**的 **NAT Gateway**，再從 **Internet Gateway** 出去；外面的人還是連不進來。
+5. 網頁伺服器透過**內部連線**，把工作交給放在**私有子網路**的 **EC2 應用程式伺服器**，外面的人直接連不到它。
 
-6. 要連 S3 這類 AWS 服務，可以走 **VPC Endpoint**，不用繞到網際網路。S3 本身不在 VPC 裡面，Endpoint 只是 VPC 裡通往它的內部通道。
+6. 應用程式伺服器要連外（例如更新套件），先查**私有子網路的路由表**，送到放在**公有子網路**的 **NAT Gateway**，再從 **Internet Gateway** 出去；外面的人還是連不進來。
 
-7. **VPC Flow Logs** 會記下進出的流量，出事時可以查。
+7. 要連 S3，私有子網路的路由表會把它導到 **VPC Endpoint**，走 AWS 內部網路，不用繞到網際網路。S3 本身不在 VPC 裡面，Endpoint 只是通往它的內部通道。
 
-8. 兩個 VPC 要互通：跟廠商用 **VPC Peering**；同一家公司不同部門用 **VPC Sharing**。
+8. VPC 還可以搭配：跟廠商的 VPC 互通用 **VPC Peering**；把子網路分給組織內其他帳號用 **VPC Sharing**；用 **VPC Flow Logs** 記下進出的流量，出事時可以查。
 
 ### 容易搞混的地方
 
