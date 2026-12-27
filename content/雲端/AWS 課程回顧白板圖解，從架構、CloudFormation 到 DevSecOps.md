@@ -34,17 +34,20 @@ draft: false
 
 ### 流程圖
 
+沿著白板右上角的線，想像有人打開相簿。實線表示網站請求或管理操作，虛線標示權限和監控。相簿是用來說明白板的例子。
+
 ```mermaid
-flowchart LR
-  u[使用者]:::person --> net
-  subgraph vpc [網路架構設計]
-    net[連線入口]:::cloud --> srv[伺服器作業]:::cloud
-    srv --> data[資料儲存]:::cloud
+flowchart TB
+  u[使用者開啟相簿]:::person --> net
+  subgraph vpc [VPC 網路環境]
+    net[網站入口]:::cloud --> srv[EC2 網頁伺服器]:::local
   end
-  perm[權限管理]:::bad -.-> vpc
-  mon[監控]:::step -.-> vpc
-  mon --> hw[軟硬體]:::step
-  mon --> act[行為]:::step
+  srv -->|讀取照片| data[S3 儲存桶]:::cloud
+  perm[IAM 角色與權限]:::bad -.->|允許讀取指定照片| srv
+  srv -.->|CPU 使用率| cw[CloudWatch 效能監控]:::step
+  admin[管理員]:::person -->|調整安全群組| net
+  admin -.->|記錄變更操作| trail[CloudTrail 操作紀錄]:::step
+  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
   classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
@@ -64,7 +67,14 @@ flowchart LR
 
 4. 整個框外面還有兩件事要一直顧著：**權限管理**（誰可以操作這些資源，就是 IAM）和**監控**。
 
-5. 監控分成兩種：**軟硬體**（CPU、記憶體、主機活著沒）和**行為**（誰在什麼時候做了什麼）。
+5. 白板把**監控**分成軟硬體和行為。假設昨天還能開相簿，今天突然看不到照片，可以從下面兩個方向查。
+
+| 遇到的情況 | 先看哪裡 | 想確認什麼 |
+|---|---|---|
+| 相簿打得開，卻要等很久 | CloudWatch 的 EC2 指標 | 變慢的時段，CPU 使用率有沒有升高？ |
+| 網站突然連不上，懷疑有人改了網路規則 | CloudTrail 的事件歷史紀錄 | 何時、哪個身分修改了安全群組？ |
+
+如果網頁能開、只有照片讀不到，先檢查物件名稱和 EC2 使用的 IAM 角色是否有讀取權限。
 
 ### 容易搞混的地方
 
@@ -103,9 +113,11 @@ flowchart LR
 
 ### 流程步驟解說
 
-1. 看白板左側的三個框。它們是**同一份範本的三個區塊**，可以先從中間的 **Resources** 讀起，找出要建什麼。
+1. 對照 01 白板左下角的紅字和這張白板左側的三個框。它們是**同一份範本的三個區塊**，可以先從中間的 **Resources** 讀起，找出要建什麼。
 2. 往上看 **Parameters**，找出哪些值可以換。往下看 **Outputs**，確認部署完成後會顯示哪些結果。
 3. 範本寫的是預期配置。要清點真正建好的資源，可以到 CloudFormation 的堆疊裡查看資源清單。變更前怎麼確認影響，接著看 03。
+
+以建立 EC2 為例，Parameters 讓你選主機規格，Resources 描述要開的主機，Outputs 顯示主機 ID。完整 YAML 和 S3 範例放在 [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation#課程回顧白板|指令速查的課程回顧第 02 節]]。
 
 ### 容易搞混的地方
 
@@ -124,12 +136,20 @@ flowchart LR
 
 ### 流程圖
 
+這張圖把 01 白板下方的「變更的正常程序」接到變更集實作。原照右下綠字看不清楚，驗收和回滾是補充說明。
+
 ```mermaid
-flowchart LR
-  me[人]:::person --> tpl[範本]:::local --> cf[CloudFormation]:::cloud --> st[Stack 堆疊<br/>VPC、S3]:::cloud
-  con[主控台手動改]:::bad -.-> st
-  st -.-> drift[漂移 drift]:::bad
-  tpl2[改範本]:::local --> cs[change set 變更集]:::step --> st
+flowchart TB
+  me[管理員提出變更]:::person --> tpl[修改範本]:::local
+  tpl --> verify[確認權限與驗證範本]:::step --> cs[建立變更集 Change Set]:::cloud
+  cs --> review{變更符合預期嗎？}:::step
+  review -->|否| tpl
+  review -->|是| run[執行變更集]:::cloud
+  run --> result{堆疊更新成功嗎？}:::step
+  result -->|是| done[驗收服務與監控]:::step
+  result -->|否| fail[查堆疊事件與回滾狀態]:::bad
+  manual[手動修改資源]:::person -.->|可能造成| drift[漂移 Drift]:::bad
+  drift -.->|核對差異後決定怎麼改| me
   classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
   classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
@@ -153,11 +173,13 @@ flowchart LR
 
 3. 正確的改法在右下：先改範本，建一個 **change set（變更集）**，先看清楚會改到哪些資源、會不會重建，確認後才套用到 AWS 上的堆疊。
 
+4. 更新成功後，實際打開相簿，確認照片能正常顯示。更新失敗時，先看堆疊事件，找出第一個失敗的資源，再確認回滾是否完成。若回滾也失敗，仍需處理失敗原因。
+
 ### 容易搞混的地方
 
 - **漂移偵測不會自己改回去**：它只會告訴你哪裡不一樣，要自己修正後再偵測一次。我在 CloudFormation 單元二手動把 S3 版本控制改成暫停，偵測結果就是 MODIFIED，改回來再偵測才變成 IN_SYNC。
 
-- **變更集不是改完才看**：它是「執行之前的預覽」，看到 Replacement 是 True 就要小心，代表資源會被砍掉重建，S3 這種資源重建會掉資料。
+- **變更集不是改完才看**：它是「執行之前的預覽」，看到 Replacement 是 True 就要小心，代表要用新資源取代舊資源。先確認資料備份、遷移方式與舊資源的保留設定。
 
 ---
 
