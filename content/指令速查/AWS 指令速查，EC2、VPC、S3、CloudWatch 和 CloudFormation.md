@@ -163,7 +163,7 @@ steps:
 
 ### 02　CloudFormation 範本的三個區塊
 
-**最小的三區塊範本**
+**範例一｜建立 S3 儲存桶**
 
 ```yaml
 AWSTemplateFormatVersion: "2010-09-09"
@@ -184,6 +184,49 @@ Outputs:
 ```
 
 試著把上面的 `!Ref` 讀成「取出這個值」。`!Ref ProjectName` 取出專案名稱，預設是 `course-site`，用來替桶子加上標籤。`!Ref PhotoBucket` 取出 S3 實際的桶子名稱，所以最後看到的名稱可能跟專案名稱不同。
+
+**範例二｜建立 EC2，輸出主機 ID**
+
+把下面這段另外存成 `ec2.yaml`。先從 Resources 找到 MyServer，再順著每個 `!Ref` 往回找它的來源。
+
+```yaml
+AWSTemplateFormatVersion: "2010-09-09"
+
+# 1. 輸入主機規格、映像檔和子網路
+Parameters:
+  InstanceType:
+    Type: String
+    Default: t3.micro
+  ImageId:
+    Type: AWS::EC2::Image::Id
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+
+# 2. 用上面的參數建立一台 EC2
+Resources:
+  MyServer:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !Ref InstanceType
+      ImageId: !Ref ImageId
+      SubnetId: !Ref SubnetId
+
+# 3. 在堆疊輸出顯示主機 ID
+Outputs:
+  ServerID:
+    Value: !Ref MyServer
+```
+
+兩個範例都用了 `!Ref`。對 S3 的 PhotoBucket 取值，得到桶子名稱。對 EC2 的 MyServer 取值，得到像 `i-...` 的執行個體 ID。
+
+**先練習驗證範本**。在存放檔案的目錄執行下列指令，只檢查範本，不會建立 EC2。
+
+```bash
+aws cloudformation validate-template --template-body file://ec2.yaml
+```
+
+> [!warning] 實際建立堆疊前
+> 請選同一區域的子網路與相容的 AMI。使用範例規格時選 x86_64 映像檔。範本只建立主機，未安裝網站或額外開放連入。部署可能產生費用，練習結束後記得刪除測試堆疊並檢查剩餘資源。
 
 **常用指令**
 
