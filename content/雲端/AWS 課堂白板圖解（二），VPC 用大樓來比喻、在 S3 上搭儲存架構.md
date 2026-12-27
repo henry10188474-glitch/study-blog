@@ -11,7 +11,7 @@ draft: false
 > 老師在 AWS 課畫的另外 3 張白板，一張講 VPC 的核心名詞，兩張講 S3 的儲存架構。照片跟 [[AWS 課堂白板圖解]] 的都不一樣，不過 VPC 那張跟那篇的 03「一個請求怎麼走進 VPC」主題相近，這篇只補白板上新的部分（大樓的比喻），請求怎麼一關一關走，看那篇就好。
 
 > [!info] 怎麼看這篇
-> - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 實際設定範例 → 容易搞混的地方。先看老師原本畫什麼，再看整理過的圖和說明，最後是實際怎麼做、哪裡容易弄錯。
+> - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 容易搞混的地方。這篇只放看懂觀念需要的東西，相關指令另外整理在 [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]。
 > - 流程圖的顏色：**紫色**是人，**藍色**是比喻或檔案，**綠色**是 AWS 的服務，**黃色**是要做的決定，**紅色**是要特別注意的地方。
 > - 白板字是手寫的，看不清楚的字我會標「（看不清楚）」，不自己猜。
 > - 照片右邊的線上會議畫面和同學已經裁掉。
@@ -66,22 +66,6 @@ flowchart LR
 4. 右邊那張是同一個順序畫成圖：VPC 邊上是 Internet Gateway，下面有一張 Route Table，Subnet 的邊上是 NACL，EC2 外面再包一層 **Security group**。
 
 5. 最下面一排是大樓的版本：人 → 大門 → …… → 樓層 → …… → 房間（中間幾個字看不清楚），意思是從外面走到自己的房間，要經過好幾道關卡，對應上面那串 AWS 名詞。
-
-### 實際設定範例
-
-> [!note] 這一段是我補充的
-> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
-
-照大樓的順序，用指令把一棟 VPC 蓋起來：
-
-| 指令 | 大樓的比喻 | 用途 |
-|---|---|---|
-| `aws ec2 create-vpc --cidr-block 10.0.0.0/16` | 蓋一棟大樓 | 建 VPC，決定整棟的網段 |
-| `aws ec2 create-subnet --vpc-id vpc-xxxx --cidr-block 10.0.1.0/24` | 隔出一層樓 | 在 VPC 裡切一個子網路 |
-| `aws ec2 create-internet-gateway` | 做一扇大門 | 建 Internet Gateway |
-| `aws ec2 attach-internet-gateway --vpc-id vpc-xxxx --internet-gateway-id igw-xxxx` | 把大門裝到大樓上 | 大門要接到 VPC 才有用 |
-| `aws ec2 create-route --route-table-id rtb-xxxx --destination-cidr-block 0.0.0.0/0 --gateway-id igw-xxxx` | 在樓層貼出口指示 | 路由表加一條「往外走大門」 |
-| `aws ec2 associate-route-table --route-table-id rtb-xxxx --subnet-id subnet-xxxx` | 指示牌貼到哪一層 | 把路由表綁到子網路，這一層才變成公有子網路 |
 
 ### 容易搞混的地方
 
@@ -230,20 +214,6 @@ flowchart TD
 
 - **IA 類的隱藏規則**：最少收 30 天的儲存費，小於 128KB 的檔案也照 128KB 算，所以很快就會刪掉的小檔案不適合放 IA
 
-### 實際設定範例
-
-> [!note] 這一段是我補充的
-> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
-
-| 指令 | 用途 |
-|---|---|
-| `aws s3 mb s3://my-bucket --region ap-southeast-2` | 建桶子，同時決定儲存地區 |
-| `aws s3api put-bucket-versioning --bucket my-bucket --versioning-configuration Status=Enabled` | 打開 Versioning，檔案被蓋掉還能找回舊版 |
-| `aws s3 cp photo.jpg s3://my-bucket/ --storage-class STANDARD_IA` | 上傳時直接指定儲存類別，沒寫就是 Standard |
-| `aws s3 cp big.iso s3://my-bucket/` | 大檔案用 CLI 上傳，CLI 會自動切成 Multipart 分段傳 |
-| `aws s3api put-bucket-tagging --bucket my-bucket --tagging 'TagSet=[{Key=project,Value=course-site}]'` | 幫桶子貼成本標籤，帳單可以照專案分開 |
-| `aws s3api put-bucket-encryption --bucket my-bucket --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms"}}]}'` | 預設加密從 SSE-S3 改成用 KMS 的金鑰 |
-
 ### 容易搞混的地方
 
 - **IA 不是比較慢，是讀取要另外付錢**：讀的速度跟 Standard 差不多，但每次讀都要付費，所以只適合放很少用到的檔案，例如舊的備份。常常要讀的檔案放 IA，反而會更貴。
@@ -259,4 +229,5 @@ flowchart TD
 - [[AWS 常用服務整理]]：VPC、S3 的介紹
 - [[AWS 第四章 建 S3 儲存貯體，把課程照片放上雲端]]：動手建 S3 桶子
 - [[AWS 第五章 核對網站要用的 VPC 和安全群組]]：在主控台核對 VPC 和安全群組
+- [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：這篇提到的指令和設定範例
 %% AI 管理區：結束 %%

@@ -12,7 +12,7 @@ draft: false
 DevOps 課上老師在白板畫了很多流程，我把它們整理成 10 張流程圖。觀念的介紹在 [[DevOps]]，這篇專門放圖。
 
 > [!info] 怎麼看這篇
-> - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 實際設定範例 → 容易搞混的地方。先看老師原本畫什麼，再看整理過的圖和說明，最後是實際怎麼做、哪裡容易弄錯。
+> - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 容易搞混的地方。這篇只放看懂觀念需要的東西，相關指令另外整理在 [[Git、Docker 和 GitHub Actions 指令速查]]。
 > - 流程圖的顏色：**紫色**是人，**藍色**是我的電腦或本機，**綠色**是雲端平台，**黃色**是自動執行的步驟，**紅色**是失敗或要特別注意的地方。
 > - 老師白板原圖預設是收起來的，點一下標題就會展開。
 
@@ -93,17 +93,6 @@ flowchart TD
 
 6. 使用者用瀏覽器連到伺服器，看到的就是容器裡跑的網站。
 
-### 實際設定範例
-
-| 指令 | 用途 |
-|---|---|
-| `git push` | 把本機的版本送上 GitHub，也是整個自動流程的開關 |
-| `git pull` | 把 GitHub 上比較新的版本拿回本機 |
-| `docker build` | 照 Dockerfile 做出映像檔 |
-| `docker push` | 把映像檔放上 Docker Hub |
-| `docker pull` | 從 Docker Hub 下載映像檔 |
-| `docker run` | 用映像檔開一個容器 |
-
 ### 容易搞混的地方
 
 - **GitHub 和 Docker Hub 放的東西不一樣**：GitHub 放程式碼，Docker Hub 放做好的映像檔。
@@ -164,19 +153,6 @@ flowchart TD
 4. `git push` 把本機的版本送到**遠端儲存庫**；別人推了新的，用 `git pull` 拿回來。
 
 5. 要回到別的版本或分支，用 `git switch` 把它取出到工作目錄。
-
-### 實際設定範例
-
-| 指令 | 用途 |
-|---|---|
-| `git init` | 新專案開始用 Git 管理，只做一次 |
-| `git clone 網址` | 已經有遠端專案時，整個複製下來 |
-| `git status` | 看哪些檔案改了、哪些已經放進暫存區 |
-| `git add 檔名` | 把修改放進暫存區 |
-| `git commit -m "說明"` | 把暫存區存成一個版本 |
-| `git remote add origin 網址` | 告訴本機遠端儲存庫在哪裡，只設定一次 |
-| `git push`／`git pull` | 送上遠端／從遠端拿回來 |
-| `git switch 分支` | 切換到別的分支 |
 
 ### 容易搞混的地方
 
@@ -259,16 +235,6 @@ flowchart TD
 
 5. 通過之後合併回 main，大家再 `git pull` 把本機更新。
 
-### 實際設定範例
-
-| 指令 | 用途 |
-|---|---|
-| `git switch -c feature/login` | 開一條新分支並切過去 |
-| `git push -u origin feature/login` | 把分支推上 GitHub，之後才能發 PR |
-| `git merge origin/main` | 把最新的 main 合進自己的分支，有衝突要在這裡解 |
-| `git switch main` + `git pull` | 合併後回到 main，拿到最新版本 |
-| `git branch -d 分支名` | 刪掉用完的本機分支 |
-
 ### 容易搞混的地方
 
 - **PR 不是 Git 的指令**：PR 是 GitHub 網站上的功能，用來「請別人看過再合併」。
@@ -342,16 +308,6 @@ flowchart TD
 
 5. 把映像檔推上 Docker Hub。
 
-### 實際設定範例
-
-| 指令或設定 | 用途 |
-|---|---|
-| `.github/workflows/*.yml` | 流程檔，寫什麼時候觸發、要跑哪些步驟 |
-| `docker build -t web:v2 .` | 照 Dockerfile 建置映像檔，`-t` 是名稱和標籤 |
-| `docker login` | 登入映像檔倉庫，才有權限推送 |
-| `docker push` | 把映像檔推上倉庫 |
-| Secrets | 存帳號、密碼、Token 的地方，流程檔用變數讀，不會出現在程式碼裡 |
-
 ### 容易搞混的地方
 
 - **RUN 和 CMD**：RUN 在**建置映像檔的時候**執行（例如裝套件）；CMD 是**容器啟動時**預設要跑的指令。
@@ -414,22 +370,6 @@ flowchart TD
 3. 開容器時設定連接埠對應：主機的 8080 接到容器的 80。
 
 4. 使用者打開 `http://127.0.0.1:8080`，先到主機的 8080，再轉到容器的 80，看到 Nginx 的網頁。
-
-### 實際設定範例
-
-| 指令 | 用途 |
-|---|---|
-| `docker pull nginx:alpine` | 下載 nginx 的精簡版映像檔 |
-| `docker images` | 看主機上有哪些映像檔 |
-| `docker run -d --name web -p 127.0.0.1:8080:80 nginx:alpine` | 在背景開一個叫 web 的容器，主機 8080 對應到容器 80 |
-
-`docker run` 的參數：
-
-- `-d`：在背景執行，終端機可以繼續用。
-
-- `--name web`：幫容器取名字。
-
-- `-p 127.0.0.1:8080:80`：「主機:容器」，左邊是外面、右邊是裡面。
 
 ### 容易搞混的地方
 
@@ -495,17 +435,6 @@ flowchart TD
 4. 輸入 `exit` 離開，容器和網站繼續執行。
 
 5. 下面那排是容器的狀態：執行中可以停止，停止後可以再啟動，也可以移除。
-
-### 實際設定範例
-
-| 指令 | 用途 |
-|---|---|
-| `docker ps` | 看執行中的容器；加 `-a` 連停止的也列出來 |
-| `docker logs web` | 看 web 容器的日誌 |
-| `docker exec -it web sh` | 在執行中的容器裡開一個 sh，`-it` 讓我可以打字互動 |
-| `nginx -t` | 在容器裡檢查 Nginx 的設定檔有沒有寫錯 |
-| `docker stop`／`docker start` | 停止／重新啟動容器 |
-| `docker rm` | 移除容器 |
 
 ### 容易搞混的地方
 
@@ -574,15 +503,6 @@ flowchart TD
 
 這張就是我現在這個部落格的做法，詳細的寫在 [[P01-1 一篇文章怎麼變成學習部落格]]。
 
-### 實際設定範例
-
-| 指令或語法 | 用途 |
-|---|---|
-| `[[文章名稱]]` | 連到另一篇筆記 |
-| `git add`、`git commit`、`git push` | 把寫好的筆記送上 GitHub |
-| `git status` | 推之前看這次要送出去的檔案，確認沒有不該公開的東西 |
-| `npx quartz build --serve` | 在自己電腦先預覽網站 |
-
 ### 容易搞混的地方
 
 - **Quartz 和 GitHub Pages 不一樣**：Quartz 是印刷廠，負責把筆記做成網頁；GitHub Pages 是書店，負責把網頁放出來給人看。
@@ -643,7 +563,7 @@ flowchart TD
 
 5. 白板上的例子：甲只能查閱，乙還能修改資料。兩個人都登入成功，能做的事卻不一樣。
 
-### 實際設定範例
+### 跟做過的實作對照
 
 這張是觀念，沒有特定的指令，但課程裡做過的東西都能對上：
 
@@ -724,18 +644,6 @@ flowchart TD
 
 5. 5-1 加碼 Lab 是把第 3、4 步交給 GitHub Actions：一推上 GitHub，就自動 test、build，再推到 Docker Hub。
 
-### 實際設定範例
-
-| 指令或寫法 | 用途 |
-|---|---|
-| `FROM nginx:alpine` | Dockerfile 的第一行，用 nginx 當底，它負責把網頁送出去 |
-| `COPY public /usr/share/nginx/html` | 把做好的網頁複製到 nginx 放網頁的地方 |
-| `docker build -t 帳號/study-blog:標籤 .` | 照 Dockerfile 建置映像檔 |
-| `docker push 帳號/study-blog:標籤` | 推上 Docker Hub |
-| `docker pull`、`docker run -d -p 8080:80 映像檔` | 在伺服器下載並開成容器 |
-
-這些我在 [[容器 3-2 建置快取、dockerignore 與正式版 v2]] 和 [[容器 4-1 把映像檔推上 Docker Hub]] 手動做過一次，5-1 是把同樣的事寫成自動流程。
-
 ### 容易搞混的地方
 
 - **兩條路線的終點不一樣**：Pages 是 GitHub 幫我放網頁；Docker 路線是我自己有一台伺服器在跑容器，Docker Hub 只是放映像檔的倉庫，不會幫我開網站。
@@ -806,38 +714,6 @@ flowchart TD
 
 6. 每個容器下面的圓圈，是它要保存資料的地方。容器刪掉，資料還要在。
 
-### 實際設定範例
-
-把上面這些寫進一個 `compose.yaml`，大概長這樣：
-
-```yaml
-services:
-  app:            # 容器 A：自己寫的程式
-    build: .      # ⑤ 用 Dockerfile build
-    ports:
-      - "8080:3000"
-    depends_on:   # ④ 先開 db 再開 app
-      - db
-  db:             # 容器 B：別人做好的組件
-    image: mysql:8   # ⑤ 直接拉 Image
-    volumes:
-      - db-data:/var/lib/mysql
-volumes:
-  db-data:
-```
-
-→ 同一個 compose.yaml 裡的服務，會自動放進同一個 network，app 用 `db` 這個名稱就連得到資料庫（①）。`db` 沒有寫 `ports`，外面連不到，只有 app 連得到（③）。
-
-| 指令 | 用途 |
-|---|---|
-| `docker compose up -d` | 照 compose.yaml 把所有容器建好、在背景啟動 |
-| `docker compose ps` | 看這個 compose.yaml 的容器狀態 |
-| `docker compose logs -f 服務名` | 看某個容器的日誌 |
-| `docker compose down` | 把容器和 network 一起收掉，volume 會留著 |
-| `docker compose down -v` | 連 volume 一起刪，資料會不見，要小心 |
-
-我在 [[容器 4-2 用 compose 管理寫作環境]] 用過 compose，不過那次只有一個服務，這張講的是好幾個服務一起跑的情況。
-
 ### 容易搞混的地方
 
 - **depends_on 只管「先開」，不管「準備好」**：資料庫的容器開了，不代表資料庫已經可以連。要等它真的好，要再加 healthcheck。
@@ -855,4 +731,5 @@ volumes:
 - [[DevOps]]
 - 概念：[[DevOps概念|DevOps]]、[[GitHub]]、[[GitHub Actions]]、[[Docker Registry]]
 - [[AWS 課堂白板圖解]]：AWS 課的白板，部署到 EC2 那張可以跟這篇對照
+- [[Git、Docker 和 GitHub Actions 指令速查]]：這篇提到的指令和設定範例
 %% AI 管理區：結束 %%

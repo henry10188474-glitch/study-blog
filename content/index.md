@@ -27,6 +27,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[CloudFormation實作/index\|🧱 CloudFormation 實作]] | 用範本建 AWS 資源 | 2 |
 | [[暖身賽/index\|🎮 暖身賽]] | Luanti 伺服器維運 | 2 |
 | [☁️ 雲端與 DevOps](./雲端/) | 雲端觀念、白板圖解、流程圖 | 11 |
+| [[指令速查/index\|⌨️ 指令速查]] | 白板圖解對應的指令和設定範例 | 2 |
 
 ## 🌐 網路概論
 
@@ -148,7 +149,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 ## ☁️ 雲端與 DevOps
 
-觀念整理和老師白板改畫的流程圖，流程圖下面都有收合的名詞註解。分類：[[tags/雲端|雲端]]
+觀念整理和老師白板改畫的流程圖，流程圖下面都有收合的名詞註解；白板圖解裡的指令另外放在指令速查。分類：[[tags/雲端|雲端]]
 
 ### 觀念整理
 
@@ -169,6 +170,13 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 - [[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]]：三張流程圖：地端搬上 AWS 的基本架構、DevOps 的工作循環，以及用 GitHub Actions 把暖身賽的設定自動部署到 EC2
 - [[工作環境架構流程圖，我的學習環境和公司的開發到正式環境]]：我上課用的筆電、GitHub、Codespaces、AWS 怎麼串，以及公司的開發、測試、正式三套環境怎麼分
+
+## ⌨️ 指令速查
+
+從白板圖解拆出來的指令和設定範例。白板圖解負責看懂觀念，要動手做的時候來這裡查。
+
+- [[Git、Docker 和 GitHub Actions 指令速查]]：DevOps 課堂白板圖解每一張對應的 Git、GitHub Actions、Docker 和 Compose 指令
+- [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：AWS 三篇白板圖解對應的 AWS CLI 指令、User Data、CloudWatch 警報、OIDC 和 CloudFormation 範例
 
 ## 🙋 關於
 

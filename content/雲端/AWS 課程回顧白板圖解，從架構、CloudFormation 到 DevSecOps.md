@@ -11,7 +11,7 @@ draft: false
 老師在課程回顧時，用同一塊白板一邊講一邊往上加，把這幾週學的 AWS、CloudFormation 和 DevOps 串成一條線。我把 3 張照片整理成 4 個主題。前一批白板在 [[AWS 課堂白板圖解]]，這篇接著放。
 
 > [!info] 怎麼看這篇
-> - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 實際設定範例 → 容易搞混的地方。先看老師原本畫什麼，再看整理過的圖和說明，最後是實際怎麼做、哪裡容易弄錯。
+> - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 容易搞混的地方。這篇只放看懂觀念需要的東西，相關指令另外整理在 [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]。
 > - 流程圖的顏色：**紫色**是人，**藍色**是機器或檔案，**綠色**是 AWS 的服務，**黃色**是自動執行的步驟，**紅色**是要特別注意的地方。
 > - 老師白板原圖預設是收起來的，點一下標題就會展開。白板字是手寫的，有幾個字我看不太清楚，會用「（看不清楚）」標出來。
 > - 照片右邊的線上會議畫面有同學的名字，已經裁掉。
@@ -66,22 +66,6 @@ flowchart LR
 
 5. 監控分成兩種：**軟硬體**（CPU、記憶體、主機活著沒）和**行為**（誰在什麼時候做了什麼）。
 
-### 實際設定範例
-
-> [!note] 這一段是我補充的
-> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
-
-把五件事各對到一個「先看這個」的指令，接手一個環境時可以照順序檢查：
-
-| 要顧的事 | AWS 服務 | 先看這個 |
-|---|---|---|
-| 網路架構設計 | VPC、安全群組 | `aws ec2 describe-security-groups` |
-| 伺服器作業 | EC2 | `aws ec2 describe-instances` |
-| 資料儲存 | S3、EBS | `aws s3 ls`、`aws ec2 describe-volumes` |
-| 權限管理 | IAM | `aws sts get-caller-identity`、`aws iam list-roles` |
-| 監控（軟硬體） | CloudWatch | `aws cloudwatch describe-alarms` |
-| 監控（行為） | CloudTrail | `aws cloudtrail lookup-events --max-results 5` |
-
 ### 容易搞混的地方
 
 - **監控不是只有看 CPU**：「行為」那一半要靠 CloudTrail 這種紀錄，出事時才查得到是誰改的。暖身賽主機被刪，就是靠 CloudTrail 查出來的。
@@ -122,40 +106,6 @@ flowchart LR
 1. 看白板左側的三個框。它們是**同一份範本的三個區塊**，可以先從中間的 **Resources** 讀起，找出要建什麼。
 2. 往上看 **Parameters**，找出哪些值可以換。往下看 **Outputs**，確認部署完成後會顯示哪些結果。
 3. 範本寫的是預期配置。要清點真正建好的資源，可以到 CloudFormation 的堆疊裡查看資源清單。變更前怎麼確認影響，接著看 03。
-
-### 實際設定範例
-
-> [!note] 這一段是我補充的
-> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
-
-**最小的三區塊範本**
-
-```yaml
-AWSTemplateFormatVersion: "2010-09-09"
-Parameters:
-  ProjectName:
-    Type: String
-    Default: course-site
-Resources:
-  PhotoBucket:
-    Type: AWS::S3::Bucket
-    Properties:
-      Tags:
-        - Key: project
-          Value: !Ref ProjectName
-Outputs:
-  BucketName:
-    Value: !Ref PhotoBucket
-```
-
-試著把上面的 `!Ref` 讀成「取出這個值」。`!Ref ProjectName` 取出專案名稱，預設是 `course-site`，用來替桶子加上標籤。`!Ref PhotoBucket` 取出 S3 實際的桶子名稱，所以最後看到的名稱可能跟專案名稱不同。
-
-**常用指令**
-
-| 指令 | 用途 |
-|---|---|
-| `aws cloudformation validate-template --template-body file://template.yaml` | 檢查範本格式有沒有寫錯 |
-| `cfn-lint template.yaml` | 更嚴格的檢查，連屬性名稱打錯都抓得到 |
 
 ### 容易搞混的地方
 
@@ -202,20 +152,6 @@ flowchart LR
 2. 紅色圈起來的地方：有人不透過範本，直接在**主控台**改設定，實際的資源就跟範本對不上，這叫做**漂移**。
 
 3. 正確的改法在右下：先改範本，建一個 **change set（變更集）**，先看清楚會改到哪些資源、會不會重建，確認後才套用到 AWS 上的堆疊。
-
-### 實際設定範例
-
-> [!note] 這一段是我補充的
-> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
-
-| 指令 | 用途 |
-|---|---|
-| `aws cloudformation deploy --template-file template.yaml --stack-name course-site-stack` | 用範本建出堆疊 |
-| `aws cloudformation detect-stack-drift --stack-name course-site-stack` | 開始做漂移偵測 |
-| `aws cloudformation describe-stack-resource-drifts --stack-name course-site-stack` | 看哪個資源被手動改過（MODIFIED） |
-| `aws cloudformation create-change-set --stack-name course-site-stack --change-set-name cs-v2 --template-body file://v2.yaml` | 用新版範本建變更集 |
-| `aws cloudformation describe-change-set --stack-name course-site-stack --change-set-name cs-v2` | 先看會新增、修改還是重建哪些資源 |
-| `aws cloudformation execute-change-set --stack-name course-site-stack --change-set-name cs-v2` | 確認沒問題才真的套用 |
 
 ### 容易搞混的地方
 
@@ -279,46 +215,6 @@ flowchart TB
 3. **換成容器應用程式**。老師白板畫的是虛擬機，這裡補一個 ECS 範例。先準備好 ECR 儲存庫與執行環境，再建置、掃描並上傳映像檔。部署工作指定新版映像檔，更新 ECS 服務，最後看 CloudWatch 的監控結果。
 4. **再看紅字**。IaC 讓網路、主機和權限設定也能放進 Git 審查。DevSecOps 則把安全檢查放進每一關，例如合併前檢查金鑰、部署前掃描映像檔、上線後監控異常。
 
-### 實際設定範例
-
-> [!note] 這一段是我補充的
-> 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
-
-**在 Git Bash 打 Docker 指令，上傳到 AWS 一定要 YAML 嗎？**
-
-手動推送映像檔到 ECR 不需要 YAML。假設已登入 ECR、建好儲存庫，並將儲存庫 URI 存在 `ECR_URI`，就可以這樣做：
-
-```bash
-# 在有 Dockerfile 的目錄打包，標上 v1
-docker build -t "$ECR_URI:v1" .
-
-# 把這個版本送到 ECR
-docker push "$ECR_URI:v1"
-```
-
-這時 ECR 裡多了 v1，正在運行的網站還沒切換版本。要讓 ECS 使用 v1，還要在任務定義指定這個映像檔，再更新服務。
-
-**看到 YAML，先找誰會讀它**
-
-| 檔案範例 | 誰來讀 | 它決定什麼 |
-|---|---|---|
-| `.github/workflows/deploy.yml` | GitHub Actions | 何時開始、要跑哪些工作 |
-| `compose.yaml` | Docker Compose | 哪些容器一起啟動、怎麼連線 |
-| `template.yaml` | CloudFormation | 要建立哪些 AWS 資源，見 02 |
-| `deployment.yaml` | Kubernetes | Pod 使用哪個映像檔、維持幾個副本 |
-
-同一個專案可以只用其中幾種。下面是可以加進流水線的檢查範例，這個部落格目前沒有執行 Docker 或 AWS 部署。
-
-| 關卡 | 工具或指令 | 檢查什麼 |
-|---|---|---|
-| 送出程式碼 | GitHub 的 PR 審查 | 有人看過才能合併 |
-| 自動化建置測試 | `.github/workflows/*.yml` | 每次 push 自動跑測試 |
-| 檢查 IaC | `cfn-lint template.yaml` | CloudFormation 範本有沒有寫錯 |
-| 成品儲存 | `docker build`、`docker push` | 做出映像檔放到倉庫 |
-| 資安檢查 | `trivy image my-app:latest` | 掃描映像檔裡有沒有已知漏洞 |
-| 部署 | `aws cloudformation deploy` | 用範本改架構，不手動點 |
-| 監控 | CloudWatch 警報 | 上線之後出事第一個知道 |
-
 ### 容易搞混的地方
 
 - **兩個 push 送的東西不同**。這裡的 `git push` 送 Git 提交到 GitHub，`docker push` 送映像檔到 ECR。
@@ -341,4 +237,5 @@ docker push "$ECR_URI:v1"
 - [[AWS 常用服務整理]]
 - [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：刪堆疊會把資源一起刪掉的真實例子
 - [[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]]：把架構和部署流水線畫成三張流程圖
+- [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：這篇提到的指令和設定範例
 %% AI 管理區：結束 %%
