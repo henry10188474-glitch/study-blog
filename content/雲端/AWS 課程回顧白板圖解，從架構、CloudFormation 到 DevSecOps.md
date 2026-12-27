@@ -101,9 +101,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  p[Parameter 參數]:::local --> r[Resource 資源]:::local --> o[Output 輸出]:::local
-  r --> cf[CloudFormation]:::cloud --> list[系統資源清點]:::cloud
-  chg[變更的正常程序]:::person --> cfg[權限、配置、驗證]:::step --> log[紀錄、稽核]:::step
+  subgraph tpl [同一份 template.yaml]
+    p[Parameters 輸入參數・選填]:::local
+    r[Resources 要建的資源・必填]:::local
+    o[Outputs 顯示結果・選填]:::local
+  end
+  tpl --> cf[CloudFormation]:::cloud --> stack[堆疊中的資源]:::cloud
   classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
   classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
@@ -116,17 +119,9 @@ flowchart LR
 
 ### 流程步驟解說
 
-1. 第一張左下的紅框寫的是範本內容的結構，分成三塊：
-
-   - **Parameter**：參數，每次建堆疊可以填不一樣的值，例如專案名稱
-
-   - **Resource**：要建哪些資源，例如 VPC、S3、EC2，這是範本裡唯一一定要有的區塊
-
-   - **Output**：建好之後要顯示的結果，例如桶子名稱、VPC ID
-
-2. 第三張左上把 EC2 的細節寫進範本，交給 AWS，就變成一張**系統資源清單**：打開範本就知道建了什麼，不用一個一個去主控台找。
-
-3. 第一張中間那排字是「變更的正常程序 → 權限、配置、驗證（看不清楚）→ 紀錄、稽核…（看不清楚）」，意思是要改東西，就要照流程走、留下紀錄。
+1. 看白板左側的三個框。它們是**同一份範本的三個區塊**，可以先從中間的 **Resources** 讀起，找出要建什麼。
+2. 往上看 **Parameters**，找出哪些值可以換。往下看 **Outputs**，確認部署完成後會顯示哪些結果。
+3. 範本寫的是預期配置。要清點真正建好的資源，可以到 CloudFormation 的堆疊裡查看資源清單。變更前怎麼確認影響，接著看 03。
 
 ### 實際設定範例
 
@@ -153,6 +148,8 @@ Outputs:
     Value: !Ref PhotoBucket
 ```
 
+試著把上面的 `!Ref` 讀成「取出這個值」。`!Ref ProjectName` 取出專案名稱，預設是 `course-site`，用來替桶子加上標籤。`!Ref PhotoBucket` 取出 S3 實際的桶子名稱，所以最後看到的名稱可能跟專案名稱不同。
+
 **常用指令**
 
 | 指令 | 用途 |
@@ -162,7 +159,7 @@ Outputs:
 
 ### 容易搞混的地方
 
-- **Parameter 和 Output 都可以不寫**：最小的範本只要有 Resource 就能建。
+- **Parameter 和 Output 都可以不寫**：最小的範本只要有 Resources 就能建。
 
 - **範本只管它建出來的東西**：在主控台另外手動建的資源，不會出現在這張清單裡。
 
@@ -236,14 +233,27 @@ flowchart LR
 
 ### 流程圖
 
+先沿著 Quartz 那一支看這篇文章怎麼上線。再看 AWS 那一支，想想如果成品換成 Docker 映像檔，誰會負責儲存、誰會負責執行？
+
 ```mermaid
-flowchart LR
-  ci[自動化建置測試<br/>yml]:::step --> art[成品儲存]:::step --> dep[部署]:::step
-  dep --> gp[GitHub Pages]:::local
-  dep --> vm[虛擬機]:::cloud --> mon[監控]:::cloud
-  chg[變更]:::person --> iac[IaC 基礎設施即程式碼]:::bad --> cfn[CloudFormation]:::cloud --> vm
-  sec[DevSecOps<br/>每一關都檢查安全]:::bad -.-> ci
-  sec -.-> dep
+flowchart TB
+  dev[工程師在地端修改檔案]:::person -->|git push| repo[GitHub 儲存庫]:::local
+  repo --> actions[GitHub Actions 讀取工作流程]:::step
+  subgraph blog [這個部落格實際走的路]
+    build[Quartz 建置靜態網頁]:::step --> artifact[保存網站成品]:::local
+    artifact --> test[檢查首頁和文章]:::step -->|通過| pages[GitHub Pages 發布]:::local
+  end
+  subgraph demo [AWS 容器部署範例]
+    image[測試程式並建置 Docker 映像檔]:::step --> scan[掃描映像檔]:::bad
+    scan -->|通過後 docker push| ecr[Amazon ECR 儲存映像檔]:::cloud
+    ecr -->|部署新版| ecs[Amazon ECS 執行容器]:::cloud
+    ecs --> mon[CloudWatch 監控]:::cloud
+  end
+  actions -->|目前的 deploy.yml| build
+  actions -->|另設工作流程| image
+  tpl[基礎設施範本 template.yaml]:::local --> cf[CloudFormation]:::cloud
+  cf -.->|預先建立儲存庫| ecr
+  cf -.->|配置執行環境| ecs
   classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
   classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
@@ -252,6 +262,8 @@ flowchart LR
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
+> - **ECR**：AWS 的映像檔倉庫，存放打包好的應用程式
+> - **ECS**：管理容器的服務，負責讓指定版本的應用程式跑起來
 > - **IaC（基礎設施即程式碼）**：Infrastructure as Code，把主機、網路這些設定寫成程式碼（例如 YAML），用程式碼建，不用手動點
 > - **CloudFormation**：AWS 的 IaC 服務，照一份範本（YAML）一次建好整套資源
 > - **yml（YAML）**：一種用縮排表示階層的設定檔格式，GitHub Actions、CloudFormation、compose 都用它
@@ -262,22 +274,40 @@ flowchart LR
 
 ### 流程步驟解說
 
-1. 藍字是 DevOps 的流水線：**自動化建置測試**（下面寫 yml，就是 GitHub Actions 的設定檔）→ **成品儲存**（例如建好的 Docker 映像檔）→ **部署**。
-
-2. 部署往下分兩條路：一條到 **GitHub Pages**，就是這個部落格；另一條到**虛擬機**，部署完要接著**監控**。
-
-3. 紅字加了第一個觀念 **IaC（Infrastructure as Code，基礎設施即程式碼）**：主機和網路也不用手點，寫成程式碼交給 **CloudFormation** 建，所以也可以放進 Git 做版本控制、用 PR 審查。
-
-4. 紅字的第二個觀念是 **DevSecOps**：在 Dev 和 Ops 中間加上 Sec（資安），白板上那行我看起來像「檢驗每一關的安全性」（看不清楚），意思是流水線的每一關都要檢查安全，不要等上線才檢查。
-
-5. 右邊紅圈圈的是「變更」和「權限操作」，箭頭連到 IaC，意思是要改架構，也要走程式碼和權限這條路。
+1. **先看白板中間的藍字**。建置、測試、保存成品、部署，每一步都可以交給工具執行。圖中的兩條路代表不同專案，這個部落格只跑 GitHub Pages 那條。
+2. **改一篇筆記**。推到 `main` 後，GitHub Actions 按照 `.github/workflows/deploy.yml` 執行。建置工作把 Markdown 轉成網頁並保存成品，測試工作下載成品、檢查首頁和文章。通過後才發布到 GitHub Pages。
+3. **換成容器應用程式**。老師白板畫的是虛擬機，這裡補一個 ECS 範例。先準備好 ECR 儲存庫與執行環境，再建置、掃描並上傳映像檔。部署工作指定新版映像檔，更新 ECS 服務，最後看 CloudWatch 的監控結果。
+4. **再看紅字**。IaC 讓網路、主機和權限設定也能放進 Git 審查。DevSecOps 則把安全檢查放進每一關，例如合併前檢查金鑰、部署前掃描映像檔、上線後監控異常。
 
 ### 實際設定範例
 
 > [!note] 這一段是我補充的
 > 白板上沒有寫，是我另外整理的實際操作。ID、名稱、網段都是舉例，照自己的環境換掉。
 
-流水線每一關可以放的檢查：
+**在 Git Bash 打 Docker 指令，上傳到 AWS 一定要 YAML 嗎？**
+
+手動推送映像檔到 ECR 不需要 YAML。假設已登入 ECR、建好儲存庫，並將儲存庫 URI 存在 `ECR_URI`，就可以這樣做：
+
+```bash
+# 在有 Dockerfile 的目錄打包，標上 v1
+docker build -t "$ECR_URI:v1" .
+
+# 把這個版本送到 ECR
+docker push "$ECR_URI:v1"
+```
+
+這時 ECR 裡多了 v1，正在運行的網站還沒切換版本。要讓 ECS 使用 v1，還要在任務定義指定這個映像檔，再更新服務。
+
+**看到 YAML，先找誰會讀它**
+
+| 檔案範例 | 誰來讀 | 它決定什麼 |
+|---|---|---|
+| `.github/workflows/deploy.yml` | GitHub Actions | 何時開始、要跑哪些工作 |
+| `compose.yaml` | Docker Compose | 哪些容器一起啟動、怎麼連線 |
+| `template.yaml` | CloudFormation | 要建立哪些 AWS 資源，見 02 |
+| `deployment.yaml` | Kubernetes | Pod 使用哪個映像檔、維持幾個副本 |
+
+同一個專案可以只用其中幾種。下面是可以加進流水線的檢查範例，這個部落格目前沒有執行 Docker 或 AWS 部署。
 
 | 關卡 | 工具或指令 | 檢查什麼 |
 |---|---|---|
@@ -290,6 +320,8 @@ flowchart LR
 | 監控 | CloudWatch 警報 | 上線之後出事第一個知道 |
 
 ### 容易搞混的地方
+
+- **兩個 push 送的東西不同**。這裡的 `git push` 送 Git 提交到 GitHub，`docker push` 送映像檔到 ECR。
 
 - **DevSecOps 不是另一套流程**：還是同一條 DevOps 流水線，只是每一關都多一道安全檢查，例如掃描程式碼和映像檔、不把金鑰放進 repo。
 
