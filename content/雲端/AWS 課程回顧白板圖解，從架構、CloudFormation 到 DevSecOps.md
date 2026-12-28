@@ -4,11 +4,12 @@ date: 2026-12-25
 tags:
   - 雲端
   - 實作
-description: "把課程回顧的 3 張白板整理成 4 張流程圖：上雲要顧的五件事、CloudFormation 範本結構、堆疊／漂移／變更集，以及加上 IaC 和 DevSecOps 的部署流水線"
+  - 資安/Trivy
+description: "把課程回顧的 6 張白板整理成 5 個主題：上雲要顧的五件事、CloudFormation 範本結構、堆疊／漂移／變更集、加上 IaC 和 DevSecOps 的部署流水線，以及用 Trivy 做成品的安全檢測"
 draft: false
 ---
 
-老師在課程回顧時，用同一塊白板一邊講一邊往上加，把這幾週學的 AWS、CloudFormation 和 DevOps 串成一條線。我把 3 張照片整理成 4 個主題。前一批白板在 [[AWS 課堂白板圖解]]，這篇接著放。
+老師在課程回顧時，用同一塊白板一邊講一邊往上加，把這幾週學的 AWS、CloudFormation 和 DevOps 串成一條線。我把 6 張照片整理成 5 個主題。前一批白板在 [[AWS 課堂白板圖解]]，這篇接著放。
 
 > [!info] 怎麼看這篇
 > - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 容易搞混的地方。這篇只放看懂觀念需要的東西，相關指令另外整理在 [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]。
@@ -22,6 +23,7 @@ draft: false
 | 02 | CloudFormation 範本的三個區塊 | CloudFormation 單元一 |
 | 03 | 堆疊、漂移和變更集 | CloudFormation 單元二 |
 | 04 | 部署流水線，加上 IaC 和 DevSecOps | [[實作 3-1 用 GitHub Actions 讓部落格自動建置並上線]] |
+| 05 | 成品的安全檢測：Trivy 掃描映像檔 | [[Trivy 上線前資安檢查（上），系統層把映像檔漏洞從 66 個降到 0\|Trivy 上線前資安檢查]] |
 
 ---
 
@@ -247,9 +249,91 @@ flowchart TB
 
 ---
 
+## 05　成品的安全檢測：Trivy 掃描映像檔
+
+### 老師白板原圖
+
+老師先在左邊寫下這次的作業方向（成品的安全檢測、用 AI + GitHub Issue 完成團隊協作），再用中間的圖講 Trivy 怎麼檢查一個映像檔。
+
+> [!example]- 2772.jpg：全景，左邊藍字是作業方向，中間是 Trivy 的檢查圖（點開展開）
+> ![[附件/aws-whiteboards/原照/2772.jpg]]
+
+> [!example]- 2773.jpg：近照，Image 的來源、套件包 package.json、分等級（點開展開）
+> ![[附件/aws-whiteboards/原照/2773.jpg]]
+
+> [!example]- 2771.jpg：近照，暫不檢測、Dockerfile、底層 Linux 和資料庫（點開展開）
+> ![[附件/aws-whiteboards/原照/2771.jpg]]
+
+### 流程圖
+
+先看中間的 Image 是由哪三樣東西組成，再看 Trivy 掃完之後，常見的問題會出在哪裡。
+
+```mermaid
+flowchart LR
+  subgraph src [Image 由什麼組成]
+    pkg[源碼的套件庫<br/>package.json]:::local
+    df[Dockerfile]:::local
+    base[底層引用的 Image<br/>舊版的底層 Linux]:::bad
+  end
+  pkg --> image[(Image 映像檔)]:::local
+  df --> image
+  base --> image
+  image --> trivy[Trivy 掃描]:::step
+  trivy <-->|比對| db[(弱點資料庫<br/>AVD 網站)]:::cloud
+  trivy --> grade[找到很多問題<br/>分等級]:::step
+  grade --> problems
+  subgraph problems [案例：常見的問題]
+    env[程式碼的環境變數<br/>金鑰寫在檔案裡]:::bad
+    root[用 root 身分執行]:::bad
+    hc[沒有做健康檢查]:::bad
+  end
+  root -.->|評估後| skip[暫不檢測<br/>留下理由]:::step
+  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
+  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
+  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Image（映像檔）**：把程式和執行環境打包好的檔案，Docker 用它開出容器
+> - **package.json**：Node.js 專案記錄「用了哪些套件」的檔案，就是白板上的「套件包」
+> - **Dockerfile**：寫「映像檔要怎麼做」的檔案，第一行 `FROM` 決定用哪個底層映像檔
+> - **底層 Image**：Dockerfile 用 `FROM` 引用的基底映像檔，裡面帶著一套 Linux 系統套件
+> - **Trivy**：免費的安全掃描工具，可以掃映像檔、專案資料夾和設定檔
+> - **弱點資料庫**：記錄所有已公開漏洞（CVE）的資料庫，Trivy 拿套件版本來比對
+> - **AVD**：Aqua 的漏洞資料庫網站，Trivy 報告裡每個漏洞都附這裡的說明連結
+> - **root**：Linux 的最高權限帳號，容器用 root 跑，被入侵時影響比較大
+> - **健康檢查（HEALTHCHECK）**：讓 Docker 定期確認服務還活著
+
+### 流程步驟解說
+
+1. **一個 Image 有三個來源**：程式用到的套件（package.json）、Dockerfile 的寫法，以及 Dockerfile 用 `FROM` 引用的底層 Image。舊版的底層 Image 會帶著舊版的 Linux，漏洞常常就是從這裡來的。
+
+2. **Trivy 掃描 Image**：把裡面的套件和版本拿去跟弱點資料庫比對，比對到的漏洞可以到 AVD 網站看說明。
+
+3. **找到的問題分等級**：從 LOW 到 CRITICAL，先處理最嚴重、而且有修補方法的。
+
+4. **白板上的案例**：程式碼的環境變數（金鑰被寫進 .env 這類檔案）、用 root 身分執行、沒有做健康檢查、舊版的底層 Linux。這四個在 Trivy 實作裡都遇到了。
+
+5. **暫不檢測**：「用 root 身分」那條拉到上面的「暫不檢測」。有些問題評估後修了反而更糟，可以先不修，但要寫進例外清單、留下理由。
+
+6. **左下角的紅字**：還沒上線的軟體（看不清楚）用 Trivy 做靜態掃描；那有沒有動態掃描？三大雲有沒有方案？這是老師留給我們想的問題。
+
+### 容易搞混的地方
+
+- **靜態掃描和動態掃描不一樣**：Trivy 是靜態掃描，只看上線前的映像檔、資料夾和設定檔；容器跑起來之後有人連進來做什麼，要靠動態掃描或執行期監控，Trivy 看不到。
+
+- **漏洞不一定是自己寫的程式造成的**：大部分是底層 Image 帶進來的系統套件，所以先看 Dockerfile 的 `FROM`。
+
+- **暫不檢測不等於忽略**：要寫進例外清單、寫清楚理由，讓團隊和資安都看得到。
+
+- 2773 右下角還有一行粉紅色的字（Human Agent ready？看不清楚），這次沒有整理。
+
+---
+
 ## 串起來看
 
-雲端架構（01）要用 IaC 寫成範本（02），透過堆疊和變更集安全地改，避免漂移（03），再放進 DevOps 流水線自動部署和監控，每一關都要顧到安全（04）。
+雲端架構（01）要用 IaC 寫成範本（02），透過堆疊和變更集安全地改，避免漂移（03），再放進 DevOps 流水線自動部署和監控，每一關都要顧到安全（04），上線前用 Trivy 檢查成品（05）。
 
 %% AI 管理區：開始 %%
 ## 相關筆記
@@ -260,27 +344,6 @@ flowchart TB
 - [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：刪堆疊會把資源一起刪掉的真實例子
 - [[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]]：把架構和部署流水線畫成三張流程圖
 - [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：這篇提到的指令和設定範例
-
-## 補充白板照
-
-### Trivy 與容器映像檔掃描
-
-**橘字重點**。沿著「套件 → Dockerfile → 映像檔」看，就能知道 Trivy 的掃描結果要回到哪裡處理。
-
-- **程式用到的套件**。白板以 `package.json` 為例。它列出專案宣告的套件，排查時可沿著套件名稱確認實際裝進映像檔的版本。
-- **Dockerfile 與基底映像檔**。看 Dockerfile 的 `FROM` 引用了哪個基底映像檔。基底的 Linux 系統套件也會隨映像檔一起帶入。
-- **掃描結果與分級**。Trivy 掃描建好的映像檔，將辨識出的套件和版本對照弱點資料庫，再依嚴重程度整理結果。看報告時，先確認有問題的是應用程式套件，還是基底映像檔的系統套件。
-
-橘字近照
-
-![[附件/aws-whiteboards/原照/2773.jpg]]
-
-全景
-
-![[附件/aws-whiteboards/原照/2772.jpg]]
-
-近照可對照 Dockerfile、基底映像檔與弱點資料庫。
-
-![[附件/aws-whiteboards/原照/2771.jpg]]
-
+- [[Trivy 上線前資安檢查（上），系統層把映像檔漏洞從 66 個降到 0]]：05 的實作，掃映像檔
+- [[Trivy 上線前資安檢查（下），軟體專案層和封裝層]]：05 的實作，掃專案資料夾和 Dockerfile
 %% AI 管理區：結束 %%

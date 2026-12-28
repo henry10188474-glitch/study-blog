@@ -4,6 +4,7 @@ date: 2026-12-28
 tags:
   - 實作
   - 資安
+  - 資安/Trivy
   - 虛擬化/Docker
 description: "用 trivy fs 掃專案資料夾，抓出 .env 裡的 Stripe 金鑰並移出 repo；再用 trivy config 檢查 Dockerfile，補上 HEALTHCHECK，暫時不修的 DS-0002 寫進 .trivyignore，三層都歸零"
 draft: false

@@ -4,6 +4,7 @@ date: 2026-12-28
 tags:
   - 實作
   - 資安
+  - 資安/Trivy
   - 虛擬化/Docker
 description: "用 Trivy 掃公司部落格的 Docker 映像檔，從 66 個漏洞開始，換新版基底映像檔、再用 apk upgrade 補上上游還沒跟上的修補，系統層歸零，最後確認網站和 /healthz 都正常"
 draft: false

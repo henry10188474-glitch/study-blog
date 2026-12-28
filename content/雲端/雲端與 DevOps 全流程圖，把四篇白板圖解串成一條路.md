@@ -4,7 +4,7 @@ date: 2026-12-26
 tags:
   - 雲端
   - CI-CD
-description: "把四篇白板圖解的 21 個主題整合成一張大流程圖：從 Git 寫程式、GitHub Actions 自動建置、部署上線，到 AWS 的 VPC、EC2、S3、監控和 CloudFormation，最後補上業界最常見的部署方式"
+description: "把四篇白板圖解的 22 個主題整合成一張大流程圖：從 Git 寫程式、GitHub Actions 自動建置、部署上線，到 AWS 的 VPC、EC2、S3、監控和 CloudFormation，最後補上業界最常見的部署方式"
 draft: false
 ---
 
@@ -23,7 +23,7 @@ draft: false
 | ④ 網路 | 請求怎麼走進 VPC | [[AWS 課堂白板圖解]] 03、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 01 |
 | ⑤ 主機和儲存 | EC2 的組成、Elastic IP、S3 | [[AWS 課堂白板圖解]] 01、02、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 02 |
 | ⑥ 監控和稽核 | CloudWatch、SNS、CloudTrail、預算 | [[AWS 課堂白板圖解]] 04、05 |
-| ⑦ IaC 和 DevSecOps | CloudFormation 範本、堆疊、漂移、變更集 | [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] |
+| ⑦ IaC 和 DevSecOps | CloudFormation 範本、堆疊、漂移、變更集，上線前用 Trivy 檢查成品 | [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 01～05 |
 
 ---
 
@@ -75,6 +75,7 @@ flowchart TB
     direction LR
     i1[寫範本<br/>Parameters、Resources、Outputs]:::local --> i2[CloudFormation]:::cloud --> i3[Stack 堆疊]:::cloud
     i3 -.-> i4[有人在主控台手動改<br/>漂移 MODIFIED]:::bad --> i5[改範本、建變更集<br/>確認才套用]:::local
+    t1[建好的映像檔<br/>和專案資料夾]:::local --> t2[Trivy 掃描<br/>系統層、專案層、封裝層]:::step --> t3[有修補方法的嚴重問題<br/>修好才上線]:::bad
   end
   s1 -->|合併進 main，觸發自動流程| s2
   s2 -->|建置好的網頁和映像檔| s3
@@ -114,6 +115,7 @@ flowchart TB
 > - **Stack（堆疊）**：用一份範本建出來的一整組資源
 > - **漂移**：有人不透過範本直接改資源，實際狀況跟範本對不上
 > - **變更集**：改範本之後，先看會新增、修改還是重建哪些資源，確認才套用
+> - **Trivy**：免費的安全掃描工具，上線前掃映像檔、專案資料夾和 Dockerfile
 
 ### 流程步驟解說
 
@@ -129,7 +131,7 @@ flowchart TB
 
 6. **⑥ 監控和稽核**：EC2 把指標和 Log 送到 CloudWatch，超過門檻就響警報，透過 SNS 寄信。CloudTrail 記錄誰改了什麼，預算和 Tag 管錢。
 
-7. **⑦ IaC**：上面這些 AWS 資源可以寫成 CloudFormation 範本，一次建成一個堆疊。有人直接在主控台改，就會漂移；正確的改法是改範本、建變更集，確認之後才套用。
+7. **⑦ IaC**：上面這些 AWS 資源可以寫成 CloudFormation 範本，一次建成一個堆疊。有人直接在主控台改，就會漂移；正確的改法是改範本、建變更集，確認之後才套用。DevSecOps 則是在上線前用 Trivy 掃描成品，把映像檔、專案資料夾和 Dockerfile 都檢查過，有修補方法的嚴重問題先修好。
 
 ### 容易搞混的地方
 
