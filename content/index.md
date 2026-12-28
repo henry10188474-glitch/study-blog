@@ -40,7 +40,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[監控實作/index\|監控實作]] | Prometheus | 7 |
 | [[AWS實作/index\|AWS 實作]] | AWS 上雲 | 11 |
 | [[CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源 | 2 |
-| [[PostgreSQL實作/index\|PostgreSQL 實作]] | 資料庫維運 | 4 |
+| [[PostgreSQL實作/index\|PostgreSQL 實作]] | 資料庫維運 | 5 |
 | [[RDS實作/index\|RDS 實作]] | 把資料庫搬上 AWS | 1 |
 | [[資安實作/index\|資安實作]] | Trivy 上線前資安檢查 | 2 |
 | [[暖身賽/index\|暖身賽]] | Luanti 伺服器維運 | 2 |
@@ -200,6 +200,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]：多開一個 pgAdmin 從別的容器連進資料庫，主機填服務名稱，用第一個查詢確認連對地方
 - [[PostgreSQL 3-1 改錯資料能反悔，容器重建資料還在]]：建一張有規則的評論表，用交易把刪錯的資料救回來，再刪掉容器確認資料還在
 - [[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]：替應用程式開專用帳號，只給查詢、新增、修改，試著刪表確認會被擋
+- [[PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了]]：100 萬筆評論查詢變慢，用 EXPLAIN ANALYZE 找原因，加索引後平均等待從 1,658 毫秒降到 0.958 毫秒
 
 ### 🗄️ RDS 實作
 

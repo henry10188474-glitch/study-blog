@@ -101,6 +101,7 @@ SELECT current_database(), current_user, to_regclass('reviews');
 ## 系列導覽
 
 - 上一篇：[[PostgreSQL 3-1 改錯資料能反悔，容器重建資料還在]]
+- 下一篇：[[PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了]]
 - 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
