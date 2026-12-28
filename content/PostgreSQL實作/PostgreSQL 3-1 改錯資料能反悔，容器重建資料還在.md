@@ -152,6 +152,7 @@ docker compose exec cxcxc-db psql -U postgres -d reviews -c "SELECT count(*) FRO
 ## 系列導覽
 
 - 上一篇：[[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]
+- 下一篇：[[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]
 - 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
