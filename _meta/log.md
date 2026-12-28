@@ -230,3 +230,7 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 圖片放 content/附件/實作/postgresql/（5 張），PDF 不放部落格
 - 標籤表新增「資料庫」「資料庫/PostgreSQL」，新增對應的兩個分類頁
 - 首頁分類一覽加一列、加「🐘 PostgreSQL 實作」區塊
+
+## [2026-12-28] 新增 | PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊（照我的要求新增）
+- 對照 PostgreSQL 講義 2-1 動作 05～08，圖片 10 張放 content/附件/實作/postgresql/，PDF 不放部落格
+- 首頁 PostgreSQL 實作篇數 1 → 2；1-1 的系列導覽加上下一篇

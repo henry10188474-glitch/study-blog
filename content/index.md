@@ -40,7 +40,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[監控實作/index\|監控實作]] | Prometheus | 7 |
 | [[AWS實作/index\|AWS 實作]] | AWS 上雲 | 11 |
 | [[CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源 | 2 |
-| [[PostgreSQL實作/index\|PostgreSQL 實作]] | 資料庫維運 | 1 |
+| [[PostgreSQL實作/index\|PostgreSQL 實作]] | 資料庫維運 | 2 |
 | [[RDS實作/index\|RDS 實作]] | 把資料庫搬上 AWS | 1 |
 | [[資安實作/index\|資安實作]] | Trivy 上線前資安檢查 | 2 |
 | [[暖身賽/index\|暖身賽]] | Luanti 伺服器維運 | 2 |
@@ -196,6 +196,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 在 Codespaces 用 Docker Compose 練資料庫維運，照講義的節次做。分類：[[tags/資料庫/PostgreSQL|資料庫/PostgreSQL]]
 
 - [[PostgreSQL 1-1 開好第一座資料庫，把資料留在容器外面]]：用 Docker Compose 開 PostgreSQL 18.7，密碼放 .env、資料放資料卷，確認狀態是 healthy
+- [[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]：多開一個 pgAdmin 從別的容器連進資料庫，主機填服務名稱，用第一個查詢確認連對地方
 
 ### 🗄️ RDS 實作
 

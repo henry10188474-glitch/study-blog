@@ -103,6 +103,7 @@ docker compose ps
 %% AI 管理區：開始 %%
 ## 系列導覽
 
+- 下一篇：[[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]
 - 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
