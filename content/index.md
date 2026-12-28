@@ -40,6 +40,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[監控實作/index\|監控實作]] | Prometheus | 7 |
 | [[AWS實作/index\|AWS 實作]] | AWS 上雲 | 11 |
 | [[CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源 | 2 |
+| [[RDS實作/index\|RDS 實作]] | 把資料庫搬上 AWS | 1 |
 | [[資安實作/index\|資安實作]] | Trivy 上線前資安檢查 | 2 |
 | [[暖身賽/index\|暖身賽]] | Luanti 伺服器維運 | 2 |
 
@@ -188,6 +189,12 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 - [[CloudFormation 單元一 第一次部署，用一份範本建出 S3 和 VPC]]：上傳範本一次建出 S3 和整套 VPC，檢查 4 筆輸出，用 Template studio 看 10 項資源
 - [[CloudFormation 單元二 用變更集開版本控制，再用漂移偵測抓出手動修改]]：用變更集預覽並幫 S3 開版本控制，手動暫停後用漂移偵測抓出 MODIFIED，改回來恢復 IN_SYNC
+
+### 🗄️ RDS 實作
+
+把課程評論的資料庫搬上 Amazon RDS，照講義的節次做。分類：[[tags/雲端/RDS|雲端/RDS]]
+
+- [[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]：下載範本、確認在雪梨區，用 CloudFormation 建立放資料庫的網路和連線用的主機（動作 1～4，後面做完再補）
 
 ### 🛡️ 資安實作
 
