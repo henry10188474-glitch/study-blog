@@ -234,3 +234,8 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 ## [2026-12-28] 新增 | PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊（照我的要求新增）
 - 對照 PostgreSQL 講義 2-1 動作 05～08，圖片 10 張放 content/附件/實作/postgresql/，PDF 不放部落格
 - 首頁 PostgreSQL 實作篇數 1 → 2；1-1 的系列導覽加上下一篇
+
+## [2026-12-28] 新增 | PostgreSQL 3-1 改錯資料能反悔，容器重建資料還在（照我的要求新增）
+- 對照 PostgreSQL 講義 3-1 動作 09～14，圖片 9 張放 content/附件/實作/postgresql/，PDF 不放部落格
+- pgAdmin 連線中斷的視窗沒有截圖，用文字說明
+- 首頁 PostgreSQL 實作篇數 2 → 3；2-1 的系列導覽加上下一篇

@@ -120,6 +120,7 @@ SELECT current_database(), current_user, version();
 ## 系列導覽
 
 - 上一篇：[[PostgreSQL 1-1 開好第一座資料庫，把資料留在容器外面]]
+- 下一篇：[[PostgreSQL 3-1 改錯資料能反悔，容器重建資料還在]]
 - 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
