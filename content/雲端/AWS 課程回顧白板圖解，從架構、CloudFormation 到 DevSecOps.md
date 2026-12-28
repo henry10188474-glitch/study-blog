@@ -263,11 +263,14 @@ flowchart TB
 
 ## 補充白板照
 
-> [!example]- Trivy 與容器映像檔掃描（全景與近照）
-> 先看全景，再對照近照中的 Dockerfile、基底映像檔與弱點資料庫。
->
-> ![[附件/aws-whiteboards/原照/2772.jpg]]
->
-> ![[附件/aws-whiteboards/原照/2771.jpg]]
+### Trivy 與容器映像檔掃描
+
+全景
+
+![[附件/aws-whiteboards/原照/2772.jpg]]
+
+近照可對照 Dockerfile、基底映像檔與弱點資料庫。
+
+![[附件/aws-whiteboards/原照/2771.jpg]]
 
 %% AI 管理區：結束 %%
