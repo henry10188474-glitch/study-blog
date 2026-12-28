@@ -4,11 +4,11 @@ date: 2026-12-26
 tags:
   - 雲端
   - CI-CD
-description: "把四篇白板圖解的 22 個主題整合成一張大流程圖：從 Git 寫程式、GitHub Actions 自動建置、部署上線，到 AWS 的 VPC、EC2、S3、監控和 CloudFormation，最後補上業界最常見的部署方式"
+description: "把白板圖解的主題整合成一張大流程圖：從 Git 寫程式和團隊分工、GitHub Actions 自動建置、部署上線，到 AWS 的 VPC、EC2、S3、監控和 CloudFormation，再到資料庫，最後補上業界最常見的部署方式"
 draft: false
 ---
 
-四篇白板圖解各自講一段，這篇把它們接起來，看一次就知道每一段在整條路上的哪個位置。每一區的細節，回到原本那篇看。
+每一篇白板圖解各自講一段，這篇把它們接起來，看一次就知道每一段在整條路上的哪個位置。每一區的細節，回到原本那篇看。
 
 > [!info] 怎麼看這篇
 > - 流程圖的顏色：**紫色**是人，**藍色**是在自己電腦上做的事，**綠色**是雲端上的服務，**黃色**是自動執行的步驟，**紅色**是容易出錯的地方。
@@ -17,13 +17,14 @@ draft: false
 
 | 區塊 | 內容 | 細節在哪一篇 |
 |---|---|---|
-| ① 寫程式和版本控制 | Git 的四個位置、分支和 PR | [[DevOps 課堂白板圖解]] 02、03 |
+| ① 寫程式和版本控制 | Git 的四個位置、分支和 PR，人和 Agent 用 Issue 分工 | [[DevOps 課堂白板圖解]] 02、03、[[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 06 |
 | ② 自動化建置 | GitHub Actions、Docker 映像檔 | [[DevOps 課堂白板圖解]] 04、05 |
 | ③ 部署上線 | GitHub Pages、主機拉映像檔、SSM 部署到 EC2 | [[DevOps 課堂白板圖解]] 07～09、[[AWS 課堂白板圖解]] 05 |
 | ④ 網路 | 請求怎麼走進 VPC | [[AWS 課堂白板圖解]] 03、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 01 |
 | ⑤ 主機和儲存 | EC2 的組成、Elastic IP、S3 | [[AWS 課堂白板圖解]] 01、02、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 02 |
-| ⑥ 監控和稽核 | CloudWatch、SNS、CloudTrail、預算 | [[AWS 課堂白板圖解]] 04、05 |
+| ⑥ 監控和稽核 | CloudWatch、SNS、CloudTrail、AWS Config、預算 | [[AWS 課堂白板圖解]] 04、05、[[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 06 |
 | ⑦ IaC 和 DevSecOps | CloudFormation 範本、堆疊、漂移、變更集，上線前用 Trivy 檢查成品 | [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 01～05 |
+| ⑧ 資料庫 | Compose 架 PostgreSQL、pgAdmin 連線、SQL 的 CRUD 和交易 | [[資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|資料庫課堂白板圖解]] 01～03 |
 
 ---
 
@@ -34,6 +35,7 @@ flowchart TB
   subgraph s1 [① 寫程式和版本控制]
     direction LR
     g1[寫程式<br/>工作目錄]:::local --> g2[暫存區<br/>git add]:::local --> g3[本機儲存庫<br/>git commit]:::local --> g4[GitHub<br/>git push]:::cloud --> g5[開分支、發 PR<br/>審查後合併]:::cloud
+    c1[組員和 Agent<br/>分工]:::person --> c2[Issue 追蹤<br/>流程動態]:::cloud --> g1
   end
   subgraph s2 [② 自動化建置]
     direction LR
@@ -70,6 +72,7 @@ flowchart TB
     m1[CloudWatch<br/>指標、Log、Dashboard]:::cloud --> m2[警報 Alarm]:::cloud --> m3[SNS 寄 Email]:::cloud
     m4[CloudTrail<br/>誰改了什麼]:::cloud
     m5[預算和 Tag<br/>照專案分帳]:::cloud
+    m6[AWS Config<br/>設定變成什麼樣子]:::cloud
   end
   subgraph s7 [⑦ IaC 和 DevSecOps]
     direction LR
@@ -82,7 +85,14 @@ flowchart TB
   s3 -->|路線 C 部署到 EC2| s5
   s4 -->|請求走到主機| s5
   s5 -->|送指標和 Log| s6
+  subgraph s8 [⑧ 資料庫]
+    direction LR
+    b1[docker-compose.yml<br/>和 .env 密碼]:::local --> b2[(PostgreSQL 容器<br/>資料存 volume)]:::cloud
+    b3[pgAdmin]:::local -->|5432 port| b2
+    b2 --> b4[建表 + CRUD<br/>INSERT、SELECT、UPDATE、DELETE]:::step --> b5[危險動作包進交易<br/>BEGIN → COMMIT 或 ROLLBACK]:::bad
+  end
   s6 ~~~ s7
+  s7 ~~~ s8
   classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
   classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
   classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
@@ -116,10 +126,16 @@ flowchart TB
 > - **漂移**：有人不透過範本直接改資源，實際狀況跟範本對不上
 > - **變更集**：改範本之後，先看會新增、修改還是重建哪些資源，確認才套用
 > - **Trivy**：免費的安全掃描工具，上線前掃映像檔、專案資料夾和 Dockerfile
+> - **Issue**：GitHub 上的工作單，一件事開一張，看得出誰在做什麼、做到哪裡
+> - **AWS Config**：記錄資源的設定和變更歷史
+> - **PostgreSQL**：常用的開源關聯式資料庫
+> - **pgAdmin**：PostgreSQL 的網頁管理介面，預設透過 5432 連線
+> - **CRUD**：對資料最基本的四個動作：新增、查詢、修改、刪除
+> - **交易**：把幾個動作綁成一組，確認才 COMMIT，出錯就 ROLLBACK
 
 ### 流程步驟解說
 
-1. **① 寫程式**：在自己電腦改檔案，`git add`、`git commit` 存成版本，再 `git push` 推上 GitHub，開分支發 PR，審查過才合併進 main。
+1. **① 寫程式**：團隊裡每個人帶著自己的 Agent 分工，每件工作開一張 Issue 追蹤進度。在自己電腦改檔案，`git add`、`git commit` 存成版本，再 `git push` 推上 GitHub，開分支發 PR，審查過才合併進 main。
 
 2. **② 自動化建置**：合併進 main 會觸發 GitHub Actions。先跑自動測試，沒過就停下來，不會上線；過了才建置映像檔、推到 Docker Hub，或把部落格轉成網頁。
 
@@ -129,9 +145,11 @@ flowchart TB
 
 5. **⑤ 主機和儲存**：一台 EC2 由 AMI、EBS、ENI、Key pair 組成，開機用 User Data 自動安裝，用 IAM Role 拿權限；Elastic IP 讓 IP 固定。S3 在 VPC 外面，用來放檔案。
 
-6. **⑥ 監控和稽核**：EC2 把指標和 Log 送到 CloudWatch，超過門檻就響警報，透過 SNS 寄信。CloudTrail 記錄誰改了什麼，預算和 Tag 管錢。
+6. **⑥ 監控和稽核**：EC2 把指標和 Log 送到 CloudWatch，超過門檻就響警報，透過 SNS 寄信。CloudTrail 記錄誰在幾點改了什麼，AWS Config 記錄資源設定的變化，預算和 Tag 管錢。
 
 7. **⑦ IaC**：上面這些 AWS 資源可以寫成 CloudFormation 範本，一次建成一個堆疊。有人直接在主控台改，就會漂移；正確的改法是改範本、建變更集，確認之後才套用。DevSecOps 則是在上線前用 Trivy 掃描成品，把映像檔、專案資料夾和 Dockerfile 都檢查過，有修補方法的嚴重問題先修好。
+
+8. **⑧ 資料庫**：用 docker-compose.yml 開 PostgreSQL，密碼放 .env、資料放 volume，再用 pgAdmin 透過 5432 連進去。用 SQL 建表，對資料做新增、查詢、修改、刪除，刪除這種危險動作先 BEGIN，確認才 COMMIT，出錯就 ROLLBACK。
 
 ### 容易搞混的地方
 

@@ -24,7 +24,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 |---|---|---|---|
 | 🌐 網路與系統 | [[網路與資安/index\|網路概論]] | 網路概論、封包分析、資安 | 9 |
 | | [[Linux 系統/index\|Linux 系統]] | Linux 基礎、Shell Script、網路服務 | 4 |
-| ☁️ 雲端與 DevOps | [雲端與 DevOps](./雲端/) | 雲端觀念、白板圖解、流程圖 | 11 |
+| ☁️ 雲端與 DevOps | [雲端與 DevOps](./雲端/) | 雲端觀念、白板圖解、流程圖 | 12 |
 | | [[容器與 Kubernetes/index\|容器與 Kubernetes]] | 容器和 K8s 觀念 | 7 |
 | | [[指令速查/index\|指令速查]] | 白板圖解對應的指令和設定範例 | 2 |
 | 📝 部落格 | [[部落格建置/index\|這個部落格怎麼建的]] | 部落格的設計和分工 | 4 |
@@ -86,8 +86,9 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[DevOps 課堂白板圖解]]：把老師的 10 張白板改畫成流程圖：Git、GitHub Actions、Docker、Compose、部落格發布、存取授權和兩條上線路線
 - [[AWS 課堂白板圖解]]：把 AWS 課的 7 張白板整理成 5 張流程圖：虛擬機對照 EC2、EC2 的組成、VPC 網路、CloudWatch 監控、部署與權限
 - [[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構]]：用大樓比喻 VPC 的核心名詞，以及在 S3 上搭儲存架構要決定的事（儲存類別、上傳方式、加密、版本控制）
-- [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]：課程回顧的 6 張白板整理成 5 個主題：上雲要顧的五件事、CloudFormation 範本結構、堆疊和漂移、加上 IaC 和 DevSecOps 的部署流水線，以及用 Trivy 做成品的安全檢測
-- [[雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：把上面四篇的 21 個主題整合成一張大流程圖，再加上業界最常見的部署方式
+- [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]：課程回顧的 7 張白板整理成 6 個主題：上雲要顧的五件事、CloudFormation 範本結構、堆疊和漂移、加上 IaC 和 DevSecOps 的部署流水線，用 Trivy 做成品的安全檢測，以及多人加 Agent 的團隊協作和 CloudTrail、AWS Config
+- [[資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：資料庫課的 5 張白板：用 Compose 和 .env 架 PostgreSQL、pgAdmin 透過 5432 連線，以及 SQL 的建表、CRUD 和交易
+- [[雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：把上面的白板圖解整合成一張大流程圖（寫程式、建置、部署、網路、主機、監控、IaC、資料庫），再加上業界最常見的部署方式
 
 #### 架構流程圖
 

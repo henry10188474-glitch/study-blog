@@ -5,11 +5,11 @@ tags:
   - 雲端
   - 實作
   - 資安/Trivy
-description: "把課程回顧的 6 張白板整理成 5 個主題：上雲要顧的五件事、CloudFormation 範本結構、堆疊／漂移／變更集、加上 IaC 和 DevSecOps 的部署流水線，以及用 Trivy 做成品的安全檢測"
+description: "把課程回顧的 7 張白板整理成 6 個主題：上雲要顧的五件事、CloudFormation 範本結構、堆疊／漂移／變更集、加上 IaC 和 DevSecOps 的部署流水線，用 Trivy 做成品的安全檢測，以及多人加 Agent 的團隊協作"
 draft: false
 ---
 
-老師在課程回顧時，用同一塊白板一邊講一邊往上加，把這幾週學的 AWS、CloudFormation 和 DevOps 串成一條線。我把 6 張照片整理成 5 個主題。前一批白板在 [[AWS 課堂白板圖解]]，這篇接著放。
+老師在課程回顧時，用同一塊白板一邊講一邊往上加，把這幾週學的 AWS、CloudFormation 和 DevOps 串成一條線。我把 7 張照片整理成 6 個主題。前一批白板在 [[AWS 課堂白板圖解]]，這篇接著放。
 
 > [!info] 怎麼看這篇
 > - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 容易搞混的地方。這篇只放看懂觀念需要的東西，相關指令另外整理在 [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]。
@@ -24,6 +24,7 @@ draft: false
 | 03 | 堆疊、漂移和變更集 | CloudFormation 單元二 |
 | 04 | 部署流水線，加上 IaC 和 DevSecOps | [[實作 3-1 用 GitHub Actions 讓部落格自動建置並上線]] |
 | 05 | 成品的安全檢測：Trivy 掃描映像檔 | [[Trivy 上線前資安檢查（上），系統層把映像檔漏洞從 66 個降到 0\|Trivy 上線前資安檢查]] |
+| 06 | 多人加 Agent 的團隊協作和上線流程 | [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體\|暖身賽]]用 CloudTrail 查出主機被刪 |
 
 ---
 
@@ -329,11 +330,85 @@ flowchart LR
 
 - 2773 右下角還有一行粉紅色的字（Human Agent ready？看不清楚），這次沒有整理。
 
+## 06　多人加 Agent 的團隊協作和上線流程
+
+### 老師白板原圖
+
+05 的白板左邊寫的作業方向之一是「用 AI + GitHub Issue 完成團隊協作」，這張就是把它畫出來，再接上前面學過的封裝、安全檢測、IaC 和 AWS。
+
+> [!example]- 2774.jpg：人和 Agent 都交到 GitHub，用 Issue 追蹤，一路部署到 AWS，最後用 CloudTrail 和 AWS Config 留紀錄（點開展開）
+> ![[附件/aws-whiteboards/原照/2774.jpg]]
+
+### 流程圖
+
+左邊是團隊怎麼分工，中間是程式怎麼一路變成 AWS 上的容器，右邊是上線之後怎麼留下紀錄。
+
+```mermaid
+flowchart LR
+  subgraph team [團隊分工]
+    p1[組員 A＋Agent]:::person
+    p2[組員 B＋Agent]:::person
+    lead[負責看進度的人<br/>（看不清楚）]:::person
+  end
+  p1 --> gh[GitHub]:::local
+  p2 --> gh
+  gh --> issue[Issue 追蹤<br/>流程動態]:::step
+  issue --> lead
+  subgraph pipe [程式怎麼上線]
+    t[測試]:::step --> pk[封裝]:::step --> img[Image]:::local --> sec[安全檢測<br/>Trivy]:::step --> hub[(Docker Hub)]:::local
+  end
+  gh --> t
+  cfn[CloudFormation 範本<br/>IaC]:::local -->|放在| gh
+  hub --> aws[AWS 上的容器]:::cloud
+  cfn -->|建出資源| aws
+  subgraph record [上線之後留下紀錄]
+    ops[好幾個人<br/>操作 AWS]:::person --> trail[CloudTrail<br/>誰、幾點、做了什麼]:::cloud
+    ops --> cfg[AWS Config<br/>設定變成什麼樣子]:::cloud
+  end
+  aws --- ops
+  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
+  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
+  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **Agent**：可以自己動手做事的 AI 助手，例如幫忙寫程式、開 PR、整理 Issue
+> - **Issue**：GitHub 上的工作單，一件事開一張，寫清楚要做什麼、誰負責、做到哪裡
+> - **流程動態**：從 Issue 的狀態（還沒開始、進行中、完成）就看得出整個專案走到哪裡
+> - **封裝**：把程式和執行環境打包成 Image
+> - **Docker Hub**：放 Image 的公開倉庫，部署時從這裡下載
+> - **IaC**：Infrastructure as Code，把要建的雲端資源寫成範本檔，AWS 用的是 CloudFormation
+> - **CloudTrail**：記錄 AWS 帳號裡每一個 API 動作：誰、什麼時候、從哪裡、做了什麼
+> - **AWS Config**：記錄資源的設定和變更歷史，可以看某個資源「之前長什麼樣子、什麼時候被改」
+
+### 流程步驟解說
+
+1. **每個人帶著自己的 Agent 分工**：組員和 Agent 做出來的東西都交到 GitHub，不在各自的電腦裡傳來傳去。
+
+2. **用 Issue 追蹤流程動態**：每件工作開一張 Issue，負責看進度的人（白板上那兩個字看不清楚，像是「主管」或「老師」）只要看 Issue 就知道誰在做什麼、卡在哪裡。
+
+3. **程式上線的路線**：GitHub 上的程式經過測試、封裝成 Image、安全檢測，再推到 Docker Hub。安全檢測就是 05 的 Trivy。
+
+4. **用 IaC 建 AWS 資源**：AWS 上要用的資源寫成 CloudFormation 範本，範本也放在 GitHub 管理，改設定就改範本，不用手動按。
+
+5. **部署到 AWS**：AWS 從 Docker Hub 拿 Image，跑在 CloudFormation 建好的環境裡。
+
+6. **上線後留下紀錄**：好幾個人都能動 AWS，所以用 CloudTrail 記下每個動作和時間（白板寫了 12:08 當例子），需要的時候可以回頭追查；AWS Config 則記下資源設定的變化。
+
+### 容易搞混的地方
+
+- **CloudTrail 和 AWS Config 看的東西不一樣**：CloudTrail 回答「誰在幾點做了什麼動作」，AWS Config 回答「這個資源的設定現在和以前長什麼樣子」。查「安全群組是誰改的」看 CloudTrail，查「安全群組原本開了哪些埠」看 Config，兩個常常一起用。
+
+- **Agent 做的事也要留在 GitHub**：Agent 寫的程式一樣要開 Issue、走 PR，讓人看過再合併，不能讓 Agent 直接改正式環境。
+
+- **Issue 是給人看的進度表**：重點是讓團隊不用一直開會問進度，所以每張 Issue 的狀態要隨時更新。
+
 ---
 
 ## 串起來看
 
-雲端架構（01）要用 IaC 寫成範本（02），透過堆疊和變更集安全地改，避免漂移（03），再放進 DevOps 流水線自動部署和監控，每一關都要顧到安全（04），上線前用 Trivy 檢查成品（05）。
+雲端架構（01）要用 IaC 寫成範本（02），透過堆疊和變更集安全地改，避免漂移（03），再放進 DevOps 流水線自動部署和監控，每一關都要顧到安全（04），上線前用 Trivy 檢查成品（05），最後由人和 Agent 透過 GitHub 分工，上線後用 CloudTrail 和 AWS Config 留下紀錄（06）。
 
 %% AI 管理區：開始 %%
 ## 相關筆記
