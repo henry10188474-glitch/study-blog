@@ -130,6 +130,7 @@ WHERE content LIKE '%架構圖%';
 ## 系列導覽
 
 - 上一篇：[[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]
+- 下一篇：[[PostgreSQL 4-2 索引的代價，加索引時網站也不用暫停]]
 - 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
