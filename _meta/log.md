@@ -224,3 +224,9 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 圖片放 content/附件/實作/rds/（6 張，帳號名稱已遮蔽），PDF 不放部落格
 - 標籤表新增「雲端/RDS」，新增 content/tags/雲端/RDS.md
 - 首頁分類一覽加一列、加「🗄️ RDS 實作」區塊；CloudFormation 單元一的相關文章回連這篇
+
+## [2026-12-28] 新增 | PostgreSQL 1-1 開好第一座資料庫，把資料留在容器外面（照我的要求新增）
+- 新資料夾 content/PostgreSQL實作/，對照 PostgreSQL 講義 1-1 動作 01～04
+- 圖片放 content/附件/實作/postgresql/（5 張），PDF 不放部落格
+- 標籤表新增「資料庫」「資料庫/PostgreSQL」，新增對應的兩個分類頁
+- 首頁分類一覽加一列、加「🐘 PostgreSQL 實作」區塊
