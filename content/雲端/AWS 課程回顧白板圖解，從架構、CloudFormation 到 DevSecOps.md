@@ -260,4 +260,14 @@ flowchart TB
 - [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：刪堆疊會把資源一起刪掉的真實例子
 - [[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]]：把架構和部署流水線畫成三張流程圖
 - [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：這篇提到的指令和設定範例
+
+## 補充白板照
+
+> [!example]- Trivy 與容器映像檔掃描（全景與近照）
+> 先看全景，再對照近照中的 Dockerfile、基底映像檔與弱點資料庫。
+>
+> ![[附件/aws-whiteboards/原照/2772.jpg]]
+>
+> ![[附件/aws-whiteboards/原照/2771.jpg]]
+
 %% AI 管理區：結束 %%
