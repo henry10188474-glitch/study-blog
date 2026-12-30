@@ -24,7 +24,7 @@ draft: false
 | ⑤ 主機和儲存 | EC2 的組成、Elastic IP、S3 | [[AWS 課堂白板圖解]] 01、02、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 02 |
 | ⑥ 監控和稽核 | CloudWatch、SNS、CloudTrail、AWS Config、預算 | [[AWS 課堂白板圖解]] 04、05、[[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 06 |
 | ⑦ IaC 和 DevSecOps | CloudFormation 範本、堆疊、漂移、變更集，上線前用 Trivy 檢查成品 | [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 01～05 |
-| ⑧ 資料庫 | Compose 架 PostgreSQL、pgAdmin 連線、SQL 的 CRUD 和交易 | [[資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|資料庫課堂白板圖解]] 01～03 |
+| ⑧ 資料庫 | Compose 架 PostgreSQL、pgAdmin 連線、SQL 的 CRUD 和交易，搬上雲改用 RDS | [[資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|資料庫課堂白板圖解]] 01～04 |
 
 ---
 
@@ -90,6 +90,7 @@ flowchart TB
     b1[docker-compose.yml<br/>和 .env 密碼]:::local --> b2[(PostgreSQL 容器<br/>資料存 volume)]:::cloud
     b3[pgAdmin]:::local -->|5432 port| b2
     b2 --> b4[建表 + CRUD<br/>INSERT、SELECT、UPDATE、DELETE]:::step --> b5[危險動作包進交易<br/>BEGIN → COMMIT 或 ROLLBACK]:::bad
+    b2 -.搬上雲.-> b6[(RDS 代管<br/>備份、Multi-AZ 交給 AWS)]:::cloud
   end
   s6 ~~~ s7
   s7 ~~~ s8
@@ -149,7 +150,7 @@ flowchart TB
 
 7. **⑦ IaC**：上面這些 AWS 資源可以寫成 CloudFormation 範本，一次建成一個堆疊。有人直接在主控台改，就會漂移；正確的改法是改範本、建變更集，確認之後才套用。DevSecOps 則是在上線前用 Trivy 掃描成品，把映像檔、專案資料夾和 Dockerfile 都檢查過，有修補方法的嚴重問題先修好。
 
-8. **⑧ 資料庫**：用 docker-compose.yml 開 PostgreSQL，密碼放 .env、資料放 volume，再用 pgAdmin 透過 5432 連進去。用 SQL 建表，對資料做新增、查詢、修改、刪除，刪除這種危險動作先 BEGIN，確認才 COMMIT，出錯就 ROLLBACK。
+8. **⑧ 資料庫**：用 docker-compose.yml 開 PostgreSQL，密碼放 .env、資料放 volume，再用 pgAdmin 透過 5432 連進去。用 SQL 建表，對資料做新增、查詢、修改、刪除，刪除這種危險動作先 BEGIN，確認才 COMMIT，出錯就 ROLLBACK。搬上雲端改用 RDS 時，SQL 一樣寫，機器、備份、高可用交給 AWS，權限和索引還是自己顧。
 
 ### 容易搞混的地方
 

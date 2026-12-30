@@ -5,11 +5,11 @@ tags:
   - 資料庫
   - 資料庫/PostgreSQL
   - 虛擬化/Docker
-description: "把資料庫課的 5 張白板整理成 3 個主題：用 Docker Compose 和 .env 架 PostgreSQL、用 pgAdmin 透過 5432 連進資料庫，以及 SQL 的建表、CRUD 和交易（BEGIN、COMMIT、ROLLBACK）"
+description: "把資料庫課的 6 張白板整理成 4 個主題：用 Docker Compose 和 .env 架 PostgreSQL、用 pgAdmin 透過 5432 連進資料庫，SQL 的建表、CRUD 和交易（BEGIN、COMMIT、ROLLBACK），以及 RDS 和自己架資料庫的差異"
 draft: false
 ---
 
-老師在資料庫課先用 Docker Compose 在 Codespace 架一套 PostgreSQL，再用 pgAdmin 連進去，最後講 SQL 怎麼對一張表做新增、查詢、修改和刪除。我把 5 張照片整理成 3 個主題。
+老師在資料庫課先用 Docker Compose 在 Codespace 架一套 PostgreSQL，再用 pgAdmin 連進去，再講 SQL 怎麼對一張表做新增、查詢、修改和刪除，最後比較 AWS 的 RDS 跟自己架資料庫差在哪。我把 6 張照片整理成 4 個主題。
 
 > [!info] 怎麼看這篇
 > - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 容易搞混的地方。這篇只放看懂觀念需要的東西。
@@ -22,6 +22,7 @@ draft: false
 | 01 | 用 Docker Compose 架 PostgreSQL | [[容器 4-2 用 compose 管理寫作環境]] |
 | 02 | 用 pgAdmin 連進資料庫 | [[容器 5-3 用 compose 讓兩個服務互相找到]] |
 | 03 | SQL 的建表、CRUD 和交易 |  |
+| 04 | RDS 和自己架資料庫的差異 | [[RDS 實作總覽，還沒做完的部分先看功能和流程]] |
 
 ---
 
@@ -198,9 +199,82 @@ flowchart TB
 
 ---
 
+## 04　RDS 和自己架資料庫的差異
+
+### 老師白板原圖
+
+> [!example]- 2785.jpg：中間是 RDS，往外分成建立、連線、權限、資料操作、效能監控、優化、備份還原七個分支（點開展開）
+> ![[附件/db-whiteboards/2785.jpg]]
+
+### 先釐清：不是 SQL 和 RDS 在比
+
+- **SQL** 是對資料庫下指令的「語言」（`SELECT`、`INSERT`…）。
+
+- **RDS** 是 AWS 的「服務」，幫你把 PostgreSQL、MySQL 這類資料庫架好、顧好。用 RDS 一樣是寫 SQL。
+
+所以真正在比的是：**資料庫自己架**（01～03 用 Compose 開的那台）**vs. 交給 RDS 代管**。白板寫的「雲端上的 SQL 變化」就是這個意思：SQL 本身沒變，變的是資料庫周邊的事由誰來做。
+
+### 流程圖
+
+```mermaid
+flowchart TB
+  rds[(RDS<br/>AWS 代管的資料庫)]:::db
+  rds --> c1[建立<br/>選引擎和規格就開好]:::step
+  rds --> c2[連線<br/>帳密，或 IAM 驗證]:::step
+  rds --> c3[權限<br/>GRANT 加上 IAM、安全群組]:::step
+  rds --> c4[資料操作<br/>一樣寫 SQL]:::local
+  rds --> c5[效能監控<br/>CloudWatch、Performance Insights]:::step
+  rds --> c6[優化<br/>索引、Parameter group、Option group]:::step
+  rds --> c7[備份還原<br/>快照、時間點還原]:::step
+  c7 --> h1[高可用<br/>Multi-AZ 自動切換]:::db
+  c7 --> h2[讀寫分離<br/>唯讀副本]:::db
+  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
+  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
+  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **IAM Authentication**：不用固定密碼，用 AWS 的 IAM 身分換一個暫時的登入權杖連資料庫
+> - **Performance Insights**：RDS 內建的工具，看哪些查詢最吃資源
+> - **Parameter group**：RDS 的資料庫設定值放在這裡，等於自己架時的設定檔
+> - **Option group**：開關資料庫的額外功能
+> - **快照（Snapshot）**：某個時間點整台資料庫的備份
+> - **時間點還原（Point-in-Time Recovery）**：用備份還原到指定的某一秒，會開出一台新的資料庫
+> - **Multi-AZ**：在另一個可用區放一台備用資料庫，主機壞了自動切過去
+> - **唯讀副本（Read Replica）**：複製一台只能讀的資料庫，讀取的流量分過去
+
+### 差異整理
+
+| 白板分支 | 自己架（容器、EC2） | RDS |
+|---|---|---|
+| 建立 | 自己裝資料庫、設定磁碟、開機器 | 主控台或 CloudFormation 選引擎和規格，幾分鐘開好 |
+| 連線 | 帳號密碼 | 帳號密碼之外，還能用 IAM 驗證，密碼不用寫死在程式裡 |
+| 權限 | 資料庫裡用 `GRANT` | 資料庫裡一樣用 `GRANT`，外面多一層 IAM 和安全群組管「誰能連到這台」 |
+| 資料操作 | 寫 SQL | 一樣寫 SQL，完全相同 |
+| 效能監控 | 自己裝監控、自己找慢查詢 | 內建 CloudWatch 指標和 Performance Insights |
+| 優化 | 加索引、自己改設定檔 | 索引一樣自己加；設定改用 Parameter group、Option group |
+| 備份還原 | 自己寫排程備份、自己測還原 | 自動備份、快照、時間點還原 |
+| 高可用 | 自己架第二台、設同步和切換 | 勾 Multi-AZ 就有備用機自動切換 |
+| 讀寫分離 | 自己設主從複寫 | 開唯讀副本 |
+| 進主機 | 可以，想裝什麼都行 | **不行**，不能 SSH 進去，也不能直接改設定檔 |
+
+### 容易搞混的地方
+
+- **用了 RDS，權限和索引還是要自己做**：AWS 顧的是機器、作業系統、資料庫軟體更新和備份機制；資料、`GRANT` 給誰、安全群組開給誰、索引有沒有加，還是自己的事。PostgreSQL 3-2 的權限和 4-1 的索引，在 RDS 上幾乎一模一樣。
+
+- **IAM 不會取代 GRANT**：IAM 管的是「能不能連進來」，連進來之後能動哪些表，還是看資料庫裡的 `GRANT`。
+
+- **時間點還原不是把原本那台倒回去**：是用備份另外開一台新的資料庫，還原完要確認程式連的是哪一台。
+
+- **Multi-AZ 和唯讀副本目的不同**：Multi-AZ 是「壞了有人頂上」，平常備用機不接流量；唯讀副本是「分擔讀取」，平常就在接流量。
+
+- 白板左邊 IAM 旁邊那一塊（看不清楚），老師講的是自己架資料庫要克服的痛點（白板寫「克服痛點」），也就是 RDS 要解決的事。
+
+---
+
 ## 串起來看
 
-先用 Docker Compose 和 .env 把 PostgreSQL 架起來，資料存在 volume（01），再用 pgAdmin 透過 5432 連進去，看懂 Database、schema、table 三層（02），最後用 SQL 建表，對資料做 CRUD，危險的動作包在交易裡（03）。
+先用 Docker Compose 和 .env 把 PostgreSQL 架起來，資料存在 volume（01），再用 pgAdmin 透過 5432 連進去，看懂 Database、schema、table 三層（02），再用 SQL 建表，對資料做 CRUD，危險的動作包在交易裡（03）。搬上雲端改用 RDS，SQL 一樣寫，但機器、備份和高可用交給 AWS，權限和索引還是自己顧（04）。
 
 %% AI 管理區：開始 %%
 ## 相關筆記
@@ -209,5 +283,6 @@ flowchart TB
 - [[容器 5-3 用 compose 讓兩個服務互相找到]]：compose 裡的服務用名稱互相連線
 - [[容器 2-2 重建容器與掛載主機資料夾]]：為什麼資料要放 volume
 - [[Trivy 上線前資安檢查（下），軟體專案層和封裝層]]：.env 金鑰被推上 GitHub 的例子
+- [[RDS 實作總覽，還沒做完的部分先看功能和流程]]：RDS 實作要做的七個步驟
 - [[雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：所有白板圖解串成的大流程圖
 %% AI 管理區：結束 %%
