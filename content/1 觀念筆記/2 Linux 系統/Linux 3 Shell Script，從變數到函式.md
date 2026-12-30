@@ -59,6 +59,20 @@ echo "Hello World!"
 
 ## 2-1　判斷和 for 迴圈
 
+```mermaid
+flowchart LR
+  a{"[ -f 檔案 ] 成立？"}:::o -- 是 --> b[then 那段]:::g
+  a -- 否 --> c[else 那段]:::r
+  b --> d[fi 結束]:::gray
+  c --> d
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
+
 - **test**：`[ -f 檔案 ]`（檔案存在）、`[ -d 目錄 ]`、`[ $a -eq $b ]`（數字相等）、`[ "$a" = "$b" ]`（字串相等）。中括號兩邊一定要有空白。
 
 - **if**：
@@ -110,6 +124,20 @@ echo ${#score[@]}   # 幾個
 - **呼叫另一支 script**：`bash 另一支.sh` 會開新的 shell，變數要 `export` 才傳得過去；`source 另一支.sh` 在同一個 shell 執行，變數直接共用。
 
 ## 3-1　while、until、function
+
+```mermaid
+flowchart LR
+  w{"while：條件成立？"}:::o -- 成立 --> wb[做一次]:::g --> w
+  w -- 不成立 --> we[離開]:::gray
+  u{"until：條件成立？"}:::o -- 不成立 --> ub[做一次]:::g --> u
+  u -- 成立 --> ue[離開]:::gray
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
 
 - **while**：條件成立就一直做。
 

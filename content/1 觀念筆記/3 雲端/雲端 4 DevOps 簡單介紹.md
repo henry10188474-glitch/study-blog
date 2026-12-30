@@ -14,6 +14,18 @@ aliases:
 
 ## 為什麼需要 DevOps
 
+```mermaid
+flowchart LR
+  a[需求]:::gray --> b[寫程式<br/>Codespaces、VS Code]:::a --> c[放進儲存庫<br/>GitHub]:::a --> d[自動測試<br/>GitHub Actions]:::o --> e[打包<br/>Docker 映像檔]:::o --> f[部署上線<br/>AWS、Linux 主機]:::g
+  d -. 沒過就退回 .-> b
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
+
 以前開發人員寫完程式，就整包丟給維運人員去安裝上線，兩邊各做各的。程式一出問題，開發說是環境沒裝好，維運說是程式寫壞了，常常互相推。
 
 DevOps 就是把這兩邊接起來，從寫程式到上線變成一條生產線，中間的測試、打包、部署盡量交給工具自動跑。
@@ -27,14 +39,42 @@ DevOps 就是把這兩邊接起來，從寫程式到上線變成一條生產線�
 | 倉庫集中放料 | 程式碼放進共享儲存庫 | [[GitHub]]、GitLab |
 | 品管檢驗 | 自動測試（單元測試、整合測試） | [[GitHub Actions]] |
 | 包裝成成品、入庫 | 打包成執行檔／映像檔存起來 | [[Docker Registry]] |
-| 物流配送給客戶 | 安裝部署到正式環境 | [[AWS 常用服務整理\|AWS]]、Linux 主機 |
+| 物流配送給客戶 | 安裝部署到正式環境 | [[雲端 2 AWS 常用服務整理\|AWS]]、Linux 主機 |
 
 ## CI/CD 是哪一段
+
+```mermaid
+flowchart LR
+  subgraph CI [CI 持續整合]
+    p[push 程式]:::a --> t[自動測試]:::o
+  end
+  subgraph CD [CD 持續交付／部署]
+    k[自動打包]:::o --> dp[自動部署]:::g
+  end
+  t --> k
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
 
 - **CI（Continuous Integration，持續整合）**：每次把程式放進共享儲存庫，就自動做測試。對應上面的「品管檢驗」。
 - **CD（Continuous Delivery／Deployment，持續交付／部署）**：測試通過後，自動打包、自動部署到正式環境。對應上面的「包裝入庫」和「物流配送」。
 
 ## 我的部落格就是一條小型 CI/CD
+
+```mermaid
+flowchart LR
+  o[Obsidian 寫文章]:::a --> g[git push]:::a --> ac[GitHub Actions<br/>Quartz 轉成網頁]:::o --> pg[GitHub Pages<br/>網站更新]:::g
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
 
 這個部落格本身就是用 DevOps 的方式在運作：
 

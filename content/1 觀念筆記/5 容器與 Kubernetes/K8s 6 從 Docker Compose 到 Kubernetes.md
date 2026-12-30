@@ -15,6 +15,34 @@ draft: false
 
 ## 一、設定對照表
 
+```mermaid
+flowchart LR
+  subgraph compose [compose.yaml]
+    s1[services 裡的一個服務]:::a
+    e1[environment]:::a
+    v1[volumes]:::a
+    b1[build]:::a
+  end
+  subgraph k8s [Kubernetes]
+    d[Deployment<br/>跑起來、維持數量]:::g
+    sv[Service<br/>固定名字、分流]:::g
+    cm[ConfigMap／Secret]:::g
+    pvc[PVC]:::g
+    no[沒有對應<br/>映像檔要先推到倉庫]:::r
+  end
+  s1 --> d
+  s1 --> sv
+  e1 --> cm
+  v1 --> pvc
+  b1 --> no
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
+
 | compose.yaml | Kubernetes | 差在哪 |
 |---|---|---|
 | `services:` 底下的一個服務 | 一個 **Deployment** + 一個 **Service** | Kubernetes 把「跑起來」和「讓別人找到」拆成兩個物件 |

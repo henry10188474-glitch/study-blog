@@ -48,6 +48,22 @@ draft: false
 
 ## 6-2　磁碟檢查和 LVM
 
+```mermaid
+flowchart LR
+  d1[(實體磁碟 sdb)]:::gray --> pv1[PV]:::a
+  d2[(實體磁碟 sdc)]:::gray --> pv2[PV]:::a
+  pv1 --> vg[VG<br/>合起來的池子]:::o
+  pv2 --> vg
+  vg --> lv1[LV<br/>格式化、掛載]:::g
+  vg --> lv2[LV<br/>不夠再加大]:::g
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
+
 - **查詢**：`df -h`（每個分割用了多少）、`du -sh 目錄`（目錄多大）。
 
 - **備份**：`dd` 可以整顆或整個分割複製；圖形化的有再生龍（Clonezilla）。
@@ -91,6 +107,19 @@ draft: false
 - **工作控制**：指令後面加 `&` 放背景、`Ctrl + Z` 暫停、`jobs` 查看、`fg`、`bg` 切換前景和背景。
 
 ## 8-1　PAM、shell、別名、連結
+
+```mermaid
+flowchart LR
+  h1[a.txt]:::a --> ino[(inode<br/>真正的資料)]:::gray
+  h2[硬連結 b.txt]:::a --> ino
+  s1[軟連結 c.txt]:::o -. 記的是路徑 .-> h1
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
 
 - **PAM**：負責「登入時怎麼驗證」的模組，設定在 `/etc/pam.d/`，例如可以限制密碼強度、登入失敗幾次就鎖定。
 

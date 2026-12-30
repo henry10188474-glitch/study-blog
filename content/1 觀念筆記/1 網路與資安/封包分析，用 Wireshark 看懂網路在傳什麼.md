@@ -15,6 +15,17 @@ draft: false
 
 ## 1-1　Wireshark 和過濾
 
+```mermaid
+flowchart LR
+  nic[網路卡上的所有封包]:::gray -->|擷取過濾<br/>抓之前就篩| cap[抓下來的封包]:::a -->|顯示過濾<br/>抓完再挑| view[畫面上看到的]:::g
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
+
 - **Wireshark**：免費的封包分析工具，可以即時抓下網路卡上的封包，一層一層解開給你看。它能看、不能改，也沒辦法幫你擋攻擊。
 
 - **抓得到什麼要看設備**：Hub 會把封包送給每一台，所以抓得到別人的；Switch 只送給目的地，通常只抓得到自己的，要看別人的得在交換器設定鏡像埠。
@@ -39,6 +50,17 @@ draft: false
 
 ## 1-2　ping 和 DNS
 
+```mermaid
+sequenceDiagram
+  participant PC as 我的電腦
+  participant LAN as 同網段的所有人
+  participant T as 目的主機（同網段）
+  PC->>LAN: ARP 請求（廣播）：誰是這個 IP？
+  T-->>PC: ARP 回覆：我的 MAC 是 …
+  PC->>T: ICMP Echo request（Type 8）
+  T-->>PC: ICMP Echo reply（Type 0）
+```
+
 - **ping Gateway**：抓下來看得到三層，
 
 | 層 | 看到的欄位 |
@@ -52,6 +74,9 @@ draft: false
 - **DNS 查詢**：ping 一個網址時，會先送 DNS 查詢給 DNS 伺服器，走的是 **UDP 53 埠**。UDP 不用先建立連線，送出就好，所以快，但不保證送到。
 
 ## 2-1　FTP 和 HTTP（TCP）
+
+> [!tip] 動畫
+> 三次交握、四次交握實際怎麼來回，可以看 [[2-2 IP、TCP、UDP]] 裡的動畫。
 
 - **TCP 三次交握**（建立連線）：SYN → SYN/ACK → ACK。
 

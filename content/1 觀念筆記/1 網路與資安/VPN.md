@@ -28,6 +28,19 @@ description: VPN 是在公共網路上建立加密通道；整理 IPSec 三大�
 
 ## 封包怎麼走
 
+```mermaid
+flowchart LR
+  pc1[分公司 PC]:::a --> r1[分公司 Router<br/>封裝＋加密]:::r
+  r1 == 加密的通道 Tunnel ==> net((Internet)):::gray
+  net ==> r2[總公司 Router<br/>解密＋解除封裝]:::r --> pc2[總公司 Server]:::a
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
+
 分公司 PC → 分公司 Router（**封裝＋加密**）→ Internet（傳的是加密後的封包）→ 總公司 Router（**解密＋解除封裝**）→ 總公司 Server
 
 Tunnel 是通道，加密是保護通道裡的資料，兩個不是同一件事。
@@ -53,6 +66,16 @@ VPN 會**同時用到**這兩種，不是把 VPN 分成兩類。
 
 ## HMAC：怎麼確認資料沒被改
 
+```mermaid
+sequenceDiagram
+  participant S as 發送端
+  participant R as 接收端
+  Note over S: 資料＋共享金鑰 → 算出摘要
+  S->>R: 資料＋摘要一起送
+  Note over R: 用同一把金鑰再算一次
+  Note over R: 一樣＝沒被改，不一樣＝被改過
+```
+
 1. 發送端：資料 ＋ 共享金鑰 → 算出摘要（Digest），跟資料一起送出
 2. 接收端：用同一把金鑰，把收到的資料再算一次
 3. 兩個 Digest 一樣 → 資料沒被改；不一樣 → 被改過
@@ -71,6 +94,17 @@ AH、ESP 是 IP Protocol 編號，不是 TCP／UDP Port。記法：**AH 不加�
 
 ## IKE 兩個階段
 
+```mermaid
+flowchart LR
+  a[Phase 1<br/>確認身分、談規則]:::o --> b[IKE SA<br/>安全的協商通道]:::a --> c[Phase 2<br/>決定資料怎麼保護]:::o --> d[IPSec SA<br/>開始傳加密資料]:::g
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
+
 - **Phase 1**：雙方先確認身分、談好規則，建立 IKE SA
 - **Phase 2**：再決定實際資料要怎麼保護，建立 IPSec SA
 
@@ -85,9 +119,10 @@ AH、ESP 是 IP Protocol 編號，不是 TCP／UDP Port。記法：**AH 不加�
 
 ## Cisco 和 AWS 的差別
 
-- **觀念一樣**：[[雲端 2 AWS 常用服務整理|AWS]] Site-to-Site VPN 也是用 IKE 協商、IPSec 加密，上面的觀念都適用
-- **設定方式不同**：Cisco 是在 Router 上打指令；AWS 是在 Console 上建立連線、勾選選項
-- **演算法比較新**：AWS 加密只能選 AES 系列，沒有 DES、3DES；講義 LAB 用的舊參數（例如 DH Group 2）只是上課練習用，實際環境要選比較新的
+> [!note]- 點開看 Cisco 和 AWS 的差別
+> - **觀念一樣**：[[雲端 2 AWS 常用服務整理|AWS]] Site-to-Site VPN 也是用 IKE 協商、IPSec 加密，上面的觀念都適用
+> - **設定方式不同**：Cisco 是在 Router 上打指令；AWS 是在 Console 上建立連線、勾選選項
+> - **演算法比較新**：AWS 加密只能選 AES 系列，沒有 DES、3DES；講義 LAB 用的舊參數（例如 DH Group 2）只是上課練習用，實際環境要選比較新的
 
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽

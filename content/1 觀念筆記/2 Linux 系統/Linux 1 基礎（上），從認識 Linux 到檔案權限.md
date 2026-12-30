@@ -30,9 +30,10 @@ draft: false
 
 ## 1-2　準備練習用的伺服器
 
-- 用 VirtualBox 開兩台「母機」：**CentOS Server** 和 **Ubuntu Server**，之後的練習都從母機複製出來，壞了就再複製一台。
-
-- **開機流程**：BIOS/UEFI 自我檢查 → 讀開機磁碟 → 開機程式（GRUB）→ 載入核心 → 啟動 systemd → 登入畫面。
+> [!note]- 點開看練習環境
+> - 用 VirtualBox 開兩台「母機」：**CentOS Server** 和 **Ubuntu Server**，之後的練習都從母機複製出來，壞了就再複製一台。
+>
+> - **開機流程**：BIOS/UEFI 自我檢查 → 讀開機磁碟 → 開機程式（GRUB）→ 載入核心 → 啟動 systemd → 登入畫面。
 
 ## 2-1　終端機、目錄和找檔案
 
@@ -51,6 +52,20 @@ draft: false
 - **省力技巧**：`Tab` 自動補齊；萬用字元 `*`（任意長度）、`?`（一個字）、`[abc]`（其中一個）。
 
 ## 2-2　看檔案內容、轉向和管線
+
+```mermaid
+flowchart LR
+  in[鍵盤或檔案<br/>stdin 0]:::gray --> cmd[指令]:::a
+  cmd -->|"stdout 1：> 覆蓋、>> 附加"| out[螢幕或檔案]:::g
+  cmd -->|"stderr 2：2> 另外存"| err[錯誤訊息]:::r
+  cmd -->|"管線 #124; 交給下一個"| nx[下一個指令<br/>例如 grep]:::o
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
 
 - **看內容**：`cat`、`more`、`less`、`head`、`tail -f`（持續看新增的內容，看日誌很好用）。
 
@@ -97,6 +112,20 @@ draft: false
 - **DNF** 是 YUM 的新版，CentOS 8 以後預設用 DNF。
 
 ## 4-1　基本權限
+
+```mermaid
+flowchart LR
+  s["-rwxr-xr--"]:::gray --> t["-<br/>一般檔案"]:::gray
+  s --> u["rwx = 4+2+1<br/>擁有者 7"]:::a
+  s --> g["r-x = 4+0+1<br/>群組 5"]:::g
+  s --> o["r-- = 4+0+0<br/>其他人 4"]:::o
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef o fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  classDef gray fill:#f1f5f9,stroke:#64748b,color:#0f172a
+```
 
 - `ls -l` 看到的 `-rwxr-xr--`：第一個字是檔案類型（`-` 一般檔、`d` 目錄、`l` 連結），後面三組是**擁有者、群組、其他人**的讀（r=4）、寫（w=2）、執行（x=1）。
 
