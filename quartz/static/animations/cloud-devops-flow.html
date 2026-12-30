@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雲端與 DevOps 全流程互動動畫</title>
+<style>
+  :root{
+    --bg:#faf8f8; --card:#ffffff; --text:#2b2b2b; --sub:#5b5b5b; --line:#d6d3d1;
+    --person:#7c3aed; --person-bg:#ede9fe;
+    --local:#2563eb; --local-bg:#dbeafe;
+    --cloud:#16a34a; --cloud-bg:#dcfce7;
+    --auto:#d97706; --auto-bg:#fef3c7;
+    --bad:#dc2626; --bad-bg:#fee2e2;
+    --track:#e7e5e4; --accent:#284b63;
+  }
+  html.dark{
+    --bg:#161618; --card:#1f1f22; --text:#ebebec; --sub:#a8a8ad; --line:#3a3a3f;
+    --person:#a78bfa; --person-bg:#2e1f55;
+    --local:#60a5fa; --local-bg:#172554;
+    --cloud:#4ade80; --cloud-bg:#0f2e1c;
+    --auto:#fbbf24; --auto-bg:#3a2a08;
+    --bad:#f87171; --bad-bg:#3b1212;
+    --track:#2a2a2e; --accent:#7b97aa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
+  .wrap{max-width:820px;margin:0 auto;padding:10px}
+  svg{width:100%;height:auto;display:block}
+  .station{cursor:pointer}
+  .station rect{transition:stroke-width .3s, filter .3s}
+  .station.active rect{stroke-width:3.5}
+  .station.done{opacity:.95}
+  .station.future{opacity:.45}
+  .label{font-size:15px;font-weight:700;fill:var(--text)}
+  .num{font-size:13px;font-weight:700}
+  .tag{transition:opacity .35s, transform .35s}
+  .tag text{font-size:12px;fill:var(--text)}
+  .warn text{fill:var(--bad);font-weight:700}
+  .path{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round}
+  .path-done{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin-top:8px;min-height:112px}
+  .panel h3{margin:0 0 6px;font-size:17px}
+  .panel p{margin:0 0 8px;line-height:1.7;color:var(--text)}
+  .panel a{color:var(--accent);font-weight:700;text-decoration:none}
+  .panel a:hover{text-decoration:underline}
+  .ctrl{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);
+    border-radius:8px;padding:6px 12px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .bar{flex:1;min-width:140px;height:8px;background:var(--track);border-radius:99px;position:relative;cursor:pointer}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:99px;width:0}
+  .time{font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px;min-width:70px;text-align:right}
+  .hint{color:var(--sub);font-size:12.5px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg id="svg" viewBox="0 0 800 400" role="img" aria-label="雲端與 DevOps 全流程，八個區塊">
+    <defs>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <path id="track" class="path"/>
+    <path id="trackDone" class="path-done"/>
+    <g id="stations"></g>
+    <g id="token">
+      <circle r="11" fill="var(--person)" filter="url(#glow)"/>
+      <text text-anchor="middle" dy="4" font-size="12" fill="#fff" font-weight="700">碼</text>
+    </g>
+  </svg>
+
+  <div class="panel" aria-live="polite">
+    <h3 id="pTitle"></h3>
+    <p id="pText"></p>
+    <div id="pLink"></div>
+  </div>
+
+  <div class="ctrl">
+    <button id="prev" aria-label="上一步">⏮ 上一步</button>
+    <button id="play" class="primary" aria-label="播放或暫停">▶ 播放</button>
+    <button id="next" aria-label="下一步">下一步 ⏭</button>
+    <div class="bar" id="bar" title="點一下跳到那個時間"><i id="fill"></i></div>
+    <span class="time" id="time">0:00 / 1:00</span>
+  </div>
+  <div class="hint">可以直接點上面的任何一個方塊，跳到那一段看說明。</div>
+</div>
+
+<script>
+(function(){
+  // 跟著部落格的深色／淺色模式
+  try{ if((localStorage.getItem('theme')||'')==='dark' ||
+        (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches))
+        document.documentElement.classList.add('dark'); }catch(e){}
+
+  const BASE='../../';
+  const L={
+    devops: BASE+'雲端/devops-課堂白板圖解',
+    aws: BASE+'雲端/aws-課堂白板圖解',
+    db: BASE+'資料庫/資料庫課堂白板圖解，用-compose-架-postgresql-和-sql-的-crud',
+    rds: BASE+'資料庫/自己架-postgresql-和-rds-的差異',
+    cfn: BASE+'cloudformation實作/cloudformation-的五種用途'
+  };
+  const S=[
+    {n:'①',t:'寫程式',k:'local',x:110,y:130,
+     tags:['Issue 分工（人＋Agent）','git add／commit／push','分支 → PR → 審查 → main'],
+     txt:'每個人帶著自己的 Agent 分工，每件工作開一張 Issue。改完檔案用 git 存成版本、推上 GitHub，開分支發 PR，審查過才合併進 main。',
+     links:[['DevOps 課堂白板圖解 02、03',L.devops]]},
+    {n:'②',t:'自動化建置',k:'auto',x:300,y:130,
+     tags:['GitHub Actions 被觸發','先跑自動測試','建映像檔 → Docker Hub'],warn:'測試沒過 → 停下來，不會上線',
+     txt:'合併進 main 會觸發 GitHub Actions。先跑自動測試，沒過就停下來；過了才建置映像檔推到 Docker Hub，或把部落格轉成網頁。',
+     links:[['DevOps 課堂白板圖解 04、05',L.devops]]},
+    {n:'③',t:'部署上線',k:'auto',x:490,y:130,
+     tags:['A：GitHub Pages','B：主機拉映像檔','C：OIDC＋SSM 更新 EC2'],
+     txt:'三條路：部落格走 A 發布到 GitHub Pages；容器走 B，主機自己拉映像檔；或走 C，用 OIDC 借 IAM Role，再用 SSM 叫 EC2 更新。',
+     links:[['DevOps 課堂白板圖解 07～09',L.devops],['AWS 課堂白板圖解 第一部分 05',L.aws]]},
+    {n:'④',t:'網路',k:'cloud',x:680,y:130,
+     tags:['Internet Gateway','路由表 → NACL','Security Group → EC2'],
+     txt:'使用者的請求從 Internet Gateway 進來，查路由表、過 NACL 和 Security Group，才到 EC2。私有子網路連外走 NAT Gateway。',
+     links:[['AWS 課堂白板圖解 第一部分 03、第二部分 01',L.aws]]},
+    {n:'⑤',t:'主機和儲存',k:'cloud',x:680,y:255,
+     tags:['EC2：AMI、EBS、ENI','IAM Role 拿權限','S3 放檔案'],
+     txt:'一台 EC2 由 AMI、EBS、ENI、Key pair 組成，開機用 User Data 自動安裝，用 IAM Role 拿權限；Elastic IP 讓 IP 固定。S3 在 VPC 外面放檔案。',
+     links:[['AWS 課堂白板圖解 第一部分 01、02、第二部分 02',L.aws]]},
+    {n:'⑥',t:'監控和稽核',k:'cloud',x:490,y:255,
+     tags:['CloudWatch 指標和 Log','超過門檻 → SNS 寄信','CloudTrail、AWS Config'],
+     txt:'EC2 把指標和 Log 送到 CloudWatch，超過門檻就響警報，透過 SNS 寄信。CloudTrail 記錄誰在幾點改了什麼，AWS Config 記錄設定的變化。',
+     links:[['AWS 課堂白板圖解 第一部分 04、05',L.aws]]},
+    {n:'⑦',t:'IaC 和 DevSecOps',k:'auto',x:300,y:255,
+     tags:['CloudFormation 堆疊','改範本 → 變更集 → 套用','上線前 Trivy 掃描'],warn:'主控台手動改 → 漂移',
+     txt:'AWS 資源寫成 CloudFormation 範本，一次建成堆疊。有人在主控台手動改就會漂移；正確是改範本、建變更集，確認才套用。上線前用 Trivy 掃描成品。',
+     links:[['AWS 課堂白板圖解 第三部分 01～05',L.aws],['CloudFormation 的五種用途',L.cfn]]},
+    {n:'⑧',t:'資料庫',k:'cloud',x:110,y:255,
+     tags:['PostgreSQL＋volume','SQL CRUD＋交易','搬上雲 → RDS 代管'],
+     txt:'用 Compose 開 PostgreSQL，密碼放 .env、資料放 volume。SQL 建表做 CRUD，危險動作先 BEGIN。搬上雲改用 RDS：SQL 一樣寫，機器和備份交給 AWS。',
+     links:[['資料庫課堂白板圖解',L.db],['自己架 PostgreSQL 和 RDS 的差異',L.rds]]}
+  ];
+  const COLOR={local:['--local','--local-bg'],auto:['--auto','--auto-bg'],cloud:['--cloud','--cloud-bg']};
+  const NS='http://www.w3.org/2000/svg';
+  const W=150,H=54;
+  const g=document.getElementById('stations');
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||g).appendChild(e);return e;};
+
+  // 軌道：上排左到右，右邊轉下來，下排右到左
+  const pts=S.map((s,i)=>[s.x, i<4 ? s.y-H/2 : s.y+H/2]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){
+    if(i===4){ d+=` C${pts[3][0]+115},${pts[3][1]} ${pts[4][0]+115},${pts[4][1]} ${pts[4][0]},${pts[4][1]}`; }
+    else d+=` L${pts[i][0]},${pts[i][1]}`;
+  }
+  const track=document.getElementById('track'), done=document.getElementById('trackDone');
+  track.setAttribute('d',d); done.setAttribute('d',d);
+  const total=track.getTotalLength();
+  // 每站在軌道上的位置
+  const segLen=[0]; {
+    const tmp=document.createElementNS(NS,'path');
+    for(let i=1;i<pts.length;i++){
+      let sub=`M${pts[0][0]},${pts[0][1]}`;
+      for(let j=1;j<=i;j++){
+        if(j===4) sub+=` C${pts[3][0]+115},${pts[3][1]} ${pts[4][0]+115},${pts[4][1]} ${pts[4][0]},${pts[4][1]}`;
+        else sub+=` L${pts[j][0]},${pts[j][1]}`;
+      }
+      tmp.setAttribute('d',sub); segLen.push(tmp.getTotalLength());
+    }
+  }
+  done.style.strokeDasharray=total; done.style.strokeDashoffset=total;
+
+  // 畫每一站和它的小標籤
+  const nodes=S.map((s,i)=>{
+    const [c,bg]=COLOR[s.k];
+    const grp=el('g',{class:'station future',tabindex:0,role:'button','aria-label':s.n+' '+s.t});
+    el('rect',{x:s.x-W/2,y:s.y-H/2,width:W,height:H,rx:10,fill:`var(${bg})`,stroke:`var(${c})`,'stroke-width':2},grp);
+    el('text',{x:s.x-W/2+10,y:s.y-H/2+18,class:'num',fill:`var(${c})`},grp).textContent=s.n;
+    el('text',{x:s.x,y:s.y+6,'text-anchor':'middle',class:'label'},grp).textContent=s.t;
+    // 標籤放在方塊外側（上排往下、下排往上，避開軌道）
+    const tags=s.tags.map((t,j)=>{
+      const tg=el('g',{class:'tag',opacity:0},grp);
+      const dy = i<4 ? -(H/2+16+(2-j)*24) : (H/2+16+j*24);
+      const tw=Math.min(178, 14+t.length*12.2);
+      el('rect',{x:s.x-tw/2,y:s.y+dy-10,width:tw,height:20,rx:10,fill:'var(--card)',stroke:`var(${c})`,'stroke-width':1},tg);
+      el('text',{x:s.x,y:s.y+dy+4,'text-anchor':'middle'},tg).textContent=t;
+      return tg;
+    });
+    let warn=null;
+    if(s.warn){
+      warn=el('g',{class:'tag warn',opacity:0},grp);
+      const dy = i<4 ? -(H/2+16+3*24) : (H/2+16+3*24);
+      const tw=Math.min(200,14+s.warn.length*12.2);
+      el('rect',{x:s.x-tw/2,y:s.y+dy-10,width:tw,height:20,rx:10,fill:'var(--bad-bg)',stroke:'var(--bad)','stroke-width':1.2},warn);
+      el('text',{x:s.x,y:s.y+dy+4,'text-anchor':'middle'},warn).textContent='⚠ '+s.warn;
+    }
+    grp.addEventListener('click',()=>seekStage(i));
+    grp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();seekStage(i);}});
+    return {grp,tags,warn};
+  });
+
+  // 時間軸：開場 2 秒，每站 7 秒，總共 58 秒
+  const INTRO=2000, STAGE=7000, DUR=INTRO+STAGE*S.length;
+  let t=0, playing=false, last=0;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const token=document.getElementById('token');
+  const $=id=>document.getElementById(id);
+
+  function stageAt(time){ return time<INTRO ? -1 : Math.min(S.length-1, Math.floor((time-INTRO)/STAGE)); }
+  function fmt(ms){ const s=Math.round(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  let shown=-2;
+  function render(){
+    const k=stageAt(t);
+    const local= k<0 ? 0 : (t-INTRO-k*STAGE);
+    // 代表程式碼的小圓點沿著軌道走
+    let pos;
+    if(k<0) pos=0;
+    else{
+      const from=k===0?0:segLen[k-1], to=segLen[k];
+      const p=Math.min(1, local/1200); const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      pos=from+(to-from)*(reduce?1:e);
+    }
+    const pt=track.getPointAtLength(pos);
+    token.setAttribute('transform',`translate(${pt.x},${pt.y})`);
+    done.style.strokeDashoffset=total-pos;
+    nodes.forEach((n,i)=>{
+      n.grp.classList.toggle('active',i===k);
+      n.grp.classList.toggle('done',i<k);
+      n.grp.classList.toggle('future',i>k);
+      n.grp.querySelector('rect').setAttribute('filter', i===k?'url(#glow)':'');
+      n.tags.forEach((tg,j)=>{
+        const on = i<k || (i===k && local>1200+j*450);
+        tg.setAttribute('opacity', on ? (i===k?1:.55) : 0);
+      });
+      if(n.warn){ const on=i===k && local>3000 && local<5600; n.warn.setAttribute('opacity',on?1:0); }
+    });
+    if(k!==shown){
+      shown=k;
+      if(k<0){
+        $('pTitle').textContent='從寫程式到 AWS 上線，一共八段';
+        $('pText').textContent='紫色的小圓點代表「一段程式碼」。按播放，看它從自己的電腦出發，經過 GitHub、自動建置、部署，一路走到 AWS 和資料庫。';
+        $('pLink').innerHTML='';
+      }else{
+        const s=S[k];
+        $('pTitle').textContent=s.n+'　'+s.t;
+        $('pText').textContent=s.txt;
+        $('pLink').innerHTML='細節：'+s.links.map(([a,h])=>`<a href="${h}" target="_top">${a}</a>`).join('、');
+      }
+    }
+    $('fill').style.width=(t/DUR*100)+'%';
+    $('time').textContent=fmt(t)+' / '+fmt(DUR);
+  }
+  function loop(now){
+    if(!playing) return;
+    t+=now-last; last=now;
+    if(t>=DUR){ t=DUR; setPlay(false); }
+    render();
+    if(playing) requestAnimationFrame(loop);
+  }
+  function setPlay(on){
+    playing=on;
+    $('play').textContent= on ? '⏸ 暫停' : (t>=DUR ? '↺ 重播' : '▶ 播放');
+    if(on){ if(t>=DUR) t=0; last=performance.now(); requestAnimationFrame(loop); }
+  }
+  function seekStage(i){ t=INTRO+i*STAGE+(reduce?0:0); render(); if(!playing){ t+=2800; render(); } }
+  $('play').onclick=()=>setPlay(!playing);
+  $('next').onclick=()=>{ const k=stageAt(t); seekStage(Math.min(S.length-1,k+1)); };
+  $('prev').onclick=()=>{ const k=stageAt(t); if(k<=0){t=0;render();} else seekStage(k-1); };
+  $('bar').onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(); t=Math.max(0,Math.min(DUR,(e.clientX-r.left)/r.width*DUR)); render(); if(!playing) setPlay(false); };
+  render();
+})();
+</script>
+</body>
+</html>

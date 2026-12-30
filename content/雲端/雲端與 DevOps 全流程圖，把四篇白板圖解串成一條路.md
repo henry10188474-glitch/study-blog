@@ -30,6 +30,14 @@ draft: false
 
 ## 一、整條路：從寫程式到 AWS 上線
 
+### 先看動畫：一分鐘走完八段
+
+按「播放」看一段程式碼從自己的電腦出發，一路走到 AWS 和資料庫。也可以直接點方塊跳到那一段，下面會出現說明和細節連結。
+
+<iframe src="../static/animations/cloud-devops-flow.html" width="100%" height="620" style="border:0;border-radius:8px" loading="lazy" title="雲端與 DevOps 全流程互動動畫"></iframe>
+
+### 完整流程圖
+
 ```mermaid
 flowchart TB
   subgraph s1 [① 寫程式和版本控制]
