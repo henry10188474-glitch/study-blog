@@ -1,22 +1,78 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Docker 分層和快取小遊戲</title></head>
-<body><div id="game"></div><script src="game-engine.js"></script><script>
-runGame({
-  title:'Docker 分層和快取小遊戲', key:'docker',
-  story:{avatar:'🐳',role:'幫部落格瘦身的工程師',brief:'部落格的映像檔有 1.53 GB，每次改一篇文章都要重裝套件等好久。你的任務：讓它建得快、又變得小。',
-    win:'映像檔從 1.53 GB 瘦到 105 MB，改文章幾秒就建好，大家都說你是魔術師。',lose:'建置又卡在 npm ci 了……先回去看一次分層動畫吧。'},
-  rounds:[
-    {type:'order',name:'重排 Dockerfile',mission:'原本的 Dockerfile 一開始就 COPY . .，每次都重裝套件。把它排成最能利用快取的順序。',cols:2,items:[
-      {name:'第一階段：建置網頁',hint:'很少變的放前面',path:['FROM node:22-slim AS build','WORKDIR /usr/src/app','COPY package.json package-lock.json ./','RUN npm ci','COPY . .','RUN npx quartz build'],why:'套件很少變、文章常常變，裝套件放前面。'},
-      {name:'第二階段：只留網頁',hint:'第一階段做完之後',path:['FROM nginx:alpine','COPY --from=build /usr/src/app/public /usr/share/nginx/html'],trap:['COPY . .','RUN npm ci'],why:'從小小的 nginx 重新開始，只拿 public。'}]},
-    {type:'sort',name:'整理 .dockerignore',mission:'建置時送了一堆不需要的東西進去，決定哪些要寫進 .dockerignore。',ask:'要擋掉，還是要送進建置？',
-     bins:['寫進 .dockerignore（擋掉）','要送進建置'],cards:[
-      {t:'node_modules',b:0,w:'映像檔裡會重新裝。'},{t:'public（做好的網頁）',b:0,w:'建置時會重新產生。'},{t:'.git',b:0,w:'網站用不到，又很大。'},{t:'.quartz-cache',b:0,w:'快取，重新產生就好。'},
-      {t:'package.json',b:1,w:'npm ci 要用。'},{t:'content（文章）',b:1,w:'要轉成網頁的就是它。'},{t:'quartz.config.yaml',b:1,w:'建置設定。'},{t:'.env（金鑰）',b:0,w:'金鑰不能進映像檔。'}]},
-    {type:'blitz',name:'快取快問快答',mission:'同事一直問「這樣會不會重建？」，30 秒內回答對錯。',time:30,items:[
-      {s:'只改一篇文章，RUN npm ci 那層會 CACHED',ok:true,w:'套件清單沒變。'},{s:'改了 package.json，npm ci 可以沿用快取',ok:false,w:'清單變了，從那層開始重做。'},
-      {s:'某一層變了，後面每一層都要重做',ok:true,w:'Docker 一層一層比對。'},{s:'多階段建置的正式映像檔裡有 Node.js',ok:false,w:'Node.js 留在第一階段。'},
-      {s:'CACHED 代表沿用上次的結果',ok:true,w:'指令和檔案都沒變。'},{s:'Dockerfile 叫 Dockerfile.site 時要用 -f 指定',ok:true,w:'檔名不是預設的。'},
-      {s:'映像檔越大，推、拉、啟動越快',ok:false,w:'越小越快，也比較少漏洞。'},{s:'COPY . . 放最前面最省時間',ok:false,w:'任何檔案變了都要重裝套件。'}]}
-  ]});
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>容器除錯偵探</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 除錯偵探：看症狀和證據，在設定檔裡點出有問題的那一行
+const CSS=`
+.case{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.case h3{margin:0;font-size:16px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--purple-bg);color:var(--purple);font-weight:700}
+.sym{background:var(--bad-bg);border-left:4px solid var(--bad);border-radius:8px;padding:8px 12px;margin:8px 0;line-height:1.7}
+.ev{background:#111827;color:#e5e7eb;border-radius:8px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;margin:6px 0;line-height:1.55}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.fname{background:var(--chip);padding:5px 10px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between}
+.ln{display:grid;grid-template-columns:34px 1fr;font-family:ui-monospace,Consolas,monospace;font-size:13px;cursor:pointer;border-top:1px solid transparent;transition:background .15s}
+.ln:hover{background:var(--gold-bg)}
+.ln span{color:var(--sub);text-align:right;padding:3px 8px 3px 0;user-select:none;border-right:1px solid var(--line)}
+.ln code{padding:3px 10px;white-space:pre-wrap;word-break:break-all}
+.ln.hint{background:var(--gold-bg)} .ln.found{background:var(--ok-bg);cursor:default} .ln.found code{text-decoration:line-through;color:var(--ok)}
+.ln.wrong{background:var(--bad-bg);animation:ksh .35s}
+.fix{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--ok-bg);border-radius:6px;padding:4px 8px;margin-top:4px;white-space:pre-wrap}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pts{font-weight:800;color:var(--gold)}
+.stamp{position:absolute;right:16px;top:190px;border:4px solid var(--ok);color:var(--ok);font-size:26px;font-weight:900;padding:4px 14px;border-radius:10px;transform:rotate(-12deg);animation:kpop .5s;background:var(--card);opacity:.92;z-index:5}`;
+const K=GameKit({key:'docker-detective',title:'容器除錯偵探',hearts:3,css:CSS,
+ story:{avatar:'🕵️',role:'專門抓容器問題的除錯偵探',
+  brief:'同事的容器一個接一個出狀況，案件會附上症狀和證據（錯誤訊息、日誌），你要在設定檔裡點出<b>造成問題的那一行</b>。卡住可以用提示，但每用一次這案的分數就少一些；點錯行會扣愛心。',
+  win:'所有案件都破了，同事們現在遇到容器問題第一個找你。',lose:'線索都斷了……回去複習一下容器實作，再回來辦案。'}});
+const CASES=[
+ {id:'port',title:'網站打不開',tag:'容器 1-2・ports',sym:'容器明明在跑，但打開 Codespaces 的 8080 什麼都看不到。',ev:'$ docker ps\nCONTAINER ID  IMAGE  PORTS                  NAMES\na1b2c3        nginx  0.0.0.0:80->8080/tcp   web',
+  file:'compose.yaml',lines:['services:','  web:','    image: nginx:alpine','    ports:','      - "80:8080"','    volumes:','      - ./site:/usr/share/nginx/html'],bugs:[4],
+  hints:['看 PORTS 欄位：箭頭左邊是主機，右邊是容器。','nginx 在容器裡聽的是 80。'],fix:'      - "8080:80"',why:'ports 的寫法是「主機:容器」。nginx 在容器裡聽 80，要從主機的 8080 進來，就要寫 8080:80。'},
+ {id:'svcname',title:'檢查服務一直印 000',tag:'容器 5-3・服務名稱',sym:'網站容器正常，但旁邊的檢查服務每 5 秒印一次 000，好像連不到網站。',ev:'checker-1  | 000\nchecker-1  | 000\nchecker-1  | 000',
+  file:'compose.yaml',lines:['services:','  cxcxc-web:','    image: cxcxc-blog:v2','    ports:','      - "8080:80"','  checker:','    image: curlimages/curl','    command: sh -c "while true; do curl -s -o /dev/null -w \'%{http_code}\\n\' http://localhost:80; sleep 5; done"'],bugs:[7],
+  hints:['000 代表根本連不上，不是網站回錯誤。','在檢查服務的容器裡，localhost 指的是誰？'],fix:'      ... http://cxcxc-web:80 ...',why:'每個容器的 localhost 都是它自己。同一份 compose 的服務在同一個網路，要用服務名稱 cxcxc-web 才找得到網站。'},
+ {id:'cache',title:'改一個字，建置就要等好幾分鐘',tag:'容器 3-2・建置快取',sym:'只改了一篇文章的錯字，docker build 每次都重新跑 npm ci，要等好幾分鐘。',ev:' => [3/5] COPY . .                      0.4s\n => [4/5] RUN npm ci                   182.6s\n => [5/5] RUN npx quartz build          21.3s',
+  file:'Dockerfile',lines:['FROM node:22-slim','WORKDIR /app','COPY . .','RUN npm ci','RUN npx quartz build','','FROM nginx:alpine','COPY --from=0 /app/public /usr/share/nginx/html'],bugs:[2],
+  hints:['快取是一層一層的，前面那層變了，後面全部重跑。','文章一改，哪一層的內容就變了？'],fix:'COPY package*.json ./\nRUN npm ci\nCOPY . .',why:'COPY . . 把文章也一起複製，文章一改這層就變，後面的 npm ci 快取全部失效。先只複製 package*.json 裝套件，再複製其他檔案，改文章就不會重裝套件。'},
+ {id:'volume',title:'重開之後資料庫是空的',tag:'資料庫・volume',sym:'docker compose down 再 up，資料庫裡的表全部不見了，明明有設 volume。',ev:'$ docker volume ls\nDRIVER  VOLUME NAME\nlocal   lab_pgdata\n$ docker exec db ls /var/lib/postgresql/data | head -3\nbase\nglobal\npg_wal',
+  file:'compose.yaml',lines:['services:','  db:','    image: postgres:17','    env_file: .env','    volumes:','      - pgdata:/var/lib/mysql','','volumes:','  pgdata:'],bugs:[5],
+  hints:['volume 有建起來，那資料真的存進去了嗎？','看證據：PostgreSQL 的資料實際放在哪個資料夾？'],fix:'      - pgdata:/var/lib/postgresql/data',why:'volume 掛到 /var/lib/mysql 是 MySQL 的路徑，PostgreSQL 的資料在 /var/lib/postgresql/data，還是存在容器裡，容器刪掉就沒了。'},
+ {id:'env',title:'Stripe 寄信說金鑰外洩',tag:'容器 6-2・Trivy fs',sym:'Trivy 掃專案資料夾抓到一把 Stripe 金鑰，而且這個 repo 是公開的。',ev:'$ trivy fs .\n.env (secrets)\nCRITICAL: Stripe (stripe-secret-token)\n$ git ls-files | grep env\n.env',
+  file:'.gitignore',lines:['node_modules/','public/','.quartz-cache/','# .env   (先註解掉，測試推上去看看)','*.log'],bugs:[3],
+  hints:['.env 為什麼會被 git 追蹤？','.gitignore 裡每一行前面的 # 是什麼意思？'],fix:'.env',why:'.env 那行被 # 註解掉，git 就照樣追蹤它，金鑰跟著推上 GitHub。要把註解拿掉，再把 .env 從 git 裡移掉、換一把新金鑰。'},
+ {id:'depends',title:'pgAdmin 一開就連不上',tag:'資料庫白板・depends_on',sym:'docker compose up 之後，pgAdmin 第一次連線都會失敗，等一下再連就好了。',ev:'pgadmin-1 | connection refused: db:5432\ndb-1      | database system is ready to accept connections   (3 秒後)',
+  file:'compose.yaml',lines:['services:','  db:','    image: postgres:17','    env_file: .env','  pgadmin:','    image: dpage/pgadmin4','    ports:','      - "5050:80"','    depends_on:','      - db'],bugs:[9],
+  hints:['看時間順序：資料庫幾秒後才準備好？','depends_on 只保證誰先「開」，不保證準備好了沒。'],fix:'      db:\n        condition: service_healthy\n（db 再加上 healthcheck）',why:'depends_on 只管啟動順序。資料庫容器開了不代表能連，要幫 db 加健康檢查，pgAdmin 等它變成 healthy 才開。'},
+ {id:'push',title:'映像檔推不上 Docker Hub',tag:'容器 4-1・tag',sym:'登入成功了，push 的時候卻被拒絕。',ev:'Login Succeeded\nThe push refers to repository [docker.io/library/myblog]\ndenied: requested access to the resource is denied',
+  file:'步驟紀錄',lines:['docker login -u henry','docker build -t myblog:v2 .','docker push myblog:v2'],bugs:[1],
+  hints:['看證據：它想推到哪個 repository？','沒有寫帳號的映像檔，會被當成官方 library 的。'],fix:'docker build -t henry/myblog:v2 .',why:'映像檔名稱前面要有自己的帳號（帳號/名稱:標籤），不然會被當成推到官方的 library，當然被拒絕。'},
+ {id:'base',title:'Trivy 掃出 66 個漏洞',tag:'容器 6-1・基底映像檔',sym:'部落格自己的程式沒什麼東西，Trivy 卻掃出 66 個漏洞，而且全是系統套件。',ev:'$ trivy image cxcxc-blog:v2\nTotal: 66 (HIGH: 10, CRITICAL: 3)\nlibcrypto3  CVE-2024-xxxx  fixed in 3.1.7\nbusybox     CVE-2023-xxxx',
+  file:'Dockerfile',lines:['FROM node:22-slim AS build','WORKDIR /app','COPY package*.json ./','RUN npm ci','COPY . .','RUN npx quartz build','','FROM nginx:1.25-alpine','COPY --from=build /app/public /usr/share/nginx/html'],bugs:[7],
+  hints:['漏洞都在系統套件，系統套件是從哪裡來的？','最後真正出貨的是哪一個 FROM？'],fix:'FROM nginx:1.27-alpine\nRUN apk upgrade --no-cache',why:'出貨的映像檔用的是舊版 nginx:1.25-alpine，裡面的系統套件很舊。換新版基底，再 apk upgrade 補上還沒跟上的修補，系統層就降到 0。'}
+];
+const PER=5; let order=[], ci=0, hintUsed=0, found=new Set(), solved=0;
+function intro(){ K.intro(`<div class="rule">怎麼玩：每次 ${PER} 個案件。先看紅色的症狀和黑色的證據，再點設定檔裡有問題的那一行。提示最多兩次，每次少 30 分；點錯行扣一顆愛心。</div>`,()=>{ order=K.prioritize(K.shuffle(CASES),c=>c.id).slice(0,PER); ci=0; solved=0; show(); }); }
+function show(){ const C=order[ci]; hintUsed=0; found=new Set(); K.stage(`案件 ${ci+1} / ${order.length}：${C.title}`);
+  K.main.innerHTML=`<div class="case"><h3>📁 ${C.title}</h3><span class="tag">${C.tag}</span></div><div class="sym">😵 ${C.sym}</div><div class="ev">${C.ev.replace(/</g,'&lt;')}</div>
+   <div class="file"><div class="fname"><span>📄 ${C.file}</span><span class="muted">點有問題的那一行${C.bugs.length>1?`（共 ${C.bugs.length} 行）`:''}</span></div><div id="dLines"></div></div>
+   <div class="tools"><span>這案最高 <span class="pts" id="dPts">150</span> 分</span><button id="dHint">💡 給我提示（剩 2 次）</button></div><div class="fb" id="dFb"></div>`;
+  const box=document.getElementById('dLines');
+  C.lines.forEach((l,i)=>{ const d=document.createElement('div'); d.className='ln'; d.innerHTML=`<span>${i+1}</span><code>${l.replace(/</g,'&lt;')||' '}</code>`; d.onclick=()=>pick(i,d); box.appendChild(d); });
+  document.getElementById('dHint').onclick=hint; }
+const maxPts=()=>150-hintUsed*30;
+function hint(){ const C=order[ci]; if(hintUsed>=2) return; const f=document.getElementById('dFb'); f.className='fb ok'; f.style.background='var(--gold-bg)'; f.style.borderColor='var(--gold)';
+  f.innerHTML=`💡 提示 ${hintUsed+1}：${C.hints[hintUsed]}`; hintUsed++; document.getElementById('dPts').textContent=maxPts();
+  if(hintUsed===2){ const ls=document.querySelectorAll('.ln'); const b=C.bugs[0]; [b-1,b,b+1].forEach(i=>ls[i]&&ls[i].classList.add('hint')); }
+  const h=document.getElementById('dHint'); h.textContent=hintUsed>=2?'💡 沒有提示了':`💡 給我提示（剩 ${2-hintUsed} 次）`; h.disabled=hintUsed>=2; }
+function pick(i,el){ const C=order[ci]; if(found.size===C.bugs.length||el.classList.contains('found')) return;
+  const f=document.getElementById('dFb'); f.style.background=''; f.style.borderColor='';
+  if(C.bugs.includes(i)){ found.add(i); el.classList.add('found'); el.insertAdjacentHTML('beforeend','');
+    if(found.size===C.bugs.length){ K.good(maxPts(),el); K.cleared(C.id); solved++;
+      f.className='fb ok'; f.innerHTML=`<b>破案！</b>${C.why}<div class="fix">改成：\n${C.fix.replace(/</g,'&lt;')}</div>`;
+      const s=document.createElement('div'); s.className='stamp'; s.textContent='破案'; K.main.appendChild(s);
+      const p=document.createElement('p'); p.className='center'; p.innerHTML=`<button class="primary">${ci+1<order.length?'下一個案件 ▶':'看結算 ▶'}</button>`; p.firstChild.onclick=()=>{ ci++; ci<order.length?show():K.result(true,`<p>破了 <b>${solved}</b> / ${order.length} 案</p>`,intro); }; K.main.appendChild(p); }
+    else { f.className='fb ok'; f.textContent=`找到一行了，還有 ${C.bugs.length-found.size} 行。`; } }
+  else { el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong'); f.className='fb bad'; f.textContent=`第 ${i+1} 行沒問題，扣一顆愛心。再對照一次證據。`; K.add(-20,el);
+    if(K.miss({id:C.id,s:`${C.title}（${C.file}）`,a:`第 ${C.bugs.map(b=>b+1).join('、')} 行`,w:C.why})) setTimeout(()=>K.result(false,`<p>破了 <b>${solved}</b> 案</p>`,intro),900); } }
+intro();
 </script></body></html>

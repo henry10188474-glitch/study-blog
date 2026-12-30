@@ -1,25 +1,106 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VPC 小遊戲</title></head>
-<body><div id="game"></div><script src="game-engine.js"></script><script>
-runGame({
-  title:'VPC 小遊戲', key:'vpc',
-  story:{avatar:'🚨',role:'半夜被叫起來的值班網管',brief:'凌晨兩點，手機響了：「網站連不上！」你要一路追著封包，找出到底是哪個設定錯了，天亮前修好。',
-    win:'天還沒亮網站就恢復了，你回去補眠，早上大家都不知道發生過什麼事。',lose:'天亮了還沒修好，客訴電話打爆了……先回去看一次 VPC 動畫吧。'},
-  rounds:[
-    {type:'order',name:'追蹤封包',mission:'先搞清楚封包平常怎麼走，照順序點出它經過的元件，小心陷阱。',cols:4,items:[
-      {name:'使用者連到公有子網路的網站',hint:'從網際網路開始',path:['網際網路','Internet Gateway','公有路由表','NACL','Security Group','EC2 網站'],trap:['NAT Gateway','VPC Endpoint'],why:'外面進來先過 IGW，路由表送進子網路，先過 NACL，最後才是 Security Group。'},
-      {name:'私有主機跑 apt update',hint:'從主機出發',path:['EC2 後端','私有路由表','NAT Gateway','Internet Gateway','網際網路'],trap:['VPC Endpoint'],why:'私有子網路靠 0.0.0.0/0 → NAT 連外。'}]},
-    {type:'sort',name:'東西放哪裡',mission:'公司要重新規劃網路，把每個東西放進公有或私有子網路。',ask:'放公有還是私有？',
-     bins:['公有子網路','私有子網路'],cards:[
-      {t:'ALB 負載平衡器',b:0,w:'要接外面的請求。'},{t:'NAT Gateway',b:0,w:'它自己要能出去，放公有。'},{t:'給外面看的網站主機',b:0,w:'外面要連得到。'},
-      {t:'RDS 資料庫',b:1,w:'不給外面直接連。'},{t:'後端 API 主機',b:1,w:'只給前面的網站連。'},{t:'公司內部的報表系統',b:1,w:'只給內部用。'},{t:'快取伺服器（Redis）',b:1,w:'只給後端用。'}]},
-    {type:'pick',name:'凌晨救火',mission:'真正的狀況來了。看症狀，找出是哪個設定錯了，時間有限！',count:5,time:25,label:'症狀',ask:'要改哪裡？',cols:2,pool:[
-      {s:'主機在 public1、有公有 IP、SG 開 80，但路由表只有 <code>10.0.0.0/16 → local</code>',o:['少了 0.0.0.0/0 → IGW','SG 要開 443','要加 NAT','NACL 改成有狀態'],a:0,w:'只有 local，其實是私有子網路。'},
-      {s:'路由和 SG 都對，網站在主機上正常，但主機沒有公有 IP',o:['主機沒有公有 IP','要用 NAT','NACL 擋住','要開 Peering'],a:0,w:'外面要有位址才連得到。'},
-      {s:'SG 入站只有 <code>SSH 22，來源＝我的 IP</code>，網站用 80',o:['SG 沒開 80','路由少一條','改成私有','加 Endpoint'],a:0,w:'要用的埠要自己開。'},
-      {s:'新建的 NACL：入站允許 80，出站也只允許 80，網頁一直轉圈',o:['出站要開 1024～65535','SG 開出站 80','路由改 NAT','重開機'],a:0,w:'NACL 無狀態，回應走臨時埠。'},
-      {s:'NAT Gateway 建在私有子網路裡，私有主機還是出不去',o:['NAT 要放公有子網路','NAT 改用 SG','主機加公有 IP','多開一個 VPC'],a:0,w:'NAT 自己也要出得去。'},
-      {s:'後端連不到 RDS 5432，RDS 的 SG 來源填「我家的 IP」',o:['來源改成後端的 SG','RDS 公開存取改是','RDS 搬到公有','後端加 Elastic IP'],a:0,w:'來源填安全群組。'},
-      {s:'80 埠規則突然不見了，想知道是誰刪的',o:['查 CloudTrail','查 Flow Logs','看 CPU','看路由表'],a:0,w:'CloudTrail 記錄操作。'}]}
-  ]});
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VPC 工地</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 自己蓋架構再模擬：把元件放進 VPC 的位置，按執行看封包走不走得通
+const CSS=`
+.site{position:relative;display:grid;grid-template-columns:92px 1fr;gap:8px;margin-top:6px}
+.net{background:var(--chip);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:13px;text-align:center;gap:4px;padding:6px}
+.net span{font-size:28px}
+.vpc{border:2px solid var(--purple);border-radius:12px;padding:8px;position:relative}
+.vpc>.lab{position:absolute;top:-11px;left:12px;background:var(--card);padding:0 6px;color:var(--purple);font-weight:700;font-size:12.5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.sub{border:1.5px dashed var(--line);border-radius:10px;padding:8px 6px 6px;position:relative}
+.sub.pub{border-color:var(--ok)} .sub.priv{border-color:var(--blue)}
+.sub>.lab{font-size:12px;font-weight:700;margin-bottom:4px}.sub.pub>.lab{color:var(--ok)}.sub.priv>.lab{color:var(--blue)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.slot{min-height:50px;border:2px dashed var(--line);border-radius:9px;padding:4px 5px;font-size:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:border-color .2s,background .2s}
+.slot small{color:var(--sub);font-size:11px}
+.slot.ready{border-color:var(--gold);background:var(--gold-bg)}
+.slot.fill{border-style:solid;border-color:var(--accent);background:var(--card)}
+.slot.fill b{font-size:12.5px}
+.slot.lock{cursor:default;opacity:.85}
+.slot.fail{border-color:var(--bad)!important;background:var(--bad-bg)!important;animation:ksh .35s}
+.slot.pass{border-color:var(--ok)!important;background:var(--ok-bg)!important}
+.gateslot{position:absolute;left:-14px;top:42%;width:96px;z-index:2}
+.endslot{margin-top:6px}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pc{border:1.5px solid var(--line);border-radius:9px;padding:5px 8px;font-size:12.5px;cursor:pointer;background:var(--card);user-select:none}
+.pc i{font-style:normal;color:var(--gold);font-weight:700;margin-left:4px}
+.pc.sel{border-color:var(--gold);background:var(--gold-bg);transform:translateY(-2px)}
+.pc.used{opacity:.35;cursor:default}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.money{font-weight:800} .money.over{color:var(--bad)}
+.tok{position:absolute;font-size:22px;z-index:6;transition:left .5s ease-in-out,top .5s ease-in-out;pointer-events:none;display:none}
+.task{background:var(--chip);border-radius:10px;padding:8px 12px;line-height:1.7}
+@media (max-width:560px){.site{grid-template-columns:62px 1fr}.row{grid-template-columns:1fr}.slots{grid-template-columns:1fr 1fr}.net{font-size:11px}}`;
+const K=GameKit({key:'vpc-builder',title:'VPC 工地',hearts:3,css:CSS,
+ story:{avatar:'👷',role:'剛接手 VPC 工地的雲端工程師',
+  brief:'工地上有一個空的 VPC，切好了公有和私有子網路。每一關主管會給你一個需求，你要從下面的材料挑對的元件放到對的位置，再按「▶ 執行」看封包走不走得通。走不通的地方會亮紅色，告訴你卡在哪。每關有預算，多放沒用的東西也會超支。',
+  win:'四個需求都蓋好了，網站連得到、資料庫只給網站連、私有主機出得去也讀得到 S3，主管說這個 VPC 可以直接上線。',lose:'封包一直卡在半路……回去看一次 VPC 動畫，再回來施工吧。'}});
+// 位置
+const SLOTS={gate:{n:'VPC 大門',t:'gw'},pubRT:{n:'公有子網路的路由表',t:'rt'},pubHost:{n:'公有子網路的主機',t:'host'},pubSG:{n:'主機的 Security Group',t:'sg'},pubNat:{n:'公有子網路的閘道',t:'nat'},
+ privRT:{n:'私有子網路的路由表',t:'rt'},privHost:{n:'私有子網路的主機',t:'host'},privSG:{n:'主機的 Security Group',t:'sg'},endpoint:{n:'VPC 端點位置',t:'ep'}};
+// 材料：id、名稱、可以放的位置種類、費用
+const ITEMS={igw:['Internet Gateway','gw',0],nat:['NAT Gateway','nat',4],ep:['S3 閘道端點','ep',0],
+ rtIgw:['0.0.0.0/0 → IGW','rt',0],rtNat:['0.0.0.0/0 → NAT','rt',0],rtLocal:['只有 local（VPC 內部）','rt',0],rtEp:['S3 網段清單 → 端點','rt',0],
+ web:['EC2 網站','host',2],app:['EC2 後端程式','host',2],rds:['RDS 資料庫','host',3],
+ sg80:['允許 80，來源 0.0.0.0/0','sg',0],sg22:['允許 22，來源 0.0.0.0/0','sg',0],sgNone:['全部擋（預設）','sg',0],sgDb:['允許 5432，來源＝網站的 SG','sg',0],sgDbAll:['允許 5432，來源 0.0.0.0/0','sg',0]};
+// 每關：需求、預算、一開始放好的（鎖住）、可以用的材料、要檢查的路線（每一站：位置、可以接受的、失敗的說明）
+const MISSIONS=[
+ {name:'第一關：讓外面連得到網站',task:'公司網站要放上 AWS，<b>外面的人要能用瀏覽器打開</b>。',budget:3,preset:{},
+  items:['igw','nat','rtIgw','rtNat','rtLocal','web','sg80','sg22','sgNone'],
+  path:[['net',null],['gate',['igw'],'VPC 沒有大門，外面的封包根本進不來，要放 Internet Gateway。'],['pubRT',['rtIgw'],'公有子網路的路由表要有 0.0.0.0/0 → IGW，不然封包回不去網際網路，這個子網路也不算公有。'],['pubSG',['sg80'],{sg22:'只開 22，80 的網頁請求還是被擋；而且 SSH 開給全世界很危險。',sgNone:'Security Group 預設全部擋，要開 80 才進得來。',_:'網站要開 80。'}],['pubHost',['web'],'這裡要放網站主機。']]},
+ {name:'第二關：私有主機要能更新套件，但外面連不進來',task:'後端程式放在私有子網路，<b>要能連出去跑 apt update，但外面不能連進來</b>。網站那邊已經蓋好了。',budget:6,
+  preset:{gate:'igw',pubRT:'rtIgw',pubHost:'web',pubSG:'sg80'},items:['nat','rtIgw','rtNat','rtLocal','app','ep','sgNone'],
+  path:[['privHost',['app'],'私有子網路要放後端程式的主機。'],['privRT',['rtNat'],{rtIgw:'私有子網路直接指 IGW，就變成公有子網路了；而且主機沒有公有 IP，還是出不去。',rtLocal:'只有 local 的話，封包出不了 VPC。',rtEp:'端點只通到 S3，apt update 要連的是網際網路。',_:'私有子網路要靠 0.0.0.0/0 → NAT 連外。'}],['pubNat',['nat'],'NAT Gateway 要放在公有子網路，私有主機的封包先交給它，再由它從 IGW 出去。'],['pubRT',['rtIgw'],''],['gate',['igw'],''],['net',null]]},
+ {name:'第三關：資料庫只給網站連',task:'在私有子網路開一座資料庫，<b>只有網站主機連得到，外面的人連不到</b>。',budget:3,
+  preset:{gate:'igw',pubRT:'rtIgw',pubHost:'web',pubSG:'sg80'},items:['rds','app','sgDb','sgDbAll','sgNone','rtLocal','rtNat','nat'],
+  path:[['pubHost',['web'],''],['privSG',['sgDb'],{sgDbAll:'5432 開給 0.0.0.0/0，全世界都能試著連資料庫，太危險。來源要指定網站的 Security Group。',sgNone:'全部擋的話，連網站也連不進來。',_:'資料庫的 Security Group 要開 5432，而且只給網站的 SG。'}],['privHost',['rds'],'這裡要放 RDS 資料庫。'],['privRT',['rtLocal'],{rtNat:'資料庫不用連外，多一條 NAT 路線只是多一個出口，也多花錢。',_:'資料庫只需要 VPC 內部的 local 路線。'}]]},
+ {name:'第四關：私有主機讀 S3，不走網際網路',task:'後端程式要讀 S3 的照片，<b>不能走網際網路，預算也不夠開 NAT Gateway</b>。',budget:2,
+  preset:{gate:'igw',pubRT:'rtIgw',pubHost:'web',pubSG:'sg80'},items:['app','nat','ep','rtNat','rtEp','rtLocal','rtIgw'],
+  path:[['privHost',['app'],'私有子網路要放後端程式的主機。'],['privRT',['rtEp'],{rtNat:'走 NAT 會出網際網路，而且 NAT 每小時都在收錢，這關預算不夠。',rtIgw:'私有子網路不能直接指 IGW。',rtLocal:'只有 local，封包到不了 S3。',_:'路由表要有 S3 網段清單 → 端點。'}],['endpoint',['ep'],'要放 S3 閘道端點，封包才會走 AWS 內部到 S3。'],['s3',null]]}
+];
+let placed={}, sel=null, M=0, tries=0;
+function intro(){ K.intro(`<div class="rule">怎麼玩：先點下面的材料，再點上面的位置放進去；放錯了再點一次位置就拿回來。蓋好按 <b>▶ 執行</b>，看封包怎麼走。執行失敗會扣一顆愛心。</div>`,()=>{ M=0; mission(); }); }
+function cost(){ return Object.entries(placed).filter(([k])=>!(MISSIONS[M].preset||{})[k]).reduce((a,[k,v])=>a+ITEMS[v][2],0); }
+function mission(){ const MS=MISSIONS[M]; placed=Object.assign({},MS.preset); sel=null; tries=0; K.stage(MS.name);
+  const S=k=>`<div class="slot" data-k="${k}" id="s_${k}"></div>`;
+  K.main.innerHTML=`<div class="task">📋 ${MS.task}</div>
+   <div class="site" id="vSite"><div class="net" id="s_net"><span>🌐</span>網際網路</div>
+    <div class="vpc"><span class="lab">VPC 10.0.0.0/16</span><div class="gateslot">${S('gate')}</div>
+     <div class="row" style="margin-left:80px"><div class="sub pub"><div class="lab">公有子網路 10.0.1.0/24</div><div class="slots">${S('pubRT')}${S('pubNat')}${S('pubSG')}${S('pubHost')}</div></div>
+      <div class="sub priv"><div class="lab">私有子網路 10.0.2.0/24</div><div class="slots">${S('privRT')}${S('endpoint')}${S('privSG')}${S('privHost')}</div></div></div>
+     <div class="net" id="s_s3" style="margin:8px 0 0 auto;width:110px;flex-direction:row;gap:6px"><span style="font-size:20px">🪣</span>S3（VPC 外面）</div></div>
+    <div class="tok" id="vTok">📦</div></div>
+   <div class="pal" id="vPal"></div>
+   <div class="bar"><span>預算 <span class="money" id="vMoney"></span></span><span><button id="vReset">全部拿回來</button> <button class="primary" id="vRun">▶ 執行</button></span></div><div class="fb" id="vFb"></div>`;
+  MS.items.forEach(id=>{ const [n,t,c]=ITEMS[id]; const d=document.createElement('div'); d.className='pc'; d.dataset.id=id; d.innerHTML=`${n}${c?`<i>$${c}</i>`:''}`;
+    d.onclick=()=>{ if(d.classList.contains('used')) return; sel=sel===id?null:id; draw(); }; document.getElementById('vPal').appendChild(d); });
+  Object.keys(SLOTS).forEach(k=>{ const el=document.getElementById('s_'+k); el.onclick=()=>{ if(MS.preset[k]) return;
+    if(placed[k]&&!sel){ delete placed[k]; draw(); return; }
+    if(!sel) return; if(ITEMS[sel][1]!==SLOTS[k].t){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); fb('bad',`「${ITEMS[sel][0]}」放不進「${SLOTS[k].n}」。`); return; }
+    placed[k]=sel; sel=null; fb(); draw(); }; });
+  document.getElementById('vReset').onclick=()=>{ placed=Object.assign({},MS.preset); sel=null; draw(); fb(); };
+  document.getElementById('vRun').onclick=run; draw(); }
+function fb(c,t){ const f=document.getElementById('vFb'); if(!c){f.className='fb';return;} f.className='fb '+c; f.innerHTML=t; }
+function draw(){ const MS=MISSIONS[M]; Object.keys(SLOTS).forEach(k=>{ const el=document.getElementById('s_'+k); const v=placed[k];
+   el.className='slot'+(v?' fill':'')+(MS.preset[k]?' lock':'')+(sel&&!v&&ITEMS[sel][1]===SLOTS[k].t?' ready':'');
+   el.innerHTML=v?`<b>${ITEMS[v][0]}</b><small>${SLOTS[k].n}${MS.preset[k]?'（已蓋好）':''}</small>`:`<small>${SLOTS[k].n}</small>`; });
+  const used=new Set(Object.values(placed)); document.querySelectorAll('.pc').forEach(p=>{ p.classList.toggle('sel',p.dataset.id===sel); p.classList.toggle('used',used.has(p.dataset.id)&&!['rt','sg'].includes(ITEMS[p.dataset.id][1])); });
+  const c=cost(), m=document.getElementById('vMoney'); m.textContent=`$${c} / $${MS.budget}`; m.className='money'+(c>MS.budget?' over':''); }
+function moveTok(k){ const site=document.getElementById('vSite'), t=document.getElementById('vTok'), el=document.getElementById('s_'+k); if(!el) return; const a=site.getBoundingClientRect(), b=el.getBoundingClientRect(); t.style.display='block'; t.style.left=(b.left-a.left+b.width/2-11)+'px'; t.style.top=(b.top-a.top+b.height/2-14)+'px'; }
+function run(){ const MS=MISSIONS[M]; const btn=document.getElementById('vRun'); btn.disabled=true; tries++; fb();
+  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('fail','pass'));
+  let i=0; const step=()=>{ if(i>=MS.path.length){ // 走完了，再看預算
+      if(cost()>MS.budget){ return fail(null,`封包走得通，但花了 $${cost()}，超過預算 $${MS.budget}。把用不到的東西拿掉。`,'預算'); }
+      const pts=Math.max(60,200-(tries-1)*50)+(MS.budget-cost())*10; K.good(pts,btn); K.cleared('M'+M);
+      fb('ok',`✅ 封包走通了！${tries===1?'一次就蓋好，':''}花了 $${cost()} / $${MS.budget}。`);
+      const p=document.createElement('p'); p.className='center'; p.innerHTML=`<button class="primary">${M+1<MISSIONS.length?'下一關 ▶':'看結算 ▶'}</button>`; p.firstChild.onclick=()=>{ M++; M<MISSIONS.length?mission():K.result(true,'',intro); }; K.main.appendChild(p); return; }
+    const [k,ok,msg]=MS.path[i]; moveTok(k); const el=document.getElementById('s_'+k);
+    setTimeout(()=>{ if(ok){ const v=placed[k]; if(!ok.includes(v)){ const m=typeof msg==='object'?(msg[v]||msg._):(msg||`「${SLOTS[k].n}」放的東西不對。`); return fail(el,v?m:`「${SLOTS[k].n}」是空的。${typeof msg==='object'?msg._:msg}`,SLOTS[k].n); } el.classList.add('pass'); }
+      i++; step(); },560); };
+  const fail=(el,m,where)=>{ if(el) el.classList.add('fail'); fb('bad',`❌ 卡在${where?'「'+where+'」':''}：${m}`); btn.disabled=false;
+    if(K.miss({id:'M'+M,s:`${MS.name}`,a:'卡在'+where,w:m})) setTimeout(()=>K.result(false,'',intro),1200); };
+  step(); }
+intro();
 </script></body></html>

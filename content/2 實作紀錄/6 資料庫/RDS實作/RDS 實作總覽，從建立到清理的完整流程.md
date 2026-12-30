@@ -58,9 +58,9 @@ flowchart TB
 
 ## 四、玩小遊戲考自己
 
-評論表被誤刪了，先救資料，再看數字找問題，最後分清楚哪些事要自己顧。
+📟 RDS 值班十分鐘：課程網站開賣，儀表板上的 CPU、連線數、剩餘空間、網頁回應會一直變，狀況一個接一個跳出來（慢查詢、鎖、表被刪、看評論的人暴增……）。點狀況、選對策，有些要兩步才處理得完；選錯扣愛心，花錢的對策會用掉預算，放著不管滿意度會往下掉。
 
-<iframe src="../../../static/animations/rds-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="RDS 小遊戲"></iframe>
+<iframe src="../../../static/animations/rds-game.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="RDS 值班小遊戲"></iframe>
 
 ## 本章重點
 

@@ -386,3 +386,11 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 ## 2026-12-30 全景圖每個服務都串到做過的功能
 - 做過的 14 個服務（VPC、Security Group、EC2、EBS、S3、IAM、Secrets Manager、CloudWatch、SNS、CloudTrail、Systems Manager、CloudFormation、Budgets、VPC Endpoint）的流程圖改成實作裡真的做過的功能，相關文章連到 AWS 第 1～10 章、CloudFormation 單元 1～3、RDS、暖身賽
 - 還沒做過的服務（Route 53、CloudFront、ALB、Auto Scaling、Lambda、ECR、ECS、Config、NAT）先連到雲端 2 的服務介紹
+
+## 2026-12-30 四種新玩法的小遊戲、全景圖照課程看
+- 新共用工具 game-kit.js：愛心、分數、結算、複習紀錄（答錯的存在瀏覽器 localStorage，下次先考，可以清掉）
+- 即時守門：Cisco 6 的 ACL 防線（封包飛向路由器，照 ACL 放行或擋下，四關越來越快、主管中途插規則）
+- 自己蓋架構再模擬：VPC 2 的 VPC 工地（元件放到 VPC 位置，按執行看封包走不走得通，有預算）
+- 除錯偵探：容器實作紀錄總覽的容器除錯偵探（8 個案件，看症狀和證據點出設定檔錯的那一行；容器 3-2 的舊遊戲拿掉，改成一句連結）
+- 維運守候：RDS 實作總覽的 RDS 值班十分鐘（儀表板、突發狀況、兩步對策、預算、滿意度）
+- AWS 全景圖加「🧭 照課程看」：AWS 實作 1～10 章、CloudFormation 單元 1～3、RDS 1-1～8-1、暖身賽，一章一章亮出用到的服務，可以自動播放

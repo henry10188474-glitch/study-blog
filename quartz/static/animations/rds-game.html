@@ -1,248 +1,101 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RDS 小遊戲</title>
-</head>
-<body>
-<div id="game"></div>
-<script src="game-engine.js"></script>
-<script>
-runGame({
- "title": "RDS 小遊戲",
- "key": "rds",
- "story": {
-  "avatar": "🧯",
-  "role": "課程網站的值班工程師",
-  "brief": "下午四點五十九分，同事傳來訊息：「我好像把整張評論表刪掉了。」一百萬筆評論，網站還開著，先救資料再說。",
-  "win": "評論全部救回來，專案也順利收尾，帳單上沒有多出任何一塊錢。",
-  "lose": "資料救到一半卡住了……先回去看一次 RDS 動畫再來。"
- },
- "rounds": [
-  {
-   "type": "order",
-   "name": "排出步驟",
-   "mission": "先救資料，再切換，最後收尾。照順序點，順序錯了真的會卡住。",
-   "cols": 3,
-   "items": [
-    {
-     "name": "整張評論表被誤刪，要救回來",
-     "hint": "從發現誤刪開始",
-     "path": [
-      "確認最新的可還原時間",
-      "選刪除前的時間點",
-      "還原成另一座資料庫",
-      "核對筆數"
-     ],
-     "trap": [
-      "直接覆蓋原本的資料庫",
-      "馬上刪掉原本的那座"
-     ],
-     "why": "時間點還原一定是另一座，不會蓋掉原本的。還原完要自己核對。"
-    },
-    {
-     "name": "讓網站接到還原的資料庫，但不改網站設定",
-     "hint": "名稱不能重複",
-     "path": [
-      "新的那座先設好密碼",
-      "舊的改名加 -old",
-      "新的改成原本的名稱",
-      "更新 IAM 政策的資源 ID",
-      "確認正常後刪掉舊的"
-     ],
-     "trap": [
-      "把網站主機重開"
-     ],
-     "why": "端點跟著名稱走，IAM 跟著資源 ID 走。舊的要等新的確認正常才刪。"
-    },
-    {
-     "name": "專案結束，清理資源",
-     "hint": "後來加上去的先刪",
-     "path": [
-      "刪唯讀複本",
-      "刪主要資料庫，留最終快照",
-      "移除自己加的 IAM 政策",
-      "刪子網路群組和安全群組",
-      "刪 CloudFormation 堆疊"
-     ],
-     "trap": [
-      "先刪 VPC"
-     ],
-     "why": "自己加的東西沒先拿掉，堆疊會刪到一半卡住。"
-    }
-   ]
-  },
-  {
-   "type": "pick",
-   "name": "看數字找問題",
-   "mission": "網站開賣了，監控畫面開始跳。看數字，判斷是哪裡出問題。",
-   "count": 5,
-   "time": 25,
-   "label": "監控畫面",
-   "ask": "最可能是什麼狀況？",
-   "cols": 2,
-   "pool": [
-    {
-     "s": "CPUUtilization 從 6% 衝到 94%，其他都正常",
-     "o": [
-      "查詢太多或太慢，先找最花時間的查詢",
-      "磁碟快滿了",
-      "有人忘了關連線",
-      "複本沒跟上"
-     ],
-     "a": 0,
-     "w": "先找最花時間的查詢，加索引可能就夠了，再談加大規格。"
-    },
-    {
-     "s": "DatabaseConnections 從 0 跳到 50，CPU 卻很低",
-     "o": [
-      "程式開了連線沒有關",
-      "熱門課程開賣",
-      "硬碟壞了",
-      "有人在匯出大表"
-     ],
-     "a": 0,
-     "w": "只看 CPU 會以為沒事。連線用完，網站就連不進來。"
-    },
-    {
-     "s": "WriteIOPS 衝高，FreeStorageSpace 一直掉",
-     "o": [
-      "有人寫入大量資料，例如匯出留下大表",
-      "看評論的人變多",
-      "IAM 憑證過期",
-      "正在輪換密碼"
-     ],
-     "a": 0,
-     "w": "空間用完就不能再收評論，要先找出是誰在寫。"
-    },
-    {
-     "s": "刪掉大表之後，剩餘空間沒有全部回來",
-     "o": [
-      "交易日誌還佔著空間",
-      "刪除失敗了",
-      "AWS 沒有更新數字，可以不管",
-      "要重新建一座"
-     ],
-     "a": 0,
-     "w": "寫入留下的交易日誌也會佔空間，所以不要等快滿了才處理。"
-    },
-    {
-     "s": "沒有人寫入的時候，ReplicaLag 慢慢變大",
-     "o": [
-      "正常，有新的寫入就會降下來",
-      "複本壞了",
-      "要馬上重建複本",
-      "主要資料庫關機了"
-     ],
-     "a": 0,
-     "w": "一直有人寫入、數字還是很大，才要處理。"
-    },
-    {
-     "s": "Database Insights 出現 Lock:transactionid",
-     "o": [
-      "有人在等別人的交易結束",
-      "磁碟空間不夠",
-      "憑證過期",
-      "複本延遲"
-     ],
-     "a": 0,
-     "w": "它只告訴你有人在等，是誰擋住的要用 SQL 查。"
-    },
-    {
-     "s": "打開 IAM 驗證之後，FreeableMemory 變少、SwapUsage 增加",
-     "o": [
-      "記憶體不太夠，要借用磁碟",
-      "資料變多了",
-      "連線被擋",
-      "備份失敗"
-     ],
-     "a": 0,
-     "w": "IAM 驗證不收費，但是會用記憶體，正式環境要選大一點的規格。"
-    }
-   ]
-  },
-  {
-   "type": "sort",
-   "name": "誰要負責",
-   "mission": "主管問：「都付錢用 RDS 了，還要你做什麼？」把工作分給 AWS 和自己，讓他看清楚。",
-   "ask": "這件事是誰做？",
-   "bins": [
-    "RDS 幫你做",
-    "還是要自己顧"
-   ],
-   "count": 9,
-   "cards": [
-    {
-     "t": "每天自動備份",
-     "b": 0,
-     "w": "打開就會做，保留幾天要自己選。",
-     "hint": "跟機器有關，還是跟資料內容有關？"
-    },
-    {
-     "t": "換機器、修系統漏洞",
-     "b": 0,
-     "w": "RDS 連主機都不讓你進去。",
-     "hint": "你進得去那台主機嗎？"
-    },
-    {
-     "t": "把資料傳給唯讀複本",
-     "b": 0,
-     "w": "複製由 RDS 做。",
-     "hint": "你有寫過複製的程式嗎？"
-    },
-    {
-     "t": "記錄 CPU 和連線數",
-     "b": 0,
-     "w": "自動記錄，怎麼判斷靠自己。",
-     "hint": "你有自己裝監控嗎？"
-    },
-    {
-     "t": "刪除前做最終快照",
-     "b": 0,
-     "w": "勾選之後就會先做快照再刪。",
-     "hint": "勾一下就好的事"
-    },
-    {
-     "t": "決定帳號能動哪些資料",
-     "b": 1,
-     "w": "GRANT 要自己設。",
-     "hint": "AWS 不知道你的帳號該做什麼"
-    },
-    {
-     "t": "幫慢的查詢加索引",
-     "b": 1,
-     "w": "AWS 只告訴你哪個查詢慢。",
-     "hint": "要懂你的查詢才做得了"
-    },
-    {
-     "t": "決定哪些查詢走複本",
-     "b": 1,
-     "w": "要改網站程式，RDS 不會自動分流。",
-     "hint": "網站程式是誰寫的？"
-    },
-    {
-     "t": "還原後核對筆數",
-     "b": 1,
-     "w": "「可用」只代表開好了。",
-     "hint": "只有你知道應該有幾筆"
-    },
-    {
-     "t": "設定誰可以連進來",
-     "b": 1,
-     "w": "安全群組和公開存取都是自己設。",
-     "hint": "設錯的人要負責"
-    },
-    {
-     "t": "確認沒有東西還在收費",
-     "b": 1,
-     "w": "快照、磁碟、主機都要檢查。",
-     "hint": "帳單是誰付的？"
-    }
-   ]
-  }
- ]
-});
-</script>
-</body>
-</html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RDS 值班十分鐘</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 維運守候：儀表板跑十分鐘，突發狀況一個個來，用有限預算選對策
+const CSS=`
+.hud{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;background:#111827;color:#4ade80;border-radius:8px;padding:2px 10px}
+.sat{height:14px;background:var(--chip);border-radius:99px;overflow:hidden}.sat i{display:block;height:100%;background:var(--ok);transition:width .4s,background .4s}
+.sat i.mid{background:var(--gold)}.sat i.low{background:var(--bad)}
+.money{font-weight:800}
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.g{background:var(--chip);border-radius:10px;padding:8px;text-align:center}
+.g b{display:block;font-size:20px;font-variant-numeric:tabular-nums;transition:color .3s}.g small{color:var(--sub);font-size:12px}
+.g.warn b{color:var(--gold)}.g.hot b{color:var(--bad)}.g.hot{animation:kpop 1s infinite}
+.evs{display:flex;flex-direction:column;gap:6px;margin-top:10px;min-height:64px}
+.ev{border:2px solid var(--bad);background:var(--bad-bg);border-radius:10px;padding:8px 10px;cursor:pointer;line-height:1.6;font-size:14px}
+.ev.sel{outline:3px solid var(--gold)} .ev .st{font-size:12.5px;color:var(--sub)}
+.ev.ok{border-color:var(--ok);background:var(--ok-bg);cursor:default}
+.quiet{color:var(--sub);font-size:13.5px;text-align:center;padding:16px;border:1.5px dashed var(--line);border-radius:10px}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.acts button{font-size:13px;padding:7px 4px;line-height:1.35}
+.acts button i{display:block;font-style:normal;font-size:11px;color:var(--gold)}
+.log{margin-top:8px;font-size:13.5px;line-height:1.6;min-height:42px;padding:6px 10px;border-radius:8px;background:var(--chip)}
+@media (max-width:560px){.gauges{grid-template-columns:repeat(2,1fr)}.acts{grid-template-columns:repeat(3,1fr)}}`;
+const K=GameKit({key:'rds-oncall',title:'RDS 值班十分鐘',hearts:3,css:CSS,
+ story:{avatar:'📟',role:'晚上十點接班的資料庫值班工程師',
+  brief:'今晚課程網站開賣，你要顧著 cxcxc-reviews-db 撐過十分鐘。儀表板上的數字會變，狀況一個接一個跳出來。點一個狀況，再從下面選對策；有些要兩步才處理得完。<b>選錯會扣愛心，花錢的對策會用掉預算</b>，狀況放著不管，使用者滿意度會一直往下掉。',
+  win:'十分鐘撐過去了，網站一路沒倒，主管在群組裡貼了一個讚。',lose:'網站撐不住了……回去看一次 RDS 實作，下次值班再來。'}});
+const ACTS={insights:['查 Database Insights',0],index:['加索引',0],kill:['中斷卡住的連線',0],replica:['開唯讀複本',3],pitr:['時間點還原',2],swap:['交換資料庫名稱',0],
+ storage:['開儲存空間自動擴展',1],scaleup:['升級規格',4],reboot:['重新開機',0],grant:['收回網站帳號的刪表權限',0],rotate:['到 Secrets Manager 輪換密碼',0],wait:['先觀察，不動',0]};
+const BASE={cpu:18,conn:24,disk:80,resp:0.3};
+const EVENTS=[
+ {id:'slow',t:'🛒 開賣了，網頁要等 16 秒',m:{cpu:97,resp:16},need:['insights','index'],
+  step:['先找出是哪個查詢在吃 CPU：Database Insights 顯示是查評論那句 SQL，每次都整張表掃過去。','加上索引之後，查詢從 16 秒降到 1.5 毫秒，CPU 也掉下來了。'],
+  no:{scaleup:'升級規格要花錢，而且慢查詢還在，只是暫時撐住。先找出是哪個查詢。',reboot:'重開會把所有人踢掉，慢查詢回來還是一樣慢。',index:'還不知道慢在哪個查詢，先看 Database Insights。',_:'網頁慢、CPU 滿，先找出是哪個查詢。'},src:'RDS 4-1'},
+ {id:'lock',t:'💬 評論一直送不出去，CPU 卻很閒',m:{conn:58,resp:9},need:['insights','kill'],
+  step:['Database Insights 看到很多連線在等待鎖：有一個交易開了 BEGIN 卻一直沒 COMMIT。','中斷那條沒結束的交易，卡住的評論一下子全部寫進去了。'],
+  no:{reboot:'重開會把正常的連線也一起中斷，只要處理擋住別人的那一條。',scaleup:'CPU 很閒，升級規格沒用，是有人鎖住資料。',kill:'還不知道是哪一條連線擋住別人，先查。',_:'送不出去又不忙，可能是被鎖住了，先查是誰。'},src:'RDS 4-2'},
+ {id:'conn',t:'🔌 連線數衝到上限，大部分都在發呆',m:{conn:198,resp:4},need:['kill'],
+  step:['有人寫的程式忘了關連線，一大堆 idle 連線佔著位子。中斷閒置的連線，新的使用者就進得來了。'],
+  no:{scaleup:'升級規格可以多一點連線上限，但忘關的連線會繼續長。',storage:'空間沒問題，是連線被佔滿。',_:'連線數爆了而且都在發呆，先清掉閒置的連線。'},src:'RDS 6-1'},
+ {id:'disk',t:'💾 剩餘空間一直往下掉',m:{disk:6},need:['storage'],
+  step:['有人在匯出一張大表，暫存檔把空間吃掉了。開儲存空間自動擴展，空間快滿時 RDS 會自己加大。'],
+  no:{reboot:'重開不會把空間變回來。',scaleup:'升級規格是加 CPU 和記憶體，不是加磁碟。',kill:'連線數正常，是磁碟快滿了。',_:'剩餘空間在掉，要處理的是儲存空間。'},src:'RDS 6-1'},
+ {id:'drop',t:'🗑️ 有人把整張評論表 DROP 了',m:{resp:2},need:['pitr','swap'],
+  step:['用時間點還原，回到刪除前一刻，開出另一座新的資料庫，核對 100 萬筆都在。','把舊的改名讓開、新的換上原本的名稱，網站不用改連線位址就接回資料了。'],
+  no:{reboot:'重開不會把刪掉的表變回來。',grant:'收權限是之後要做的預防，現在要先把資料救回來。',swap:'還沒有救回來的那座資料庫，沒東西可以換。',_:'表被刪了，先用備份把資料救回來。'},src:'RDS 5-1、5-2'},
+ {id:'read',t:'👀 看評論的人暴增，查詢變慢，寫入很正常',m:{cpu:82,resp:5},need:['replica'],
+  step:['開一座唯讀複本，網站把「看評論」的查詢導過去，主資料庫專心處理寫入。'],
+  no:{scaleup:'升級可以撐，但更貴；讀很多、寫很少的情況，複本更適合。',index:'查詢本身已經有索引了，是看的人太多。',reboot:'重開會讓所有人都斷線。',_:'只有讀變多，把讀的流量分出去。'},src:'RDS 7-1'},
+ {id:'grant',t:'🔍 稽核發現網站帳號可以 DROP TABLE',m:{},need:['grant'],
+  step:['網站帳號只需要 SELECT、INSERT、UPDATE。收回刪表的權限，就算程式被打穿也刪不掉整張表。'],
+  no:{rotate:'換密碼擋不住程式本身被利用，問題在權限給太多。',wait:'現在沒出事不代表不會出事，權限要先收。',_:'帳號權限給太多了，要用 GRANT 收回。'},src:'RDS 3-1'},
+ {id:'leak',t:'🔑 有人把資料庫主密碼貼到聊天群組',m:{},need:['rotate'],
+  step:['到 Secrets Manager 馬上輪換主密碼，主機每次連線都會自己去拿新密碼，網站不用改設定。'],
+  no:{grant:'問題是密碼外流，不是權限。',reboot:'重開資料庫，密碼還是同一組。',wait:'密碼已經外流了，不能等。',_:'密碼外流要馬上換掉。'},src:'RDS 2-1'}
+];
+const SHIFT=120, PICK=6; let tm, sec, sat, money, active, sel, done, plan, metrics, over;
+function intro(){ clearInterval(tm); K.intro(`<div class="rule">怎麼玩：值班十分鐘（實際大約兩分鐘）。一次會挑 ${PICK} 個狀況出來。<b>先點紅色的狀況，再點下面的對策</b>。預算只有 $8，升級規格、開複本這種要花錢的，要想清楚再用。</div>`,start); }
+function start(){ over=false; sec=0; sat=100; money=8; active=[]; sel=null; done=0; metrics=Object.assign({},BASE);
+  const pool=K.prioritize(K.shuffle(EVENTS),e=>e.id).slice(0,PICK); plan=pool.map((e,i)=>({e,at:6+i*17}));
+  K.stage('值班中');
+  K.main.innerHTML=`<div class="hud"><span class="clock" id="rClock">22:00</span><div><div class="muted">使用者滿意度</div><div class="sat"><i id="rSat" style="width:100%"></i></div></div><span>預算 <span class="money" id="rMoney">$8</span></span></div>
+   <div class="gauges"><div class="g" id="gcpu"><b>18%</b><small>CPU</small></div><div class="g" id="gconn"><b>24</b><small>連線數</small></div><div class="g" id="gdisk"><b>80 GB</b><small>剩餘空間</small></div><div class="g" id="gresp"><b>0.3 秒</b><small>網頁回應</small></div></div>
+   <div class="evs" id="rEvs"></div><div class="acts" id="rActs"></div><div class="log" id="rLog">一切正常，喝口咖啡……</div>`;
+  Object.entries(ACTS).forEach(([k,[n,c]])=>{ const b=document.createElement('button'); b.dataset.k=k; b.innerHTML=`${n}${c?`<i>$${c}</i>`:'<i>&nbsp;</i>'}`; b.onclick=()=>act(k,b); document.getElementById('rActs').appendChild(b); });
+  drawEvs(); paint(); tm=setInterval(tick,1000); }
+function target(){ const t=Object.assign({},BASE); active.filter(a=>!a.ok).forEach(a=>Object.entries(a.e.m).forEach(([k,v])=>{ t[k]= k==='disk'?Math.min(t[k],v):Math.max(t[k],v); })); return t; }
+function paint(){ const t=target(); for(const k in metrics){ metrics[k]+= (t[k]-metrics[k])*0.45; }
+  const set=(id,txt,lvl)=>{ const g=document.getElementById(id); if(!g) return; g.querySelector('b').textContent=txt; g.className='g'+(lvl?' '+lvl:''); };
+  set('gcpu',Math.round(metrics.cpu)+'%',metrics.cpu>85?'hot':metrics.cpu>60?'warn':''); set('gconn',Math.round(metrics.conn),metrics.conn>150?'hot':metrics.conn>50?'warn':'');
+  set('gdisk',Math.round(metrics.disk)+' GB',metrics.disk<15?'hot':metrics.disk<40?'warn':''); set('gresp',metrics.resp.toFixed(1)+' 秒',metrics.resp>5?'hot':metrics.resp>1?'warn':'');
+  const s=document.getElementById('rSat'); if(s){ s.style.width=Math.max(0,sat)+'%'; s.className=sat<30?'low':sat<60?'mid':''; }
+  const m=document.getElementById('rMoney'); if(m) m.textContent='$'+money;
+  const c=document.getElementById('rClock'); if(c){ const g=Math.floor(sec/SHIFT*600); c.textContent=`22:${String(Math.floor(g/60)).padStart(2,'0')}`.replace('22:10','22:10'); c.textContent=`22:${String(Math.min(10,Math.floor(g/60))).padStart(2,'0')}:${String(g%60).padStart(2,'0')}`; } }
+function drawEvs(){ const box=document.getElementById('rEvs'); if(!box) return; const open=active.filter(a=>!a.ok);
+  if(!active.length){ box.innerHTML='<div class="quiet">目前沒有狀況。</div>'; return; }
+  if(sel&&sel.ok) sel=null; if(!sel&&open.length) sel=open[0];
+  box.innerHTML=''; active.slice(-4).forEach(a=>{ const d=document.createElement('div'); d.className='ev'+(a.ok?' ok':'')+(a===sel?' sel':'');
+    d.innerHTML=`<b>${a.ok?'✅ ':''}${a.e.t}</b><div class="st">${a.ok?'已處理（'+a.e.src+'）':`第 ${a.step+1} / ${a.e.need.length} 步　${a===sel?'👈 對策會用在這個狀況':'點我選這個狀況'}`}</div>`;
+    if(!a.ok) d.onclick=()=>{ sel=a; drawEvs(); }; box.appendChild(d); }); }
+function tick(){ if(over) return; sec++;
+  plan.filter(p=>p.at===sec).forEach(p=>{ active.push({e:p.e,step:0,ok:false,t0:sec}); document.getElementById('rLog').innerHTML=`🚨 <b>${p.e.t}</b>`; drawEvs(); });
+  const open=active.filter(a=>!a.ok).length; sat-=open*1.6; paint();
+  if(sat<=0) return end(false);
+  if(sec>=SHIFT || (done===PICK && sec>plan[plan.length-1].at)) return end(true); }
+function act(k,btn){ if(over) return; const log=document.getElementById('rLog'); const [n,c]=ACTS[k];
+  if(!sel){ log.innerHTML='目前沒有要處理的狀況，先別亂動。'; return; }
+  if(c>money){ log.innerHTML=`預算不夠了（需要 $${c}，剩 $${money}）。`; btn.classList.add('shake'); setTimeout(()=>btn.classList.remove('shake'),400); return; }
+  const a=sel, E=a.e; money-=c;
+  if(E.need[a.step]===k){ log.innerHTML=`✔ <b>${n}</b>：${E.step[a.step]}`; a.step++; K.add(30,btn);
+    if(a.step>=E.need.length){ a.ok=true; done++; const fast=Math.max(0,20-(sec-a.t0)); K.good(60+fast*4,btn); K.cleared(E.id); sat=Math.min(100,sat+8); } }
+  else { btn.classList.add('shake'); setTimeout(()=>btn.classList.remove('shake'),400); sat-=8; K.add(-15,btn);
+    const why=E.no[k]||E.no._; log.innerHTML=`✘ <b>${n}</b> 沒用。${why}`;
+    if(K.miss({id:E.id,s:E.t,a:E.need.map(x=>ACTS[x][0]).join(' → '),w:why+`（${E.src}）`})) return end(false); }
+  drawEvs(); paint(); }
+function end(win){ over=true; clearInterval(tm); const left=Math.max(0,Math.round(sat));
+  if(win){ K.add(left*3+money*20); }
+  K.result(win&&sat>0,`<p>處理了 <b>${done}</b> / ${PICK} 個狀況，滿意度剩 <b>${left}%</b>，預算剩 <b>$${money}</b>${win?`（加分 ${left*3+money*20}）`:''}</p>`,intro); }
+intro();
+</script></body></html>

@@ -73,11 +73,11 @@ flowchart TB
 >
 > 前 4 bits 都是 0001（要比），後 4 bits 從 0000 到 1111 都有（不管），所以 Wildcard 是 0000 1111 = 15。第四段全部不管是 255，合起來 0.0.15.255。用一條就能比對連續的好幾個網段。
 
-## 五、小遊戲：防火牆守門員
+## 五、小遊戲：ACL 防線
 
-拿著一張 ACL 判斷每個人放行還是擋下（按鈕換成放行／擋下了）、算 Wildcard Mask、分標準型擴充型、排出封包的旅程。
+💂 封包一個一個從左邊飛向路由器，你要照上面那張 ACL，在撞到路由器之前按「放行」或「擋下」。四關越來越快：標準型、擴充型、規則順序寫錯、主管臨時在最上面插一條規則。答錯的封包會記下來，下次先出。
 
-<iframe src="../../static/animations/acl-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="防火牆守門員小遊戲"></iframe>
+<iframe src="../../static/animations/acl-game.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="ACL 防線小遊戲"></iframe>
 
 ## 本章重點
 

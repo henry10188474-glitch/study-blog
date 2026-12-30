@@ -95,11 +95,11 @@ flowchart TB
 | 讀 S3 的 NAT 流量費很高 | 連 S3 全部走 NAT | 加 S3 閘道端點 |
 | 後端連不到 RDS | rds-sg 來源填了別的 IP | 來源改成後端主機的安全群組 |
 
-## 五、小遊戲：當一次網路工程師
+## 五、小遊戲：VPC 工地
 
-🚨 凌晨兩點網站連不上，你是值班網管：追蹤封包、把東西放進公有或私有子網路，最後限時救火。
+👷 工地上有一個空的 VPC，你要把 Internet Gateway、NAT Gateway、路由表、Security Group、端點放到對的位置，再按「執行」看封包走不走得通，卡住的地方會亮紅色。四關需求：網站連得到、私有主機出得去、資料庫只給網站連、讀 S3 不走網際網路，每關都有預算。
 
-<iframe src="../../static/animations/vpc-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="VPC 小遊戲"></iframe>
+<iframe src="../../static/animations/vpc-game.html" width="100%" height="760" style="border:0;border-radius:8px" loading="lazy" title="VPC 工地小遊戲"></iframe>
 
 ## 本章重點
 

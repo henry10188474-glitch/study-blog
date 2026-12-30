@@ -115,11 +115,9 @@ docker run -d --name site -p 8081:80 study-blog:v2
 | study-blog:v1 | 1.53 GB | 371 MB | Node.js、套件、Quartz、文章 |
 | study-blog:v2 | 105 MB | 29.4 MB | nginx 和做好的網頁 |
 
-## 六、小遊戲：讓 docker build 快一點
+## 六、小遊戲
 
-🐳 你要幫 1.53 GB 的部落格映像檔瘦身：重排 Dockerfile、整理 .dockerignore，再 30 秒快取快問快答。
-
-<iframe src="../../static/animations/docker-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Docker 分層和快取小遊戲"></iframe>
+這篇的建置快取變成[[容器實作紀錄總覽|容器除錯偵探]]裡的一個案件：「改一個字，建置就要等好幾分鐘」，看建置紀錄找出 Dockerfile 哪一行讓快取失效。
 
 ## 本章重點
 

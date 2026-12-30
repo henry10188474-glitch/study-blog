@@ -1,203 +1,97 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>防火牆守門員</title></head>
-<body><div id="game"></div><script src="game-engine.js"></script><script>
-runGame({
-"title": "防火牆守門員",
-"key": "cisco-acl",
-"story": {
-"avatar": "💂",
-"role": "路由器門口的守門員",
-"brief": "公司把一張 ACL 規則表交給你，從今天開始每個封包都要經過你檢查。記住：從第一條往下比，比到就停，最後還有一條看不到的「全部拒絕」。",
-"win": "一整天下來沒放錯一個人、也沒擋錯一個人，資安主管請你喝咖啡。",
-"lose": "放錯了人進來……資安主管臉色很難看。回去看一次 ACL 動畫吧。"
-},
-"rounds": [
-{
-"type": "blitz",
-"name": "門口檢查",
-"mission": "照下面這張 ACL，判斷每個來源 IP 要放行還是擋下。<div class=\"scene\" style=\"text-align:left;font-size:14px\">① 拒絕 172.16.4.13<br>② 允許 172.16.0.0　0.0.255.255<br>③ 允許 10.1.1.0　0.0.0.255<br><span style=\"color:var(--bad)\">④（看不到）全部拒絕</span></div>",
-"time": 40,
-"ask": "照 ACL 判斷：<div style=\"font-size:13px;text-align:left;margin:4px auto;max-width:320px\">① 拒絕 172.16.4.13<br>② 允許 172.16.0.0　0.0.255.255<br>③ 允許 10.1.1.0　0.0.0.255<br><span style=\"color:var(--bad)\">④（看不到）全部拒絕</span></div>",
-"yes": "✅ 放行",
-"no": "⛔ 擋下",
-"items": [
-{
-"s": "來源 172.16.4.13",
-"ok": false,
-"w": "第 ① 條就比到：拒絕。"
-},
-{
-"s": "來源 172.16.4.14",
-"ok": true,
-"w": "① 不符合，② 172.16.x.x 符合：允許。"
-},
-{
-"s": "來源 172.16.200.1",
-"ok": true,
-"w": "② 符合。"
-},
-{
-"s": "來源 10.1.1.50",
-"ok": true,
-"w": "③ 符合。"
-},
-{
-"s": "來源 10.1.2.50",
-"ok": false,
-"w": "③ 只到 10.1.1.x，掉到 ④ 全部拒絕。"
-},
-{
-"s": "來源 192.168.1.1",
-"ok": false,
-"w": "前三條都沒比到，被隱含的全部拒絕擋下。"
-},
-{
-"s": "來源 172.17.0.1",
-"ok": false,
-"w": "172.17 不在 172.16.0.0/16 裡。"
-},
-{
-"s": "來源 8.8.8.8",
-"ok": false,
-"w": "全部拒絕。"
-}
-]
-},
-{
-"type": "pick",
-"name": "Wildcard Mask",
-"mission": "ACL 用 Wildcard Mask 決定要比對哪些位元：0 要比、1 不管。",
-"label": "要比對的範圍",
-"cols": 2,
-"time": 25,
-"pool": [
-{
-"s": "只比對一台主機 172.16.4.13",
-"o": [
-"0.0.0.0",
-"255.255.255.255",
-"0.0.0.255",
-"255.255.255.0"
-],
-"a": 0,
-"w": "全部 32 bits 都要比，也可以寫成 host。"
-},
-{
-"s": "比對任何 IP",
-"o": [
-"0.0.0.0",
-"255.255.255.255",
-"0.0.255.255",
-"255.0.0.0"
-],
-"a": 1,
-"w": "全部不管，也可以寫成 any。"
-},
-{
-"s": "比對 10.1.1.0/24 這個網段",
-"o": [
-"0.0.0.255",
-"255.255.255.0",
-"0.0.255.255",
-"0.0.0.0"
-],
-"a": 0,
-"w": "跟子網路遮罩剛好相反：/24 → 0.0.0.255。"
-},
-{
-"s": "比對 172.30.16.0 到 172.30.31.0 這 16 個 /24 網段",
-"o": [
-"0.0.15.255",
-"0.0.16.255",
-"0.0.31.255",
-"0.0.255.255"
-],
-"a": 0,
-"w": "第三段 16～31 只有後 4 bits 不同，所以是 15，加上第四段全不管 255。"
-},
-{
-"s": "比對 192.168.1.0/26",
-"o": [
-"0.0.0.63",
-"0.0.0.64",
-"255.255.255.192",
-"0.0.0.127"
-],
-"a": 0,
-"w": "/26 遮罩 255.255.255.192，反過來是 0.0.0.63。"
-}
-]
-},
-{
-"type": "sort",
-"name": "標準型還是擴充型",
-"mission": "主管要你寫幾條新規則，先判斷每一條要用哪種 ACL。",
-"ask": "Standard 還是 Extended？",
-"bins": [
-"Standard 標準型",
-"Extended 擴充型"
-],
-"cards": [
-{
-"t": "只看來源 IP",
-"b": 0,
-"w": "標準型只比一個欄位。"
-},
-{
-"t": "編號 1～99",
-"b": 0,
-"w": "還有 1300～1999。"
-},
-{
-"t": "編號 100～199",
-"b": 1,
-"w": "還有 2000～2699。"
-},
-{
-"t": "擋 172.16.4.0/24 用 FTP 連伺服器",
-"b": 1,
-"w": "要看協定和 port，只有擴充型做得到。"
-},
-{
-"t": "只讓自己網段的人連進來",
-"b": 0,
-"w": "只要看來源就好。"
-},
-{
-"t": "只擋 ping（ICMP），其他放行",
-"b": 1,
-"w": "要指定協定。"
-},
-{
-"t": "同時看來源、目的、協定、port",
-"b": 1,
-"w": "比三個條件、四個欄位。"
-}
-]
-},
-{
-"type": "order",
-"name": "一個封包的旅程",
-"mission": "最後，照順序點出 ACL 處理一個「都沒比到」的封包的過程。",
-"cols": 3,
-"items": [
-{
-"name": "封包從頭比到尾都沒符合",
-"path": [
-"封包到達介面",
-"比對第 1 條",
-"比對下一條",
-"比對最後一條",
-"隱含的全部拒絕",
-"丟掉"
-],
-"trap": [
-"跳過 ACL 直接放行"
-],
-"why": "每個 ACL 最後都有看不到的 deny any。"
-}
-]
-}
-]
-});
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ACL 防線</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 即時守門：封包一個個飛向路由器，照目前的 ACL 判斷放行或擋下
+const CSS=`
+.board{display:grid;grid-template-columns:1fr;gap:8px}
+.rules{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.75}
+.rules div{padding:1px 6px;border-radius:6px;transition:background .3s}
+.rules div.hit{background:var(--gold-bg);outline:2px solid var(--gold)}
+.rules .imp{color:var(--bad)} .rules .new{animation:kpop .6s;background:var(--purple-bg)}
+.field{position:relative;height:270px;background:repeating-linear-gradient(90deg,transparent 0 46px,var(--chip) 46px 48px);border:1px dashed var(--line);border-radius:12px;overflow:hidden}
+.gate{position:absolute;right:0;top:0;bottom:0;width:56px;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;gap:4px;writing-mode:horizontal-tb}
+.gate span{font-size:24px}
+.pk{position:absolute;left:4px;animation:pkin .3s;width:220px;background:var(--card);border:2px solid var(--blue);border-radius:10px;padding:6px 8px;font-size:12.5px;line-height:1.45;box-shadow:0 2px 6px rgba(0,0,0,.12);transition-property:left;transition-timing-function:linear}
+.pk b{font-size:13px} .pk .bt{display:flex;gap:6px;margin-top:5px}
+.pk .bt button{flex:1;padding:5px 4px;font-size:13px;font-weight:700}
+.pk .bt .y{border-color:var(--ok);color:var(--ok)} .pk .bt .n{border-color:var(--bad);color:var(--bad)}
+.pk.done-ok{border-color:var(--ok);background:var(--ok-bg);opacity:0;transition:opacity .6s}
+.pk[data-done]{pointer-events:none;z-index:0}
+.pk.done-bad{border-color:var(--bad);background:var(--bad-bg)}
+@keyframes pkin{from{opacity:0;transform:translateX(-20px)}}
+.banner{position:absolute;left:8px;right:64px;top:8px;background:var(--purple-bg);border:2px solid var(--purple);border-radius:10px;padding:8px 10px;font-weight:700;z-index:5;animation:kpop .5s}
+.lvl{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin-bottom:6px}
+.combo{color:var(--gold);font-weight:800}
+.log{min-height:44px;margin-top:8px;font-size:13.5px;line-height:1.6;padding:6px 10px;border-radius:8px;background:var(--chip)}
+@media (max-width:560px){.pk{width:170px;font-size:12px}.field{height:300px}.gate{width:40px;font-size:10px}.gate span{font-size:18px}}`;
+const K=GameKit({key:'acl-defense',title:'ACL 防線',hearts:3,css:CSS,extraStat:'<span>連對 <b id="kCombo">0</b></span>',
+ story:{avatar:'💂',role:'路由器門口的防火牆守門員',
+  brief:'封包會一個一個從左邊飛向路由器。你手上有一張 ACL，從第一條往下比、比到就停、最後還有一條看不到的「全部拒絕」。在封包撞到路由器之前，按 ✅ 放行或 ⛔ 擋下。越後面飛越快，主管還會臨時改規則。',
+  win:'一整天沒放錯一個人、也沒擋錯一個人，資安主管請你喝咖啡。',lose:'放錯人進來了……資安主管臉色很難看。回去看一次 ACL 動畫吧。'}});
+// ---------- IP 比對 ----------
+const ip2n=ip=>ip.split('.').reduce((a,b)=>a*256+(+b),0);
+function inNet(ip,net){ if(net==='any') return true; const [n,b]=net.split('/'); const bits=+(b||32); const m=bits===0?0:(0xffffffff<<(32-bits))>>>0; return ((ip2n(ip)&m)>>>0)===((ip2n(n)&m)>>>0); }
+function judge(rules,p){ for(let i=0;i<rules.length;i++){ const r=rules[i];
+  if(r.p && r.p!=='ip' && r.p!==p.p) continue;
+  if(!inNet(p.src,r.src)) continue; if(r.dst && !inNet(p.dst,r.dst)) continue; if(r.port && r.port!==p.port) continue;
+  return {ok:r.a==='permit', i}; } return {ok:false,i:-1}; }
+const SV='172.16.4.10';
+const P=(src,extra={})=>Object.assign({src,dst:SV,p:'ip'},extra);
+const APP={21:'FTP',22:'SSH',80:'HTTP',443:'HTTPS',53:'DNS'};
+const LEVELS=[
+ {name:'第一關：標準型 ACL，只看來源',speed:9,gap:2300,count:9,
+  tip:'標準型只比對「來源 IP」。',
+  rules:[{a:'deny',src:'172.16.4.13/32',t:'拒絕 來源 172.16.4.13（這一台）'},{a:'permit',src:'172.16.0.0/16',t:'允許 來源 172.16.0.0　0.0.255.255'}],
+  pool:['172.16.4.13','172.16.4.14','172.16.200.1','10.1.1.5','192.168.1.9','172.17.0.1','172.16.0.1','172.16.4.13','8.8.8.8','172.16.99.99'].map(s=>P(s))},
+ {name:'第二關：擴充型 ACL，看協定和 port',speed:8,gap:2100,count:11,
+  tip:'擴充型會看來源、目的、協定和 port。',
+  rules:[{a:'deny',p:'tcp',src:'172.16.4.0/24',dst:SV+'/32',port:21,t:'拒絕 TCP 172.16.4.0/24 → 伺服器 port 21（FTP）'},{a:'permit',p:'tcp',src:'any',dst:SV+'/32',port:80,t:'允許 TCP 任何人 → 伺服器 port 80（HTTP）'},{a:'permit',p:'icmp',src:'any',t:'允許 ICMP（ping）任何人'}],
+  pool:[P('172.16.4.20',{p:'tcp',port:21}),P('172.16.9.20',{p:'tcp',port:21}),P('172.16.4.20',{p:'tcp',port:80}),P('8.8.8.8',{p:'tcp',port:80}),P('10.1.1.5',{p:'icmp'}),P('172.16.4.20',{p:'tcp',port:22}),P('192.168.1.9',{p:'tcp',port:443}),P('172.16.4.77',{p:'icmp'}),P('172.16.4.1',{p:'tcp',port:21}),P('10.9.9.9',{p:'udp',port:53})]},
+ {name:'第三關：照寫的順序，不是照想要的',speed:7,gap:1900,count:11,
+  tip:'有人把範圍大的規則寫在前面了。你要照 ACL 實際的結果判斷。',
+  rules:[{a:'permit',src:'10.0.0.0/8',t:'允許 來源 10.0.0.0　0.255.255.255'},{a:'deny',src:'10.1.1.66/32',t:'拒絕 來源 10.1.1.66（想擋這台）'},{a:'permit',src:'192.168.10.0/24',t:'允許 來源 192.168.10.0　0.0.0.255'}],
+  pool:['10.1.1.66','10.1.1.66','10.200.0.1','192.168.10.5','192.168.11.5','172.16.0.1','10.1.1.67','192.168.10.254','11.0.0.1'].map(s=>P(s))},
+ {name:'第四關：主管臨時加規則',speed:6,gap:1700,count:13,insertAt:5,
+  tip:'一開始跟第二關一樣，中途主管會在最上面插一條新規則。',
+  rules:null, insert:{a:'deny',src:'192.168.50.0/24',t:'拒絕 來源 192.168.50.0　0.0.0.255（實習生網段，全部擋）'},
+  pool:[P('192.168.50.8',{p:'tcp',port:80}),P('192.168.50.9',{p:'icmp'}),P('8.8.8.8',{p:'tcp',port:80}),P('172.16.4.20',{p:'tcp',port:21}),P('192.168.51.9',{p:'tcp',port:80}),P('10.1.1.5',{p:'icmp'}),P('192.168.50.200',{p:'tcp',port:80}),P('172.16.9.20',{p:'tcp',port:21}),P('172.16.4.20',{p:'tcp',port:443})]}
+];
+LEVELS[3].rules=LEVELS[1].rules.slice();
+const desc=p=>`來源 <b>${p.src}</b>${p.p==='ip'?'':` · ${p.p.toUpperCase()}${p.port?` ${p.port}${APP[p.port]?'（'+APP[p.port]+'）':''}`:''}`}${p.p==='ip'?'':' → 伺服器'}`;
+const pid=(lv,p)=>`L${lv}:${p.src}:${p.p}:${p.port||''}`;
+let combo=0, timers=[], over=false;
+const clearAll=()=>{ timers.forEach(t=>{clearTimeout(t);clearInterval(t);}); timers=[]; };
+function intro(){ clearAll(); over=false; combo=0;
+  K.intro(`<div class="rule">怎麼玩：每個封包上有兩個按鈕，<b>✅ 放行</b>、<b>⛔ 擋下</b>。判斷錯或來不及按（封包撞到路由器）都會扣愛心。答越快分數越高，連對有加分。</div>`,()=>level(0)); }
+function level(L){ const LV=LEVELS[L]; let rules=LV.rules.slice(); K.stage(LV.name);
+  K.main.innerHTML=`<div class="lvl"><span>${LV.tip}</span><span class="combo" id="aCombo"></span></div>
+   <div class="board"><div class="rules" id="aRules"></div><div class="field" id="aField"><div class="gate"><span>🛜</span>路由器</div></div></div><div class="log" id="aLog">封包要來了……</div>`;
+  const drawRules=(nw)=>{ document.getElementById('aRules').innerHTML=rules.map((r,i)=>`<div class="${nw&&i===0?'new':''}" data-i="${i}">${'①②③④⑤⑥'[i]} ${r.t}</div>`).join('')+`<div class="imp" data-i="-1">${'①②③④⑤⑥'[rules.length]}（看不到）全部拒絕</div>`; };
+  drawRules();
+  const pool=K.prioritize(K.shuffle(LV.pool),p=>pid(L,p)); const queue=[]; while(queue.length<LV.count) queue.push(...(queue.length?K.shuffle(LV.pool):pool)); queue.length=LV.count;
+  let sent=0, done=0; const field=document.getElementById('aField'); const lanes=[0,1,2]; let laneUse=[0,0,0];
+  const finishLevel=()=>{ if(over) return; clearAll(); const log=document.getElementById('aLog'); log.innerHTML=`<b>${LV.name} 過關！</b>`; const p=document.createElement('p'); p.className='center'; p.innerHTML=`<button class="primary">${L+1<LEVELS.length?'下一關 ▶':'看結算 ▶'}</button>`; p.firstChild.onclick=()=>L+1<LEVELS.length?level(L+1):K.result(true,'',intro); K.main.appendChild(p); };
+  const resolve=(card,pk,choice)=>{ if(card.dataset.done||over) return; card.dataset.done=1; done++; card.style.left=getComputedStyle(card).left; card.style.transitionDuration='0s';
+    const j=judge(rules,pk); const rEl=[...document.querySelectorAll('#aRules div')].find(x=>+x.dataset.i===j.i); if(rEl){ rEl.classList.add('hit'); setTimeout(()=>rEl.classList.remove('hit'),900); }
+    const ruleTxt=j.i<0?'沒有一條比對到，掉到看不到的「全部拒絕」':`比到第 ${'①②③④⑤⑥'[j.i]} 條：${rules[j.i].t}`;
+    const log=document.getElementById('aLog'); const t0=+card.dataset.t0; const left=Math.max(0,1-(Date.now()-t0)/(LV.speed*1000));
+    if(choice===j.ok){ combo++; const pts=40+Math.round(left*40)+Math.min(combo-1,6)*10; K.good(pts,card); K.cleared(pid(L,pk));
+      card.classList.add('done-ok'); timers.push(setTimeout(()=>card.remove(),650)); log.innerHTML=`✔ ${desc(pk)} → <b>${j.ok?'放行':'擋下'}</b>。${ruleTxt}`; }
+    else{ combo=0; card.classList.add('done-bad','shake'); const why=choice===null?'⏰ 來不及判斷，封包撞上路由器了。':''; log.innerHTML=`✘ ${why}${desc(pk)} 應該 <b>${j.ok?'放行':'擋下'}</b>。${ruleTxt}`;
+      if(K.miss({id:pid(L,pk),s:`${LV.name.split('：')[0]}　${desc(pk).replace(/<[^>]+>/g,'')}`,a:j.ok?'放行':'擋下',w:ruleTxt})){ over=true; clearAll(); setTimeout(()=>K.result(false,'',intro),900); return; }
+      setTimeout(()=>{card.style.transition='opacity .4s'; card.style.opacity=0; setTimeout(()=>card.remove(),450);},900); }
+    document.getElementById('aCombo').textContent=combo>1?`🔥 連對 ${combo}`:''; const kc=document.getElementById('kCombo'); if(kc) kc.textContent=combo;
+    laneUse[+card.dataset.lane]--; if(done>=LV.count) setTimeout(finishLevel,600); };
+  const spawn=()=>{ if(over||sent>=LV.count) return; const pk=queue[sent++];
+    if(LV.insert && sent===LV.insertAt+1){ rules=[LV.insert].concat(rules); drawRules(true); const b=document.createElement('div'); b.className='banner'; b.innerHTML='📢 主管：「最上面加一條，實習生網段全部擋掉！」'; field.appendChild(b); timers.push(setTimeout(()=>b.remove(),2600)); }
+    const ln=(sent-1)%3; laneUse[ln]++;
+    const card=document.createElement('div'); card.className='pk'; card.dataset.lane=ln; card.style.top=(10+ln*(field.clientHeight-20)/3)+'px';
+    card.innerHTML=`📦 ${desc(pk)}<div class="bt"><button class="y">✅ 放行</button><button class="n">⛔ 擋下</button></div>`;
+    card.querySelector('.y').onclick=()=>resolve(card,pk,true); card.querySelector('.n').onclick=()=>resolve(card,pk,false);
+    field.appendChild(card); card.dataset.t0=Date.now();
+    const W=field.clientWidth-field.querySelector('.gate').offsetWidth-card.offsetWidth-4; card.style.transitionDuration=LV.speed+'s'; requestAnimationFrame(()=>requestAnimationFrame(()=>card.style.left=W+'px'));
+    timers.push(setTimeout(()=>resolve(card,pk,null),LV.speed*1000+50));
+    timers.push(setTimeout(spawn,LV.gap)); };
+  timers.push(setTimeout(spawn,900)); }
+intro();
 </script></body></html>

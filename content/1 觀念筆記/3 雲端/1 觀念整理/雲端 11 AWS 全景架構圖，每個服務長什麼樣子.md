@@ -16,6 +16,8 @@ draft: false
 
 點大圖上任何一個服務（或下面的按鈕），跟它有關的線會亮起來、其他的變淡，下面出現它自己的流程圖。再點一次同一個服務，或點空白的地方，回到全部。
 
+最上面的「🧭 照課程看」可以選 AWS 實作、CloudFormation、RDS 實作或暖身賽，一章一章看每一章用到了哪些服務：橘色是這一章用到的，虛線框是前面已經用過的，也可以按自動播放。
+
 <iframe src="../../../static/animations/aws-map.html" width="100%" height="1000" style="border:0;border-radius:8px" loading="lazy" title="AWS 全景架構圖"></iframe>
 
 > [!note]- 不能互動時看這張（靜態版的大圖）
