@@ -1,5 +1,5 @@
 // 部落格小遊戲共用引擎 v2：故事任務、愛心、倒數計時、星星、最高分
-// 玩法：order（照順序點）、pick（選擇題，有倒數）、sort（拖拉分類）、match（翻牌配對）、blitz（限時對錯）
+// 玩法：order（照順序點）、pick（選擇題，有倒數）、sort（拖拉分類）、match（翻牌配對）、blitz（限時對錯，按鈕文字可換）、hop（在拓樸圖上一站一站送封包）
 // 用法：<div id="game"></div> 後呼叫 runGame(config)
 (function(){
   const CSS=`
@@ -79,6 +79,23 @@
   .yn .y{border-color:var(--ok);color:var(--ok)} .yn .n{border-color:var(--bad);color:var(--bad)}
   .flash-ok{animation:fok .4s}@keyframes fok{50%{background:var(--ok-bg)}}
   .flash-bad{animation:fbad .4s}@keyframes fbad{50%{background:var(--bad-bg)}}
+  /* hop */
+  .topo{width:100%;height:auto;display:block;margin-top:8px;background:var(--chip);border-radius:12px}
+  .topo .ln{stroke:var(--line);stroke-width:4;transition:stroke .3s}
+  .topo .ln.on{stroke:var(--ok)} .topo .ln.badl{stroke:var(--bad)}
+  .topo .lt{font-size:11px;fill:var(--sub)}
+  .topo .nd{cursor:pointer}
+  .topo .nd rect{fill:var(--card);stroke:var(--line);stroke-width:2;transition:stroke .2s,fill .2s}
+  .topo .nd:hover rect{stroke:var(--accent)}
+  .topo .nd.cur rect{stroke:var(--gold);stroke-width:3;fill:var(--sel)}
+  .topo .nd.goal rect{stroke-dasharray:5 3;stroke:var(--accent)}
+  .topo .nd.ok rect{stroke:var(--ok);fill:var(--ok-bg)}
+  .topo .nd.bad rect{stroke:var(--bad);fill:var(--bad-bg)}
+  .topo .nd text{fill:var(--text);font-size:12px;font-weight:700;pointer-events:none}
+  .topo .nd .ic{font-size:20px}
+  .topo .nd .sub{font-size:10.5px;font-weight:500;fill:var(--sub)}
+  .topo .pk{font-size:22px;transition:transform .45s ease-in-out;pointer-events:none}
+  .note{margin-top:8px;font-size:14px;color:var(--sub);min-height:22px;text-align:center}
   .conf{position:fixed;top:-10px;width:8px;height:14px;z-index:9;animation:fall linear forwards;border-radius:2px}
   @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}`;
 
@@ -120,7 +137,7 @@
       $('gGo').onclick=()=>run(r); $('gGo').focus();
     }
     function run(r){ const R=cfg.rounds[r]; const done=()=>{ if(!stopped) roundCard(r+1); };
-      ({order:orderRound,pick:pickRound,sort:sortRound,match:matchRound,blitz:blitzRound})[R.type](R,r,done); }
+      ({order:orderRound,pick:pickRound,sort:sortRound,match:matchRound,blitz:blitzRound,hop:hopRound})[R.type](R,r,done); }
     const after=r=> r+1<cfg.rounds.length?`下一個任務 ▶`:'看結算 ▶';
     function failed(){ stopped=true; clearT(); setTimeout(()=>result(false),700); }
 
@@ -213,16 +230,46 @@
     function blitzRound(R,r,done){
       const items=shuffle(R.items); let k=0, ok=0; const LIM=R.time||30, t0=Date.now(); let over=false;
       main.innerHTML=`<p class="center q" style="margin:0">${R.ask||'這句話對還是錯？'}　答對 <b id="gOk">0</b> 題</p><div class="tbar"><i id="gT" style="width:100%"></i></div>
-        <div class="bq" id="gQ"></div><div class="yn"><button class="y" id="gY">⭕ 對</button><button class="n" id="gN">❌ 錯</button></div><div class="fb" id="gFb"></div>`;
+        <div class="bq" id="gQ"></div><div class="yn"><button class="y" id="gY">${R.yes||'⭕ 對'}</button><button class="n" id="gN">${R.no||'❌ 錯'}</button></div><div class="fb" id="gFb"></div>`;
       const show=()=>{ $('gQ').textContent=items[k].s; };
       const end=(why)=>{ if(over) return; over=true; clearT(); $('gY').disabled=$('gN').disabled=true;
         $('gQ').textContent=`${why}　答對 ${ok} 題`; $('gFb').className='fb ok'; $('gFb').textContent=ok>=items.length*0.8?'反應超快！':'每一題的解說會在結算時列出來。'; nextBtn(after(r),done); };
       const ans=(v,btn)=>{ if(over||stopped) return; const it=items[k];
         if(v===it.ok){ ok++; $('gOk').textContent=ok; good(btn,50); $('gQ').classList.remove('flash-bad'); void $('gQ').offsetWidth; $('gQ').classList.add('flash-ok'); $('gFb').className='fb'; }
-        else{ miss({right:it.ok?'對':'錯',s:it.s,w:it.w},false); $('gQ').classList.remove('flash-ok'); void $('gQ').offsetWidth; $('gQ').classList.add('flash-bad'); $('gFb').className='fb bad'; $('gFb').textContent=`✘ ${it.s} → ${it.ok?'對':'錯'}。${it.w}`; }
+        else{ miss({right:it.ok?(R.yes||'對'):(R.no||'錯'),s:it.s,w:it.w},false); $('gQ').classList.remove('flash-ok'); void $('gQ').offsetWidth; $('gQ').classList.add('flash-bad'); $('gFb').className='fb bad'; $('gFb').textContent=`✘ ${it.s} → ${it.ok?(R.yes||'對'):(R.no||'錯')}。${it.w}`; }
         k++; if(k>=items.length) return end('題目全部答完！'); show(); };
       $('gY').onclick=e=>ans(true,e.target); $('gN').onclick=e=>ans(false,e.target); show();
       clearT(); timer=setInterval(()=>{ const left=LIM-(Date.now()-t0)/1000, el=$('gT'); if(!el) return clearT(); el.style.width=Math.max(0,left/LIM*100)+'%'; el.className=left<LIM*.25?'hot':left<LIM*.5?'warn':''; if(left<=0) end('⏰ 時間到！'); },200);
+    }
+
+    // 拓樸送封包：從起點一站一站點下一跳
+    function hopRound(R,r,done){
+      const W=R.w||600,H=R.h||280, N={}; R.nodes.forEach(n=>N[n.id]=n);
+      const adj=(a,b)=>R.links.some(l=>(l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a));
+      const items=R.shuffle===false?R.items:shuffle(R.items); let k=0;
+      (function one(){
+        const it=items[k]; let cur=it.from, n=0, locked=false;
+        $('gStage').textContent=`任務 ${NUM[r]}：${R.name}（${k+1}/${items.length}）`;
+        const links=R.links.map((l,i)=>{ const a=N[l[0]],b=N[l[1]]; return `<line class="ln" id="gL${i}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`+(l[2]?`<text class="lt" x="${(a.x+b.x)/2+4}" y="${(a.y+b.y)/2-6}">${l[2]}</text>`:''); }).join('');
+        const nodes=R.nodes.map(n=>`<g class="nd" id="gN_${n.id}" data-id="${n.id}"><rect x="${n.x-46}" y="${n.y-26}" width="92" height="52" rx="10"/><text class="ic" x="${n.x-40}" y="${n.y+7}">${n.icon||'🖥️'}</text><text x="${n.x-14}" y="${n.y-2}">${n.label}</text>${n.sub?`<text class="sub" x="${n.x-14}" y="${n.y+14}">${n.sub}</text>`:''}</g>`).join('');
+        main.innerHTML=`<div class="q">${R.label||'封包任務'}</div><div class="scene">${it.s}</div>
+          <p style="font-weight:700;margin:10px 0 0">${R.ask||'點下一站，把封包送到目的地'}　<span class="muted">（${it.path.length} 跳）</span></p>
+          <svg class="topo" viewBox="0 0 ${W} ${H}">${links}${nodes}<text class="pk" id="gPk">📦</text></svg><div class="note" id="gNote">${it.start||''}</div><div class="fb" id="gFb"></div>`;
+        const pk=$('gPk'); const place=id=>{ const p=N[id]; pk.setAttribute('transform',`translate(${p.x+28},${p.y-18})`); };
+        pk.setAttribute('x',0); pk.setAttribute('y',0); place(cur);
+        const mark=()=>{ R.nodes.forEach(x=>{ const g=$('gN_'+x.id); g.classList.toggle('cur',x.id===cur); g.classList.toggle('goal',x.id===it.path[it.path.length-1]&&x.id!==cur); }); };
+        mark();
+        R.nodes.forEach(x=>{ const g=$('gN_'+x.id); g.onclick=()=>{ if(locked||stopped||x.id===cur) return;
+          const li=R.links.findIndex(l=>(l[0]===cur&&l[1]===x.id)||(l[1]===cur&&l[0]===x.id)); const le=li<0?null:$('gL'+li);
+          if(li<0){ $('gNote').textContent=`「${x.label}」跟目前位置沒有線連著，封包飛不過去。`; g.classList.add('bad'); setTimeout(()=>g.classList.remove('bad'),450); return; }
+          if(x.id===it.path[n]){ le.classList.add('on'); cur=x.id; n++; place(cur); mark(); g.classList.add('ok'); setTimeout(()=>g.classList.remove('ok'),600); good(g,50);
+            $('gNote').textContent=(it.notes&&it.notes[n-1])||''; $('gFb').className='fb';
+            if(n===it.path.length){ locked=true; $('gFb').className='fb ok'; $('gFb').innerHTML='送達！'+(it.why||''); nextBtn(k+1<items.length?'下一個封包':after(r),()=>{k++;k<items.length?one():done();}); }
+          }else{ le.classList.add('badl'); setTimeout(()=>le.classList.remove('badl'),500); g.classList.add('bad'); setTimeout(()=>g.classList.remove('bad'),500);
+            $('gFb').className='fb bad'; $('gFb').innerHTML=`走「${x.label}」不對，扣一顆愛心。${(it.wrong&&it.wrong[x.id])||it.hint||'想想這一站是看什麼資訊決定往哪走。'}`;
+            add(-15); if(miss({right:it.path.map(p=>N[p].label).join('→'),s:it.s,w:it.why||''})) failed(); }
+        }; });
+      })();
     }
 
     function confetti(){ const cs=['#f59e0b','#10b981','#3b82f6','#ef4444','#8b5cf6','#ec4899']; for(let i=0;i<70;i++){ const d=document.createElement('div'); d.className='conf'; d.style.left=Math.random()*100+'vw'; d.style.background=cs[i%cs.length]; d.style.animationDuration=(1.6+Math.random()*1.6)+'s'; d.style.animationDelay=(Math.random()*.6)+'s'; document.body.appendChild(d); setTimeout(()=>d.remove(),4000);} }

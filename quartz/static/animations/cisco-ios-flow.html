@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cisco 設備開機和操作模式｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+"title": "Cisco 設備開機和操作模式",
+"viewBox": [
+820,
+420
+],
+"hint": "上面切換三種情境：開機流程、操作模式、存檔。點方塊可以看它是做什麼的。",
+"areas": [
+{
+"x": 20,
+"y": 40,
+"w": 780,
+"h": 170,
+"label": "設備裡的四種記憶體",
+"color": "gray",
+"dash": true
+},
+{
+"x": 20,
+"y": 240,
+"w": 780,
+"h": 160,
+"label": "開機後會到的地方",
+"color": "gray",
+"dash": true
+}
+],
+"nodes": [
+{
+"id": "power",
+"label": "⚡ 通電",
+"x": 90,
+"y": 120,
+"w": 100,
+"color": "orange",
+"d": "接上電源，設備開始開機。"
+},
+{
+"id": "rom",
+"label": "ROM",
+"sub": "POST、Bootstrap",
+"x": 250,
+"y": 120,
+"w": 130,
+"color": "gray",
+"d": "ROM 是唯讀記憶體，放開機自我檢查（POST）和開機引導程式（Bootstrap），還有一個救援用的迷你系統 ROMMON。"
+},
+{
+"id": "flash",
+"label": "Flash",
+"sub": "放 IOS 作業系統",
+"x": 420,
+"y": 120,
+"w": 140,
+"color": "blue",
+"d": "Flash 就像電腦的硬碟，放 IOS 作業系統的映像檔，斷電不會消失。"
+},
+{
+"id": "nvram",
+"label": "NVRAM",
+"sub": "startup-config",
+"x": 590,
+"y": 120,
+"w": 140,
+"color": "purple",
+"d": "NVRAM 放「開機組態檔」startup-config，斷電不會消失，下次開機會照它設定。"
+},
+{
+"id": "ram",
+"label": "RAM",
+"sub": "running-config",
+"x": 740,
+"y": 120,
+"w": 100,
+"color": "green",
+"d": "RAM 放正在跑的 IOS 和「執行組態檔」running-config。改設定都是改這裡，斷電就沒了。"
+},
+{
+"id": "tftp",
+"label": "TFTP 伺服器",
+"sub": "備援",
+"x": 120,
+"y": 320,
+"w": 130,
+"color": "teal",
+"d": "Flash 找不到 IOS 時，會試著從網路上的 TFTP 伺服器抓，也常拿來備份 IOS 和組態檔。"
+},
+{
+"id": "rommon",
+"label": "ROMMON",
+"sub": "救援模式",
+"x": 290,
+"y": 320,
+"w": 120,
+"color": "red",
+"d": "連 IOS 都找不到時進入的救援模式，用來重灌 IOS 或破解密碼。"
+},
+{
+"id": "setup",
+"label": "Setup Mode",
+"sub": "新機問答",
+"x": 460,
+"y": 320,
+"w": 130,
+"color": "orange",
+"d": "NVRAM 裡沒有組態檔（新機或清空過）時，會問你要不要用一問一答的方式設定。"
+},
+{
+"id": "user",
+"label": "Router>",
+"sub": "一般用戶模式",
+"x": 600,
+"y": 320,
+"w": 120,
+"color": "blue",
+"d": "只能看一些基本狀態，權限等級 1。"
+},
+{
+"id": "priv",
+"label": "Router#",
+"sub": "特權模式",
+"x": 730,
+"y": 320,
+"w": 110,
+"color": "purple",
+"d": "可以看所有設定、除錯，也是進設定模式的前一站，權限等級 15。"
+}
+],
+"scenarios": [
+{
+"name": "開機流程",
+"intro": "設備開機跟電腦很像：先自我檢查，再找作業系統，最後讀設定檔。",
+"steps": [
+{
+"at": "power",
+"tok": "開機",
+"t": "通電",
+"x": "接上電源，設備開始開機。"
+},
+{
+"at": "rom",
+"tok": "POST",
+"t": "硬體自我檢查",
+"x": "ROM 先跑 POST，檢查 CPU、記憶體、介面這些硬體有沒有問題。"
+},
+{
+"at": "rom",
+"tok": "Bootstrap",
+"t": "開機引導",
+"x": "接著跑 Bootstrap，它的工作是去找 IOS 作業系統在哪裡。"
+},
+{
+"at": "flash",
+"tok": "找 IOS",
+"t": "先找 Flash",
+"x": "預設先到 Flash 找 IOS 映像檔，找到就載入。"
+},
+{
+"at": "ram",
+"tok": "IOS",
+"t": "IOS 載入 RAM",
+"x": "IOS 被解開放進 RAM 執行，就像電腦把作業系統讀進記憶體。",
+"hi": [
+"flash",
+"ram"
+]
+},
+{
+"at": "nvram",
+"tok": "找設定",
+"t": "找組態檔",
+"x": "IOS 跑起來後，去 NVRAM 找 startup-config。"
+},
+{
+"at": "ram",
+"tok": "running",
+"t": "複製成 running-config",
+"x": "找到就把它複製到 RAM，變成 running-config，設備照這份設定開始工作。",
+"hi": [
+"nvram",
+"ram"
+]
+},
+{
+"at": "user",
+"tok": ">",
+"t": "完成",
+"x": "開機完成，出現 Router> 提示字元，等你登入。"
+}
+]
+},
+{
+"name": "找不到東西時",
+"intro": "開機過程中某個東西不見了，設備會一層一層找備案。",
+"steps": [
+{
+"at": "flash",
+"tok": "找 IOS",
+"x": "Flash 裡的 IOS 壞掉或被刪了。",
+"bad": true
+},
+{
+"at": "tftp",
+"tok": "找 IOS",
+"t": "改找 TFTP",
+"x": "改從網路上的 TFTP 伺服器找 IOS。"
+},
+{
+"at": "rommon",
+"tok": "rommon>",
+"t": "都找不到",
+"x": "TFTP 也沒有，就進 ROMMON 救援模式，要手動重灌 IOS。"
+},
+{
+"at": "nvram",
+"tok": "找設定",
+"t": "另一種情況：沒有組態檔",
+"x": "如果 IOS 有找到，但 NVRAM 是空的（新機或清空過）……",
+"bad": true
+},
+{
+"at": "setup",
+"tok": "問答",
+"t": "進 Setup Mode",
+"x": "就會進 Setup Mode，問你要不要用問答的方式設定。一般都回答 no，自己手動設定。"
+}
+]
+},
+{
+"name": "存檔很重要",
+"intro": "改設定改的是 RAM 裡的 running-config，沒存檔的話，重開機就全部不見。",
+"steps": [
+{
+"at": "priv",
+"tok": "改設定",
+"t": "進特權模式改設定",
+"x": "從 Router> 進到 Router#，再進設定模式改東西。"
+},
+{
+"at": "ram",
+"tok": "已修改",
+"t": "改到 running-config",
+"x": "剛剛改的設定只存在 RAM 的 running-config，馬上生效。"
+},
+{
+"at": "nvram",
+"tok": "存檔",
+"t": "存到 NVRAM",
+"x": "存檔就是把 running-config 複製到 NVRAM，變成 startup-config。",
+"hi": [
+"ram",
+"nvram"
+]
+},
+{
+"at": "power",
+"tok": "重開機",
+"t": "重開機",
+"x": "重開機後 RAM 會清空。"
+},
+{
+"at": "ram",
+"tok": "running",
+"t": "設定還在",
+"x": "因為有存檔，開機時又從 NVRAM 複製回來，設定都還在。沒存檔的話就要重打一次。",
+"hi": [
+"nvram",
+"ram"
+]
+}
+]
+}
+]
+});
+</script></body></html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VLAN 和 Trunk｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+"title": "VLAN、Trunk 和 Inter-VLAN 路由",
+"viewBox": [
+820,
+440
+],
+"hint": "紅色是 VLAN 10（業務部）、紫色是 VLAN 20（人事部）。切換情境看封包怎麼走。",
+"areas": [
+{
+"x": 20,
+"y": 150,
+"w": 360,
+"h": 280,
+"label": "2 樓",
+"color": "gray",
+"dash": true
+},
+{
+"x": 440,
+"y": 150,
+"w": 360,
+"h": 280,
+"label": "3 樓",
+"color": "gray",
+"dash": true
+}
+],
+"nodes": [
+{
+"id": "r",
+"label": "🛜 路由器",
+"sub": "單臂路由",
+"x": 200,
+"y": 60,
+"w": 150,
+"color": "orange",
+"d": "一條實體線分成好幾個子介面，每個子介面對應一個 VLAN，負責讓不同 VLAN 互通。"
+},
+{
+"id": "s1",
+"label": "🔀 SW1",
+"x": 200,
+"y": 220,
+"w": 130,
+"color": "green",
+"d": "2 樓的交換器。"
+},
+{
+"id": "s2",
+"label": "🔀 SW2",
+"x": 620,
+"y": 220,
+"w": 130,
+"color": "green",
+"d": "3 樓的交換器。"
+},
+{
+"id": "a10",
+"label": "💻 業務 A",
+"sub": "VLAN 10",
+"x": 110,
+"y": 370,
+"w": 130,
+"color": "red",
+"d": "業務部，VLAN 10，網段 10.1.10.0/24。"
+},
+{
+"id": "a20",
+"label": "💻 人事 A",
+"sub": "VLAN 20",
+"x": 290,
+"y": 370,
+"w": 130,
+"color": "purple",
+"d": "人事部，VLAN 20，網段 10.1.20.0/24。"
+},
+{
+"id": "b10",
+"label": "💻 業務 B",
+"sub": "VLAN 10",
+"x": 530,
+"y": 370,
+"w": 130,
+"color": "red",
+"d": "3 樓的業務部，一樣是 VLAN 10。"
+},
+{
+"id": "b20",
+"label": "💻 人事 B",
+"sub": "VLAN 20",
+"x": 710,
+"y": 370,
+"w": 130,
+"color": "purple",
+"d": "3 樓的人事部，VLAN 20。"
+}
+],
+"lines": [
+{
+"from": "r",
+"to": "s1",
+"color": "orange",
+"width": 4
+},
+{
+"from": "s1",
+"to": "s2",
+"color": "orange",
+"width": 5
+},
+{
+"from": "s1",
+"to": "a10",
+"color": "red"
+},
+{
+"from": "s1",
+"to": "a20",
+"color": "purple"
+},
+{
+"from": "s2",
+"to": "b10",
+"color": "red"
+},
+{
+"from": "s2",
+"to": "b20",
+"color": "purple"
+}
+],
+"scenarios": [
+{
+"name": "同 VLAN 跨交換器",
+"intro": "業務 A 要傳給 3 樓的業務 B。兩台都在 VLAN 10，但接在不同交換器上。",
+"steps": [
+{
+"at": "a10",
+"tok": "沒標籤",
+"t": "送出一般封包",
+"x": "電腦送出的是普通的乙太網路封包，沒有任何 VLAN 標籤。電腦根本不知道自己在哪個 VLAN。"
+},
+{
+"at": "s1",
+"tok": "屬於 10",
+"t": "Access 埠",
+"x": "SW1 看這個封包是從「VLAN 10 的 Access 埠」進來的，就知道它屬於 VLAN 10。"
+},
+{
+"at": "s1",
+"tok": "Tag 10",
+"t": "上 Trunk 前加標籤",
+"x": "要走兩台交換器之間的 Trunk，SW1 在封包裡插入 4 bytes 的 802.1Q 標籤，寫上 VLAN 10。",
+"color": "red"
+},
+{
+"at": "s2",
+"tok": "Tag 10",
+"t": "Trunk 一條線走所有 VLAN",
+"x": "Trunk 線可以同時載很多個 VLAN 的封包，靠標籤分辨誰是誰。",
+"color": "red"
+},
+{
+"at": "b10",
+"tok": "拿掉標籤",
+"t": "送到業務 B",
+"x": "SW2 看到標籤是 10，只送給 VLAN 10 的埠，送出去之前把標籤拿掉。人事 B 完全收不到。"
+}
+]
+},
+{
+"name": "不同 VLAN 不通",
+"intro": "業務 A 想傳給同一台交換器上的人事 A。",
+"steps": [
+{
+"at": "a10",
+"tok": "給人事",
+"t": "業務 A 送出",
+"x": "兩台電腦接在同一台 SW1 上，看起來很近。"
+},
+{
+"at": "s1",
+"tok": "VLAN 10",
+"t": "交換器只在 VLAN 內轉送",
+"x": "一個 VLAN 就是一個廣播網域，也是一個 IP 網段。交換器不會把 VLAN 10 的封包送到 VLAN 20 的埠。"
+},
+{
+"at": "a20",
+"tok": "收不到",
+"t": "不通",
+"x": "人事 A 收不到。不同 VLAN 要互通，一定要經過三層設備（路由器或 L3 交換器）。",
+"bad": true
+}
+]
+},
+{
+"name": "Inter-VLAN 單臂路由",
+"intro": "要讓業務 A 和人事 A 互通，靠路由器的子介面幫忙轉。",
+"steps": [
+{
+"at": "a10",
+"tok": "給閘道",
+"t": "送給預設閘道",
+"x": "業務 A 發現對方在別的網段，就把封包送給自己的預設閘道（路由器 VLAN 10 子介面的 IP）。"
+},
+{
+"at": "s1",
+"tok": "Tag 10",
+"t": "從 Trunk 上去",
+"x": "SW1 和路由器之間也是 Trunk，封包加上 VLAN 10 的標籤送上去。",
+"color": "red"
+},
+{
+"at": "r",
+"tok": "子介面 .10",
+"t": "路由器收到",
+"x": "標籤 10 的封包由「處理 VLAN 10」的子介面收下，路由器查路由表，目的地在 VLAN 20 的網段。"
+},
+{
+"at": "r",
+"tok": "Tag 20",
+"t": "換成 VLAN 20",
+"x": "從「處理 VLAN 20」的子介面送出，標籤換成 20。同一條實體線進、同一條出，所以叫單臂路由。",
+"color": "purple"
+},
+{
+"at": "a20",
+"tok": "收到",
+"t": "人事 A 收到",
+"x": "SW1 看到標籤 20，送給 VLAN 20 的埠，人事 A 收到了。"
+}
+]
+},
+{
+"name": "Native VLAN 不一致",
+"intro": "Trunk 上有一個 Native VLAN，它的封包不加標籤。兩邊設定不一樣就會出事。",
+"base": {
+"s1": {
+"sub": "Native 1"
+},
+"s2": {
+"sub": "Native 99"
+}
+},
+"steps": [
+{
+"at": "s1",
+"tok": "沒標籤",
+"t": "Native VLAN 不加標籤",
+"x": "SW1 的 Native VLAN 是 1，VLAN 1 的封包走 Trunk 時不加標籤。"
+},
+{
+"at": "s2",
+"tok": "當成 99",
+"t": "對面認錯",
+"x": "SW2 的 Native VLAN 設成 99，收到沒標籤的封包就當成 VLAN 99。",
+"bad": true
+},
+{
+"at": "s2",
+"tok": "合併",
+"t": "結果",
+"x": "Trunk 還是會建起來，但兩個 VLAN 被混成同一個廣播網域，設備會跳出 Native VLAN mismatch 的警告。駭客也可能利用這點跳到別的 VLAN，所以兩端 Native VLAN 一定要一樣。"
+}
+]
+}
+]
+});
+</script></body></html>

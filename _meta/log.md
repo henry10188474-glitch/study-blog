@@ -352,3 +352,8 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - RDS 實作總覽改名為 [[RDS 實作總覽，從建立到清理的完整流程]]，改成完成版，舊網址轉到新文章；嵌 rds-flow 動畫、rds-game 小遊戲
 - 雲端 10 的 03 嵌 sql-flow 動畫、sql-game 小遊戲
 - 首頁、資料庫目錄、差異那篇、RDS 1-2 導覽一起更新；資料庫篇數 21
+
+## 2026-12-30 新增 Cisco 網路設備分類
+- 觀念筆記/7 Cisco 網路設備：IOS、交換器、VLAN 和 Trunk、路由基礎、RIP 和 OSPF、ACL、NAT、IPSec VPN 共 8 篇，依桌面 VM 資料夾的 Cisco 講義（Part1 Ch1～5、Part2 Ch1～3）整理，先不放指令
+- 每篇一個動畫（anim-engine）和一個故事關卡小遊戲；game-engine 新增 hop 玩法（在拓樸圖上一站一站點下一跳送封包），blitz 按鈕文字可換（ACL 用放行／擋下）
+- 首頁、觀念筆記目錄加入新分類；VPN、3-1 VLAN 加上相關連結

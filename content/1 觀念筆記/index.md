@@ -1,7 +1,7 @@
 ---
 title: 觀念筆記
 date: 2026-12-30
-description: "上課內容、老師白板和講義觀念的整理，照網路 → Linux → 雲端 → VPC → 容器 → 部落格的順序排"
+description: "上課內容、老師白板和講義觀念的整理，照網路 → Linux → 雲端 → VPC → 容器 → 部落格 → Cisco 的順序排"
 ---
 
 > [!note] 這個資料夾放什麼
@@ -15,3 +15,4 @@ description: "上課內容、老師白板和講義觀念的整理，照網路 �
 | [[1 觀念筆記/4 VPC/index\|VPC 網路]] | VPC 怎麼運作、自己建一個 VPC（附動畫和小遊戲） |
 | [[1 觀念筆記/5 容器與 Kubernetes/index\|容器與 Kubernetes]] | 虛擬機和容器、K8s 架構、物件、Pod、從 Compose 到 K8s |
 | [[1 觀念筆記/6 部落格建置/index\|部落格建置]] | 這個部落格怎麼設計、怎麼分工 |
+| [[1 觀念筆記/7 Cisco 網路設備/index\|Cisco 網路設備]] | IOS、交換器、VLAN、路由、RIP 和 OSPF、ACL、NAT、IPSec VPN（每篇都有動畫和小遊戲） |

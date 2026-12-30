@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>大樓網管的 VLAN 任務</title></head>
+<body><div id="game"></div><script src="game-engine.js"></script><script>
+runGame({
+"title": "大樓網管的 VLAN 任務",
+"key": "cisco-vlan",
+"story": {
+"avatar": "🏢",
+"role": "新大樓的網管",
+"brief": "公司搬進新大樓，業務部和人事部分散在 2 樓和 3 樓。老闆要求：同部門要互通、不同部門預設不通，但要能透過路由器互傳。網路全交給你了。",
+"win": "搬家第一天大家都上得了網，人事部的薪資資料也沒被業務部看到，老闆很滿意。",
+"lose": "VLAN 亂掉了，業務部收到人事部的廣播……先回去看一次 VLAN 動畫吧。"
+},
+"rounds": [
+{
+"type": "hop",
+"name": "送封包",
+"mission": "點拓樸上的設備，一站一站把封包送到目的地。想一想哪些路是通的。",
+"w": 600,
+"h": 280,
+"nodes": [
+{
+"id": "a10",
+"label": "業務 A",
+"sub": "VLAN 10",
+"icon": "💻",
+"x": 70,
+"y": 230
+},
+{
+"id": "a20",
+"label": "人事 A",
+"sub": "VLAN 20",
+"icon": "💻",
+"x": 200,
+"y": 230
+},
+{
+"id": "s1",
+"label": "SW1",
+"sub": "2 樓",
+"icon": "🔀",
+"x": 140,
+"y": 135
+},
+{
+"id": "r",
+"label": "路由器",
+"sub": "單臂路由",
+"icon": "🛜",
+"x": 300,
+"y": 45
+},
+{
+"id": "s2",
+"label": "SW2",
+"sub": "3 樓",
+"icon": "🔀",
+"x": 460,
+"y": 135
+},
+{
+"id": "b10",
+"label": "業務 B",
+"sub": "VLAN 10",
+"icon": "💻",
+"x": 400,
+"y": 230
+},
+{
+"id": "b20",
+"label": "人事 B",
+"sub": "VLAN 20",
+"icon": "💻",
+"x": 530,
+"y": 230
+}
+],
+"links": [
+[
+"a10",
+"s1",
+"access"
+],
+[
+"a20",
+"s1",
+"access"
+],
+[
+"s1",
+"r",
+"trunk"
+],
+[
+"s1",
+"s2",
+"trunk"
+],
+[
+"s2",
+"b10",
+"access"
+],
+[
+"s2",
+"b20",
+"access"
+]
+],
+"items": [
+{
+"s": "業務 A 要傳給 3 樓的業務 B（都是 VLAN 10）",
+"from": "a10",
+"path": [
+"s1",
+"s2",
+"b10"
+],
+"notes": [
+"SW1：從 VLAN 10 的 Access 埠進來",
+"Trunk 上加了 802.1Q 標籤：VLAN 10",
+"SW2 拿掉標籤，只送給 VLAN 10"
+],
+"why": "同 VLAN 跨交換器，靠 Trunk 帶著標籤過去，不用經過路由器。",
+"wrong": {
+"r": "同一個 VLAN 不用經過路由器。"
+}
+},
+{
+"s": "業務 A 要傳給同一台交換器上的人事 A（VLAN 10 → 20）",
+"from": "a10",
+"path": [
+"s1",
+"r",
+"s1",
+"a20"
+],
+"notes": [
+"SW1 收到，目的在別的網段，要送給閘道",
+"路由器的 .10 子介面收下，查表後從 .20 子介面送出",
+"SW1 看到標籤 20",
+"送到人事 A"
+],
+"why": "不同 VLAN 一定要繞路由器，同一條線上去再下來，所以叫單臂路由。",
+"wrong": {
+"a20": "不同 VLAN，交換器不會直接送過去，要先繞路由器。"
+}
+},
+{
+"s": "人事 B（3 樓 VLAN 20）要傳給業務 A（2 樓 VLAN 10）",
+"from": "b20",
+"path": [
+"s2",
+"s1",
+"r",
+"s1",
+"a10"
+],
+"notes": [
+"SW2：標上 VLAN 20 送上 Trunk",
+"SW1：目的是閘道，往路由器送",
+"路由器換成 VLAN 10",
+"SW1：送給 VLAN 10 的埠",
+"送達"
+],
+"why": "跨樓又跨 VLAN：先走 Trunk 到 SW1，再繞路由器換 VLAN。"
+}
+]
+},
+{
+"type": "sort",
+"name": "埠要設成什麼",
+"mission": "幫交換器的每個埠決定要設成 Access 還是 Trunk。",
+"ask": "Access 埠還是 Trunk 埠？",
+"bins": [
+"Access 埠",
+"Trunk 埠"
+],
+"cards": [
+{
+"t": "接員工電腦",
+"b": 0,
+"w": "電腦只屬於一個 VLAN。"
+},
+{
+"t": "接印表機",
+"b": 0,
+"w": "終端設備用 Access。"
+},
+{
+"t": "SW1 接 SW2",
+"b": 1,
+"w": "要讓多個 VLAN 一起過。"
+},
+{
+"t": "交換器接單臂路由的路由器",
+"b": 1,
+"w": "路由器要收好幾個 VLAN 的封包。"
+},
+{
+"t": "封包會帶 802.1Q 標籤",
+"b": 1,
+"w": "標籤只在 Trunk 上出現。"
+},
+{
+"t": "只屬於一個 VLAN",
+"b": 0,
+"w": "Access 埠就是一個 VLAN。"
+},
+{
+"t": "有 Native VLAN 的設定",
+"b": 1,
+"w": "Native VLAN 的封包在 Trunk 上不加標籤。"
+}
+]
+},
+{
+"type": "pick",
+"name": "VTP 角色",
+"mission": "大樓有 6 台交換器，你用 VTP 統一管理 VLAN。判斷每台該扮演什麼角色。",
+"cols": 3,
+"time": 20,
+"options": [
+"Server",
+"Client",
+"Transparent"
+],
+"keepOrder": true,
+"pool": [
+{
+"s": "機房核心交換器，你要在這台新增、刪除 VLAN，同步給全部的人",
+"o": null,
+"a": 0,
+"w": "Server 可以建、改、刪 VLAN，並發布出去。這也是預設模式。"
+},
+{
+"s": "各樓層的交換器，只要乖乖跟著核心同步，不能自己改 VLAN",
+"o": null,
+"a": 1,
+"w": "Client 不能改，只能同步。"
+},
+{
+"s": "實驗室的交換器，想自己亂建 VLAN 又不影響別人，但要幫忙轉傳 VTP 訊息",
+"o": null,
+"a": 2,
+"w": "Transparent 自己的 VLAN 只在本機有效，不同步，但會轉傳。"
+},
+{
+"s": "哪一種模式「不能」建立 VLAN？",
+"o": null,
+"a": 1,
+"w": "Client 不行。"
+},
+{
+"s": "哪一種模式「不會」跟著別人同步 VLAN？",
+"o": null,
+"a": 2,
+"w": "Transparent 不同步。"
+}
+]
+},
+{
+"type": "blitz",
+"name": "驗收",
+"mission": "老闆來驗收，快速回答他的問題！",
+"time": 30,
+"items": [
+{
+"s": "一個 VLAN 就是一個廣播網域",
+"ok": true,
+"w": "也就是一個 IP 網段。"
+},
+{
+"s": "電腦送出的封包本身就帶 VLAN 標籤",
+"ok": false,
+"w": "電腦送的是一般封包，交換器在 Trunk 上才加標籤。"
+},
+{
+"s": "802.1Q 標籤大小是 4 bytes",
+"ok": true,
+"w": "裡面有 12 bits 的 VLAN ID。"
+},
+{
+"s": "Trunk 兩端的 Native VLAN 不一樣也沒關係",
+"ok": false,
+"w": "會讓兩個 VLAN 混在一起，還有安全風險。"
+},
+{
+"s": "不同 VLAN 要互通，要靠路由器或 L3 交換器",
+"ok": true,
+"w": "交換器不會跨 VLAN 轉送。"
+},
+{
+"s": "VTP 訊息只會在 Trunk 埠上傳",
+"ok": true,
+"w": "Access 埠不傳 VTP。"
+},
+{
+"s": "ISL 是 IEEE 的國際標準",
+"ok": false,
+"w": "ISL 是 Cisco 自己的，802.1Q 才是標準。"
+},
+{
+"s": "VLAN 資料庫裡沒有的 VLAN，交換器收到那個標籤的封包也處理不了",
+"ok": true,
+"w": "所以要用 VTP 讓每台都有全部的 VLAN。"
+}
+]
+}
+]
+});
+</script></body></html>

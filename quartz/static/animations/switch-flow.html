@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>交換器怎麼學 MAC｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+"title": "交換器怎麼學 MAC 位址",
+"viewBox": [
+820,
+420
+],
+"hint": "切換情境看交換器怎麼學 MAC、什麼時候會洪泛、Port Security 怎麼擋人。下面那張表是 MAC 位址表。",
+"nodes": [
+{
+"id": "a",
+"label": "💻 A",
+"sub": "…1111　e1",
+"x": 130,
+"y": 90,
+"w": 120,
+"color": "blue",
+"d": "PC A，MAC 0260.8c01.1111，接在交換器 e1 埠。"
+},
+{
+"id": "b",
+"label": "💻 B",
+"sub": "…2222　e2",
+"x": 130,
+"y": 290,
+"w": 120,
+"color": "blue",
+"d": "PC B，MAC 0260.8c01.2222，接在 e2 埠。"
+},
+{
+"id": "c",
+"label": "💻 C",
+"sub": "…3333　e3",
+"x": 690,
+"y": 90,
+"w": 120,
+"color": "blue",
+"d": "PC C，MAC 0260.8c01.3333，接在 e3 埠。"
+},
+{
+"id": "d",
+"label": "💻 D",
+"sub": "…4444　e4",
+"x": 690,
+"y": 290,
+"w": 120,
+"color": "blue",
+"d": "PC D，MAC 0260.8c01.4444，接在 e4 埠。"
+},
+{
+"id": "sw",
+"label": "🔀 交換器",
+"sub": "MAC 表：空的",
+"x": 410,
+"y": 190,
+"w": 200,
+"h": 60,
+"color": "green",
+"d": "交換器看封包的「來源 MAC」來學，看「目的 MAC」決定往哪個埠送。MAC 表項目 300 秒沒更新就會被清掉。"
+},
+{
+"id": "bad",
+"label": "😈 陌生筆電",
+"sub": "…9999",
+"x": 410,
+"y": 370,
+"w": 140,
+"color": "red",
+"hidden": true,
+"d": "有人把自己的筆電插到別人的網路孔。"
+}
+],
+"lines": [
+{
+"from": "a",
+"to": "sw"
+},
+{
+"from": "b",
+"to": "sw"
+},
+{
+"from": "c",
+"to": "sw"
+},
+{
+"from": "d",
+"to": "sw"
+},
+{
+"from": "bad",
+"to": "sw",
+"color": "red",
+"dash": true
+}
+],
+"scenarios": [
+{
+"name": "第一次傳：洪泛",
+"intro": "交換器剛開機，MAC 表是空的。A 要傳給 B。",
+"steps": [
+{
+"at": "a",
+"tok": "給 B",
+"t": "A 送出封包",
+"x": "A 送出封包：目的 MAC 是 B（…2222），來源 MAC 是 A（…1111）。"
+},
+{
+"at": "sw",
+"tok": "學來源",
+"t": "學來源 MAC",
+"x": "交換器先看來源 MAC，記下「…1111 在 e1」。",
+"set": {
+"sw": {
+"sub": "e1：…1111"
+}
+}
+},
+{
+"at": "sw",
+"tok": "查目的",
+"t": "查目的 MAC",
+"x": "再查目的 MAC（…2222），表裡沒有，不知道 B 在哪。"
+},
+{
+"at": "b",
+"tok": "洪泛",
+"t": "洪泛（Flooding）",
+"x": "不知道就送給「進來的埠以外」的所有埠：B、C、D 都會收到。",
+"hi": [
+"b",
+"c",
+"d"
+]
+},
+{
+"at": "b",
+"tok": "收下",
+"t": "只有 B 收",
+"x": "C 和 D 看目的 MAC 不是自己，直接丟掉。只有 B 收下。"
+}
+]
+},
+{
+"name": "回覆：精準轉送",
+"intro": "接著 B 回覆給 A。",
+"base": {
+"sw": {
+"sub": "e1：…1111"
+}
+},
+"steps": [
+{
+"at": "b",
+"tok": "給 A",
+"t": "B 回覆",
+"x": "B 回覆封包：目的是 A（…1111），來源是 B（…2222）。"
+},
+{
+"at": "sw",
+"tok": "學來源",
+"t": "學 B 的位置",
+"x": "交換器學到「…2222 在 e2」。",
+"set": {
+"sw": {
+"sub": "e1：…1111　e2：…2222"
+}
+}
+},
+{
+"at": "sw",
+"tok": "查目的",
+"t": "查到了",
+"x": "目的 MAC …1111 表裡有，在 e1。"
+},
+{
+"at": "a",
+"tok": "只送 e1",
+"t": "只送給 A",
+"x": "這次只往 e1 送，C 和 D 完全不會收到。這就是交換器比集線器（Hub）好的地方。"
+},
+{
+"at": "sw",
+"tok": "學完",
+"t": "心得",
+"x": "兩台電腦只要來回各傳一次，中間的交換器就把雙方的位置都記起來了。"
+}
+]
+},
+{
+"name": "廣播封包",
+"intro": "D 送出廣播（目的 MAC 是 ffff.ffff.ffff），例如 ARP 問「誰是 10.0.0.1」。",
+"base": {
+"sw": {
+"sub": "e1～e4 都學到了"
+}
+},
+"steps": [
+{
+"at": "d",
+"tok": "ffff…",
+"t": "D 送廣播",
+"x": "目的 MAC 是 ffff.ffff.ffff，代表「給所有人」。"
+},
+{
+"at": "sw",
+"tok": "廣播",
+"t": "查表也沒用",
+"x": "就算 MAC 表都學滿了，廣播一定送給進來的埠以外的所有埠。"
+},
+{
+"at": "a",
+"tok": "廣播",
+"t": "大家都收到",
+"x": "A、B、C 都會收到。整台交換器是同一個「廣播網域」，要切開就要用 VLAN 或路由器。",
+"hi": [
+"a",
+"b",
+"c"
+]
+}
+]
+},
+{
+"name": "Port Security",
+"intro": "e4 開了 Port Security，只允許 D 這台電腦的 MAC，違規就關埠（shutdown）。",
+"base": {
+"sw": {
+"sub": "e4 只允許 …4444"
+},
+"d": {
+"hidden": true
+},
+"bad": {
+"hidden": false
+}
+},
+"steps": [
+{
+"at": "bad",
+"tok": "插上",
+"t": "陌生筆電插上",
+"x": "有人拔掉 D 的線，把自己的筆電插到 e4。"
+},
+{
+"at": "sw",
+"tok": "…9999",
+"t": "比對 MAC",
+"x": "交換器發現來源 MAC 是 …9999，不在允許清單裡。"
+},
+{
+"at": "bad",
+"tok": "違規",
+"t": "違規處理：shutdown",
+"x": "預設的處理是 shutdown：把埠關掉（err-disabled），筆電完全斷線，要管理員手動關掉再打開埠才會恢復。",
+"bad": true,
+"set": {
+"sw": {
+"sub": "e4：err-disabled"
+}
+}
+},
+{
+"at": "sw",
+"tok": "三種",
+"t": "另外兩種處理方式",
+"x": "protect：只丟封包不記錄；restrict：丟封包而且記錄違規次數；shutdown：直接關埠（預設、最嚴格）。"
+}
+]
+}
+]
+});
+</script></body></html>

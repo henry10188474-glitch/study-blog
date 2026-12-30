@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>我是交換器</title></head>
+<body><div id="game"></div><script src="game-engine.js"></script><script>
+runGame({
+"title": "我是交換器",
+"key": "switch",
+"story": {
+"avatar": "🔀",
+"role": "一台剛上架的交換器",
+"brief": "你剛被插進辦公室的機櫃，MAC 位址表一片空白。封包一個接一個衝進來，你要判斷該洪泛、轉送還是擋下，順便抓出插錯孔的可疑筆電。",
+"win": "一整天下來你沒送錯一個封包，網管說你是他看過最乖的交換器。",
+"lose": "封包送得亂七八糟，大家開始抱怨網路好慢……回去看一次交換器動畫吧。"
+},
+"rounds": [
+{
+"type": "pick",
+"name": "收到封包怎麼辦",
+"mission": "看你目前的 MAC 位址表，決定這個封包要怎麼處理。",
+"label": "你的 MAC 表和收到的封包",
+"cols": 2,
+"time": 20,
+"options": [
+"洪泛：送給進來的埠以外的所有埠",
+"只送給一個埠",
+"丟掉，不轉送"
+],
+"keepOrder": true,
+"pool": [
+{
+"s": "MAC 表：<b>空的</b><br>e1 進來，目的 MAC <code>…2222</code>",
+"o": null,
+"a": 0,
+"w": "表裡沒有目的 MAC（Unknown Unicast），只好洪泛。"
+},
+{
+"s": "MAC 表：<code>e1 …1111</code>、<code>e2 …2222</code><br>e2 進來，目的 MAC <code>…1111</code>",
+"o": null,
+"a": 1,
+"w": "查到 …1111 在 e1，只送 e1。"
+},
+{
+"s": "MAC 表：四台都學到了<br>e4 進來，目的 MAC <code>ffff.ffff.ffff</code>",
+"o": null,
+"a": 0,
+"w": "廣播一定洪泛，就算表學滿了也一樣。"
+},
+{
+"s": "MAC 表：<code>e1 …1111</code>、<code>e1 …5555</code>（e1 接了一台小集線器）<br>e1 進來，目的 MAC <code>…5555</code>",
+"o": null,
+"a": 2,
+"w": "目的就在進來的同一個埠，不用再送出去，直接過濾掉（Filter）。"
+},
+{
+"s": "MAC 表：<code>e3 …3333</code><br>e1 進來，目的 MAC <code>…4444</code>",
+"o": null,
+"a": 0,
+"w": "…4444 不在表裡，洪泛。順便學到來源在 e1。"
+}
+]
+},
+{
+"type": "match",
+"name": "設備大集合",
+"mission": "機櫃裡還有別的設備，翻牌把它們跟特色配起來。",
+"count": 6,
+"pairs": [
+[
+"Hub 集線器",
+"所有埠同一個碰撞網域",
+"第一層設備，大家共用頻寬。"
+],
+[
+"Switch 交換器",
+"每個埠一個碰撞網域",
+"每個埠獨享頻寬，但全部還是同一個廣播網域。"
+],
+[
+"Router 路由器",
+"每個介面一個廣播網域",
+"路由器不轉送廣播。"
+],
+[
+"VLAN",
+"一個 VLAN 一個廣播網域",
+"也就是一個 IP 網段。"
+],
+[
+"MAC 位址前 3 bytes",
+"OUI 廠商代碼",
+"例如 00-00-0c 是 Cisco。"
+],
+[
+"MTU",
+"一般是 1500 bytes",
+"端口一次能處理的最大封包。"
+],
+[
+"MAC 表老化時間",
+"300 秒",
+"沒更新的項目會被清掉。"
+],
+[
+"ffff.ffff.ffff",
+"廣播位址",
+"給所有人。"
+]
+]
+},
+{
+"type": "sort",
+"name": "抓可疑筆電",
+"mission": "會議室的網路孔開了 Port Security。違規的時候，三種處理方式分別會發生什麼事？",
+"ask": "每一句是哪一種處理方式？",
+"bins": [
+"protect",
+"restrict",
+"shutdown"
+],
+"cards": [
+{
+"t": "只丟封包，不留紀錄",
+"b": 0,
+"w": "protect 最安靜。"
+},
+{
+"t": "丟封包，而且違規次數會增加",
+"b": 1,
+"w": "restrict 會記錄。"
+},
+{
+"t": "埠直接關掉，變成 err-disabled",
+"b": 2,
+"w": "shutdown 最嚴格，也是預設值。"
+},
+{
+"t": "要管理員手動關再開埠才會恢復",
+"b": 2,
+"w": "err-disabled 要手動解除。"
+},
+{
+"t": "預設就是這一種",
+"b": 2,
+"w": "沒特別設定就是 shutdown。"
+},
+{
+"t": "網管可以從計數器發現有人違規，但埠還開著",
+"b": 1,
+"w": "restrict 有計數，埠不會關。"
+}
+]
+},
+{
+"type": "blitz",
+"name": "尖峰時段",
+"mission": "上班時間封包暴增，快速判斷對錯！",
+"time": 30,
+"items": [
+{
+"s": "交換器是看「來源 MAC」來學位址",
+"ok": true,
+"w": "看目的 MAC 決定送哪裡。"
+},
+{
+"s": "交換器是看「目的 IP」來轉送",
+"ok": false,
+"w": "二層交換器看的是 MAC，不是 IP。"
+},
+{
+"s": "兩台電腦來回各傳一次，交換器就學到雙方位置",
+"ok": true,
+"w": "一來一回，兩個來源 MAC 都學到了。"
+},
+{
+"s": "交換器可以把廣播網域切開",
+"ok": false,
+"w": "要切廣播網域要靠 VLAN 或路由器。"
+},
+{
+"s": "Port Security 只能設在 Access 埠",
+"ok": true,
+"w": "不能設在 Trunk 埠。"
+},
+{
+"s": "sticky 會把學到的 MAC 自動黏進設定裡",
+"ok": true,
+"w": "不用手動一個一個打 MAC。"
+},
+{
+"s": "集線器每個埠都有自己的碰撞網域",
+"ok": false,
+"w": "集線器全部是同一個碰撞網域。"
+},
+{
+"s": "雙工不匹配會讓連線變慢、一直出錯",
+"ok": true,
+"w": "設備之間的埠建議把速度和雙工固定。"
+}
+]
+}
+]
+});
+</script></body></html>

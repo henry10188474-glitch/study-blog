@@ -135,4 +135,5 @@ flowchart LR
 
 - 概念：[[VPN概念|VPN]]、[[雲端 2 AWS 常用服務整理|AWS]]
 - 相關文章：[[雲端 4 DevOps 簡單介紹]]（雲端環境同樣會用到 AWS）
+- Cisco 建隧道的五步驟：[[Cisco 8 Site-to-Site IPSec VPN 五步驟]]（附動畫和小遊戲）
 %% AI 管理區：結束 %%

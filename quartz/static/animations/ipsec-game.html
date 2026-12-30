@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>機密專線特派員</title></head>
+<body><div id="game"></div><script src="game-engine.js"></script><script>
+runGame({
+"title": "機密專線特派員",
+"key": "cisco-ipsec",
+"story": {
+"avatar": "🕵️",
+"role": "負責總公司和分公司專線的特派員",
+"brief": "台北總公司要跟高雄分公司傳機密檔案，但中間只能走網際網路。你要在兩台路由器之間建一條 IPSec 加密隧道，而且駭客正在網路上等著偷看。",
+"win": "隧道順利建好，駭客攔到的只是一堆亂碼。機密檔案平安送達高雄！",
+"lose": "隧道沒建起來，機密檔案用明文在網路上裸奔……回去看一次 VPN 動畫吧。"
+},
+"rounds": [
+{
+"type": "order",
+"name": "建隧道",
+"mission": "照 Cisco Site-to-Site VPN 的五步驟，依序點出來。",
+"cols": 3,
+"items": [
+{
+"name": "IPSec VPN 五步驟",
+"path": [
+"感興趣的流量觸發",
+"IKE 第一階段",
+"IKE 第二階段",
+"IPSec 加密傳資料",
+"隧道結束"
+],
+"trap": [
+"NAT 換位址"
+],
+"why": "NAT 不是 VPN 的步驟，而且 VPN 流量通常要排除 NAT。"
+},
+{
+"name": "IKE 第一階段裡面做的事",
+"path": [
+"談好 IKE 參數",
+"Diffie-Hellman 交換金鑰",
+"驗證對方身分",
+"建出 ISAKMP SA"
+],
+"trap": [
+"談 Transform Set"
+],
+"why": "Transform Set 是第二階段才談的。"
+}
+]
+},
+{
+"type": "sort",
+"name": "第幾階段",
+"mission": "兩台路由器談判的內容很多，分清楚哪些是第一階段、哪些是第二階段。",
+"ask": "IKE Phase 1 還是 Phase 2？",
+"bins": [
+"Phase 1",
+"Phase 2"
+],
+"cards": [
+{
+"t": "Diffie-Hellman 算出共同金鑰",
+"b": 0,
+"w": "先在不安全的網路上建立安全通道。"
+},
+{
+"t": "用 PSK 或憑證驗證對方是誰",
+"b": 0,
+"w": "確認身分。"
+},
+{
+"t": "建立 ISAKMP SA",
+"b": 0,
+"w": "管理用的安全通道。"
+},
+{
+"t": "Main mode / Aggressive mode",
+"b": 0,
+"w": "第一階段的兩種模式。"
+},
+{
+"t": "談 Transform Set（ESP、AES、SHA）",
+"b": 1,
+"w": "保護真正資料用的參數。"
+},
+{
+"t": "建立 IPSec SA",
+"b": 1,
+"w": "用來加密資料。"
+},
+{
+"t": "Quick mode",
+"b": 1,
+"w": "第二階段的模式。"
+}
+]
+},
+{
+"type": "match",
+"name": "術語配對",
+"mission": "駭客想用術語混淆你，翻牌把術語和意思配起來。",
+"count": 6,
+"pairs": [
+[
+"機密性",
+"只有對的人看得懂",
+"靠加密，例如 AES。"
+],
+[
+"完整性",
+"資料沒被改過",
+"靠 HMAC 雜湊。"
+],
+[
+"來源驗證",
+"確認對方是本人",
+"PSK、RSA 憑證。"
+],
+[
+"對稱加密",
+"加解密同一把鑰匙，適合大量資料",
+"DES、3DES、AES。"
+],
+[
+"非對稱加密",
+"公鑰私鑰兩把，用在金鑰管理",
+"RSA。"
+],
+[
+"ESP",
+"加密 + 完整性",
+"最常用。"
+],
+[
+"AH",
+"只有完整性，不加密",
+"而且跟 NAT 不合。"
+],
+[
+"Site-to-Site VPN",
+"兩個據點的路由器之間",
+"定點式。"
+],
+[
+"Remote Access VPN",
+"員工在外面連回公司",
+"移動式，可以用 SSL VPN。"
+]
+]
+},
+{
+"type": "blitz",
+"name": "駭客的陷阱題",
+"mission": "駭客在網路上散布假消息，快速分辨真假！",
+"time": 30,
+"items": [
+{
+"s": "VPN 是在公用網路上建一條加密的通道",
+"ok": true,
+"w": "例如走網際網路。"
+},
+{
+"s": "IPSec 是第 7 層的 VPN",
+"ok": false,
+"w": "IPSec 是第 3 層；SSL VPN 才是第 7 層。"
+},
+{
+"s": "所有流量都一定會進 VPN 隧道",
+"ok": false,
+"w": "只有 ACL 定義的感興趣的流量才會。"
+},
+{
+"s": "兩邊的 IKE 參數不一樣，隧道就建不起來",
+"ok": true,
+"w": "加密、雜湊、驗證、DH 群組都要對上。"
+},
+{
+"s": "SA 有使用期限，到期會重新談",
+"ok": true,
+"w": "避免同一把金鑰用太久。"
+},
+{
+"s": "Diffie-Hellman 會把金鑰直接傳給對方",
+"ok": false,
+"w": "雙方各自算出同一把金鑰，金鑰本身不會在網路上傳。"
+},
+{
+"s": "雜湊是單向的，算不回原文",
+"ok": true,
+"w": "所以拿來檢查有沒有被改。"
+},
+{
+"s": "DMVPN 讓分公司之間可以動態建隧道直接互連",
+"ok": true,
+"w": "靠 mGRE 和 NHRP，不用每條都事先設定。"
+}
+]
+}
+]
+});
+</script></body></html>

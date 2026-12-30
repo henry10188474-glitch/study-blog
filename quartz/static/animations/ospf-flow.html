@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RIP 和 OSPF｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+"title": "動態路由：RIP 和 OSPF",
+"viewBox": [
+820,
+420
+],
+"hint": "切換情境看 RIP 怎麼互傳路由表、OSPF 怎麼變成鄰居、怎麼用 cost 選路。",
+"nodes": [
+{
+"id": "a",
+"label": "🛜 R1",
+"sub": "",
+"x": 130,
+"y": 210,
+"w": 130,
+"color": "orange",
+"d": "R1，接 10.1.0.0/24。"
+},
+{
+"id": "b",
+"label": "🛜 R2",
+"sub": "",
+"x": 410,
+"y": 80,
+"w": 130,
+"color": "orange",
+"d": "R2，上面那條路，兩段都是 100 Mbps。"
+},
+{
+"id": "c",
+"label": "🛜 R3",
+"sub": "",
+"x": 410,
+"y": 340,
+"w": 130,
+"color": "orange",
+"d": "R3，下面那條路，中間有一段 10 Mbps 的慢線。"
+},
+{
+"id": "d",
+"label": "🛜 R4",
+"sub": "",
+"x": 690,
+"y": 210,
+"w": 130,
+"color": "orange",
+"d": "R4，接 10.4.0.0/24。"
+},
+{
+"id": "tb",
+"label": "cost 1 + 1",
+"x": 270,
+"y": 130,
+"w": 100,
+"h": 28,
+"shape": "pill",
+"color": "green",
+"hidden": true,
+"d": "100 Mbps 的線 cost = 10⁸ ÷ 10⁸ = 1。"
+},
+{
+"id": "tc",
+"label": "cost 10 + 1",
+"x": 270,
+"y": 290,
+"w": 110,
+"h": 28,
+"shape": "pill",
+"color": "red",
+"hidden": true,
+"d": "10 Mbps 的線 cost = 10⁸ ÷ 10⁷ = 10。"
+}
+],
+"lines": [
+{
+"from": "a",
+"to": "b"
+},
+{
+"from": "b",
+"to": "d"
+},
+{
+"from": "a",
+"to": "c",
+"dash": true
+},
+{
+"from": "c",
+"to": "d"
+}
+],
+"scenarios": [
+{
+"name": "RIP：互傳路由表",
+"intro": "RIP 是距離向量（Distance Vector）協定：每 30 秒把整張路由表丟給鄰居，用「跳數」當距離。",
+"steps": [
+{
+"at": "d",
+"tok": "我有 10.4",
+"t": "R4 告訴鄰居",
+"x": "R4 跟鄰居 R2、R3 說：我直連 10.4.0.0/24，距離 0。",
+"set": {
+"d": {
+"sub": "10.4 距離 0"
+}
+}
+},
+{
+"at": "b",
+"tok": "+1 跳",
+"t": "R2 學到",
+"x": "R2 收到後把距離加 1，記成「10.4 → 走 R4，1 跳」。R3 也一樣。",
+"set": {
+"b": {
+"sub": "10.4：1 跳"
+},
+"c": {
+"sub": "10.4：1 跳"
+}
+},
+"hi": [
+"b",
+"c"
+]
+},
+{
+"at": "a",
+"tok": "+1 跳",
+"t": "R1 學到",
+"x": "30 秒後 R2、R3 再傳給 R1，R1 記成 2 跳。兩條路跳數一樣，RIP 會兩條一起用（負載平衡）。",
+"set": {
+"a": {
+"sub": "10.4：2 跳"
+}
+}
+},
+{
+"at": "a",
+"tok": "問題",
+"t": "RIP 的缺點",
+"x": "RIP 只數跳數，不管線有多快，下面那條 10 Mbps 的慢線它也照用。最多 15 跳，16 跳就當作到不了，所以只適合小網路。"
+}
+]
+},
+{
+"name": "OSPF：變成鄰居",
+"intro": "OSPF 是鏈路狀態（Link State）協定。兩台路由器要先變成鄰居，才會交換資訊。",
+"steps": [
+{
+"at": "a",
+"tok": "Hello",
+"t": "Down → Init",
+"x": "R1 每 10 秒送 Hello。R2 收到 R1 的 Hello，狀態從 Down 變 Init。",
+"set": {
+"a": {
+"sub": "Down"
+},
+"b": {
+"sub": "Init"
+}
+},
+"hi": [
+"a",
+"b"
+]
+},
+{
+"at": "b",
+"tok": "Hello",
+"t": "2-Way",
+"x": "R2 回 Hello，裡面寫著「我看到 R1 了」，雙方都在對方的 Hello 裡看到自己，進入 2-Way。Hello/Dead 時間、Area ID、驗證這些參數兩邊要一樣才行。",
+"set": {
+"a": {
+"sub": "2-Way"
+},
+"b": {
+"sub": "2-Way"
+}
+},
+"hi": [
+"a",
+"b"
+]
+},
+{
+"at": "a",
+"tok": "DBD",
+"t": "ExStart → Exchange",
+"x": "決定誰先講，然後互傳資料庫的目錄（DBD），看對方有哪些自己沒有的。",
+"set": {
+"a": {
+"sub": "Exchange"
+},
+"b": {
+"sub": "Exchange"
+}
+},
+"hi": [
+"a",
+"b"
+]
+},
+{
+"at": "b",
+"tok": "LSR/LSU",
+"t": "Loading",
+"x": "缺的部分用 LSR 要、對方用 LSU 送過來。",
+"set": {
+"a": {
+"sub": "Loading"
+},
+"b": {
+"sub": "Loading"
+}
+},
+"hi": [
+"a",
+"b"
+]
+},
+{
+"at": "a",
+"tok": "Full",
+"t": "Full：資料庫同步",
+"x": "雙方的拓樸資料庫（LSDB）完全一樣，進入 Full，鄰居關係建立完成。之後每台都自己用 SPF 演算法算最短路徑。",
+"set": {
+"a": {
+"sub": "Full"
+},
+"b": {
+"sub": "Full"
+}
+},
+"hi": [
+"a",
+"b"
+]
+}
+]
+},
+{
+"name": "OSPF：用 cost 選路",
+"intro": "OSPF 用 cost 當成本，cost = 10⁸ ÷ 頻寬，頻寬越大 cost 越小，加總最小的就是最佳路徑。",
+"base": {
+"tb": {
+"hidden": false
+},
+"tc": {
+"hidden": false
+}
+},
+"steps": [
+{
+"at": "a",
+"tok": "→10.4",
+"t": "R1 要去 10.4.0.0",
+"x": "R1 有兩條路可以到 R4。"
+},
+{
+"at": "tb",
+"tok": "總 cost 2",
+"t": "上面：1 + 1 = 2",
+"x": "經過 R2：兩段都是 100 Mbps，cost 都是 1，加起來 2。",
+"hi": [
+"b",
+"tb"
+]
+},
+{
+"at": "tc",
+"tok": "總 cost 11",
+"t": "下面：10 + 1 = 11",
+"x": "經過 R3：有一段 10 Mbps，cost 10，加起來 11。",
+"hi": [
+"c",
+"tc"
+]
+},
+{
+"at": "b",
+"tok": "選 R2",
+"t": "選 cost 小的",
+"x": "2 比 11 小，R1 只走上面。跟 RIP 不一樣，OSPF 會看頻寬，不會去走慢線。",
+"set": {
+"a": {
+"sub": "10.4 → R2（cost 2）"
+}
+}
+},
+{
+"at": "d",
+"tok": "送達",
+"t": "線斷了也會自己改",
+"x": "如果 R1–R2 斷掉，OSPF 很快就會重新計算，改走 R3。這就是動態路由的好處：拓樸變了自己調整。"
+}
+]
+}
+]
+});
+</script></body></html>

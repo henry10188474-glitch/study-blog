@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cisco 機房實習生</title></head>
+<body><div id="game"></div><script src="game-engine.js"></script><script>
+runGame({
+"title": "Cisco 機房實習生",
+"key": "cisco-ios",
+"story": {
+"avatar": "🧑‍🔧",
+"role": "第一天上工的機房實習生",
+"brief": "學長丟給你一台剛搬進來的路由器就去開會了。你要讓它順利開機、搞懂它的記憶體，最後記得存檔，不然明天一早全部白做。",
+"win": "學長回來看到設定都在、也存好檔了，拍拍你的肩膀說明天可以自己顧機房了。",
+"lose": "路由器重開機後設定全沒了……先回去看一次開機動畫吧。"
+},
+"rounds": [
+{
+"type": "order",
+"name": "讓它開機",
+"mission": "路由器插上電源，照順序點出它開機時做的事。小心混進來的陷阱。",
+"cols": 3,
+"items": [
+{
+"name": "正常開機的順序",
+"hint": "從通電開始",
+"path": [
+"POST 硬體自我檢查",
+"Bootstrap 找 IOS",
+"從 Flash 載入 IOS",
+"讀 NVRAM 的 startup-config",
+"出現 Router>"
+],
+"trap": [
+"進 Setup Mode"
+],
+"why": "有組態檔就不會進 Setup Mode。"
+},
+{
+"name": "新機開機（NVRAM 是空的）",
+"path": [
+"POST 硬體自我檢查",
+"Bootstrap 找 IOS",
+"從 Flash 載入 IOS",
+"進 Setup Mode"
+],
+"trap": [
+"讀 NVRAM 的 startup-config"
+],
+"why": "沒有組態檔，就問你要不要用問答方式設定。"
+}
+]
+},
+{
+"type": "sort",
+"name": "東西放哪裡",
+"mission": "學長考你：這些東西分別放在哪一種記憶體？",
+"ask": "放進對的記憶體",
+"bins": [
+"ROM",
+"Flash",
+"NVRAM",
+"RAM"
+],
+"cards": [
+{
+"t": "POST 自我檢查程式",
+"b": 0,
+"w": "開機最先跑的，放在唯讀的 ROM。"
+},
+{
+"t": "ROMMON 救援模式",
+"b": 0,
+"w": "找不到 IOS 時的迷你系統，在 ROM。"
+},
+{
+"t": "IOS 映像檔",
+"b": 1,
+"w": "Flash 就像硬碟，放作業系統。"
+},
+{
+"t": "startup-config",
+"b": 2,
+"w": "開機組態檔，斷電不會消失。"
+},
+{
+"t": "running-config",
+"b": 3,
+"w": "正在用的設定，斷電就沒了。"
+},
+{
+"t": "路由表",
+"b": 3,
+"w": "執行中產生的資料都在 RAM。",
+"hint": "它是一直在變動的資料"
+},
+{
+"t": "MAC 位址表",
+"b": 3,
+"w": "交換器學到的 MAC 也是執行中的資料。",
+"hint": "重開機要重學"
+}
+]
+},
+{
+"type": "pick",
+"name": "看提示字元",
+"mission": "畫面上的提示字元會告訴你現在在哪個模式。看到什麼，判斷你在哪。",
+"termStyle": true,
+"ask": "現在在哪個模式？",
+"time": 12,
+"options": [
+"一般用戶模式",
+"特權模式",
+"全域設定模式",
+"介面設定模式",
+"ROMMON 救援模式"
+],
+"pool": [
+{
+"s": "Router>",
+"o": null,
+"a": 0,
+"w": "「>」是一般用戶模式，只能看基本資訊，權限等級 1。"
+},
+{
+"s": "Router#",
+"o": null,
+"a": 1,
+"w": "「#」是特權模式，可以看全部設定，權限等級 15。"
+},
+{
+"s": "Router(config)#",
+"o": null,
+"a": 2,
+"w": "括號裡寫 config，是全域設定模式。"
+},
+{
+"s": "Router(config-if)#",
+"o": null,
+"a": 3,
+"w": "config-if 代表正在設定某個介面。"
+},
+{
+"s": "rommon 1 >",
+"o": null,
+"a": 4,
+"w": "找不到 IOS 才會掉進 ROMMON。"
+}
+]
+},
+{
+"type": "blitz",
+"name": "下班前快問快答",
+"mission": "學長要走了，最後連珠炮問你幾題。30 秒內答越多越好。",
+"time": 30,
+"items": [
+{
+"s": "改完設定不存檔，重開機設定會不見",
+"ok": true,
+"w": "running-config 在 RAM，斷電就沒了。"
+},
+{
+"s": "startup-config 放在 Flash",
+"ok": false,
+"w": "放在 NVRAM。"
+},
+{
+"s": "IOS 作業系統平常放在 Flash",
+"ok": true,
+"w": "Flash 就像硬碟。"
+},
+{
+"s": "特權模式的提示字元是 >",
+"ok": false,
+"w": "特權模式是 #，> 是一般用戶模式。"
+},
+{
+"s": "Flash 找不到 IOS，會試著從 TFTP 伺服器抓",
+"ok": true,
+"w": "TFTP 是備援，也常拿來備份。"
+},
+{
+"s": "enable secret 的密碼會被雜湊打亂，比 enable password 安全",
+"ok": true,
+"w": "兩個同時存在時以 secret 為準。"
+},
+{
+"s": "Console 線是用來從網路遠端登入的",
+"ok": false,
+"w": "Console 是實體接在設備上的線，遠端登入是 Telnet/SSH。"
+},
+{
+"s": "新機沒有組態檔，開機會進 Setup Mode",
+"ok": true,
+"w": "可以回答 no 自己手動設定。"
+}
+]
+}
+]
+});
+</script></body></html>
