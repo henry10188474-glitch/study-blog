@@ -43,7 +43,7 @@ DevOps 就是把這兩邊接起來，從寫程式到上線變成一條生產線�
 | 倉庫集中放料 | 程式碼放進共享儲存庫 | [[GitHub]]、GitLab |
 | 品管檢驗 | 自動測試（單元測試、整合測試） | [[GitHub Actions]] |
 | 包裝成成品、入庫 | 打包成執行檔／映像檔存起來 | [[Docker Registry]] |
-| 物流配送給客戶 | 安裝部署到正式環境 | [[雲端 2 AWS 常用服務整理\|AWS]]、Linux 主機 |
+| 物流配送給客戶 | 安裝部署到正式環境 | [[雲端 2 AWS 全景架構圖和常用服務\|AWS]]、Linux 主機 |
 
 ## 三、CI/CD 是哪一段
 
@@ -104,10 +104,9 @@ flowchart LR
 ## 系列導覽
 
 - 上一篇：[[雲端 3 監控的三種資料，指標、日誌、追蹤]]
-- 下一篇：[[雲端 11 AWS 全景架構圖，每個服務長什麼樣子]]
 - 回到目錄：[[1 觀念筆記/3 雲端/1 觀念整理/index|雲端觀念]]
 
 ## 相關筆記
 
-- 概念：[[DevOps概念|DevOps]]、[[GitHub]]、[[GitHub Actions]]、[[Docker Registry]]、[[雲端 2 AWS 常用服務整理|AWS]]
+- 概念：[[DevOps概念|DevOps]]、[[GitHub]]、[[GitHub Actions]]、[[Docker Registry]]、[[雲端 2 AWS 全景架構圖和常用服務|AWS]]
 %% AI 管理區：結束 %%

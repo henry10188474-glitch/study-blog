@@ -1,19 +1,88 @@
 ---
-title: 雲端 2 AWS 常用服務整理
-date: 2026-12-20
+title: 雲端 2 AWS 全景架構圖和常用服務
+date: 2026-12-30
 tags:
   - 雲端
-description: "AWS 最常用的服務照用途分類：運算、儲存、網路、資料庫、帳號權限、監控、容器，附 GCP 和 Azure 的對照"
+description: "一張可以點的 AWS 全景架構圖（24 個服務、照課程看），常用服務照用途分類和 GCP、Azure 對照，最後有四個複習整個 AWS 的小遊戲"
 aliases:
   - "1 觀念筆記/3 雲端/雲端 2 AWS 常用服務整理"
   - "雲端/AWS 常用服務整理"
+  - "1 觀念筆記/3 雲端/1 觀念整理/雲端 2 AWS 常用服務整理"
+  - "雲端 2 AWS 常用服務整理"
+  - "1 觀念筆記/3 雲端/雲端 11 AWS 全景架構圖，每個服務長什麼樣子"
+  - "1 觀念筆記/3 雲端/1 觀念整理/雲端 11 AWS 全景架構圖，每個服務長什麼樣子"
+  - "雲端 11 AWS 全景架構圖，每個服務長什麼樣子"
 draft: false
 ---
 
 > [!abstract] 這篇在整理什麼
-> AWS 的服務有好幾百個，名字又很像。這篇只挑最常用的，照「拿來做什麼」分類，最後附上 GCP、Azure 對應的名字，換一家雲也找得到。
+> AWS 的服務有好幾百個，名字又很像。這篇先用一張大的全景架構圖看每個服務在整個架構裡的位置，點一個服務就把它串出來；再照「拿來做什麼」分類整理最常用的服務、附上 GCP 和 Azure 的對照；最後用四個小遊戲複習。
 
-## 一、運算：讓程式跑起來
+## 一、AWS 全景架構圖
+
+點大圖上任何一個服務（或下面的按鈕），跟它有關的線會亮起來、其他的變淡，下面出現它自己的流程圖。再點一次同一個服務，或點空白的地方，回到全部。
+
+最上面的「🧭 照課程看」可以選 AWS 實作、CloudFormation、RDS 實作或暖身賽，一章一章看每一章用到了哪些服務：橘色是這一章用到的，虛線框是前面已經用過的，也可以按自動播放。
+
+<iframe src="../../../static/animations/aws-map.html" width="100%" height="1000" style="border:0;border-radius:8px" loading="lazy" title="AWS 全景架構圖"></iframe>
+
+> [!note]- 不能互動時看這張（靜態版的大圖）
+
+> ```mermaid
+> flowchart LR
+>   user([👤 使用者]) --> r53[Route 53]:::net
+>   user --> cf[CloudFront]:::net
+>   subgraph cloud [AWS Cloud]
+>     iam[IAM]:::sec
+>     subgraph region [區域]
+>       subgraph vpc [VPC]
+>         igw[Internet Gateway]:::net
+>         subgraph pub [公有子網路]
+>           alb[ALB]:::net
+>           ec2[EC2＋EBS]:::compute
+>           nat[NAT Gateway]:::net
+>         end
+>         subgraph priv [私有子網路]
+>           ecs[ECS 容器]:::compute
+>           rds[(RDS 主要／備用)]:::db
+>           vpce[VPC Endpoint]:::net
+>         end
+>       end
+>       s3[(S3)]:::storage
+>       ecr[ECR]:::compute
+>       sm[Secrets Manager]:::sec
+>       cw[CloudWatch]:::mgmt --> sns[SNS]:::mgmt
+>       ct[CloudTrail]:::mgmt
+>       ssm[Systems Manager]:::mgmt
+>       cfn[CloudFormation]:::dev
+>     end
+>   end
+>   cf --> igw --> alb --> ec2 --> ecs --> rds
+>   ecs --> vpce --> s3
+>   ecs -.-> nat -.-> igw
+>   ecr -.-> ecs
+>   sm -.-> rds
+>   ec2 -.-> cw
+>   dev([🧑‍💻 開發者]) --> gha[GitHub Actions] -. OIDC .-> iam
+>   gha -.-> ssm -.-> ec2
+>   dev -.-> cfn -. 建出 .-> vpc
+>   classDef net fill:#8C4FFF,stroke:#8C4FFF,color:#fff
+>   classDef compute fill:#ED7100,stroke:#ED7100,color:#fff
+>   classDef storage fill:#7AA116,stroke:#7AA116,color:#fff
+>   classDef db fill:#C925D1,stroke:#C925D1,color:#fff
+>   classDef sec fill:#DD344C,stroke:#DD344C,color:#fff
+>   classDef mgmt fill:#E7157B,stroke:#E7157B,color:#fff
+>   classDef dev fill:#2E73B8,stroke:#2E73B8,color:#fff
+>   style cloud fill:none,stroke:#232F3E,stroke-width:2px
+>   style region fill:none,stroke:#00A4A6,stroke-dasharray:6 4
+>   style vpc fill:none,stroke:#8C4FFF,stroke-width:2px
+>   style pub fill:#7AA11615,stroke:#7AA116
+>   style priv fill:#00A4A615,stroke:#00A4A6
+> ```
+
+服務分成四大類：網路、運算儲存和資料庫、安全和權限、監控管理和部署。方塊顏色照 AWS 架構圖的慣例（紫色網路、橘色運算、綠色儲存、桃紫色資料庫、紅色安全、粉紅色監控、藍色部署）。
+
+## 二、運算：讓程式跑起來
 
 - **EC2（Elastic Compute Cloud）**：租一台虛擬機，自己選作業系統、CPU、記憶體。屬於 IaaS。
 
@@ -26,7 +95,7 @@ draft: false
 >
 > - **Elastic Beanstalk**：PaaS，把程式丟上去，它幫你開 EC2、負載平衡、Auto Scaling。
 
-## 二、儲存：把檔案放好
+## 三、儲存：把檔案放好
 
 | 服務 | 類型 | 像什麼 | 用在哪 |
 |---|---|---|---|
@@ -37,7 +106,7 @@ draft: false
 > [!warning] S3 權限
 > S3 的檔案預設是私有的。新聞上常看到的「資料外洩」，很多都是有人把 S3 設成公開。對照 [[雲端 1 雲端運算的服務模式與部署模式|責任分擔模型]]，這是使用者自己的責任。
 
-## 三、網路：機器之間怎麼連
+## 四、網路：機器之間怎麼連
 
 - **VPC（Virtual Private Cloud）**：在雲端圈出一塊自己的私有網路，自己決定 IP 範圍（例如 `10.0.0.0/16`）。
 
@@ -83,7 +152,7 @@ flowchart LR
 > - **EC2**：Elastic Compute Cloud，AWS 的虛擬主機，可以想成租一台雲端上的電腦
 > - **RDS**：Relational Database Service，AWS 幫你管好的資料庫（例如 MySQL），備份、更新都由 AWS 處理
 
-## 四、資料庫
+## 五、資料庫
 
 - **RDS**：託管的關聯式資料庫（MySQL、PostgreSQL 等），備份、更新、故障切換 AWS 幫你處理。
 
@@ -91,7 +160,7 @@ flowchart LR
 
 - **ElastiCache**：放在記憶體裡的快取（Redis 等），讓常用的資料不用每次都去查資料庫。
 
-## 五、帳號和權限：IAM
+## 六、帳號和權限：IAM
 
 **IAM（Identity and Access Management）** 管「誰可以做什麼」，是最重要、也最容易設錯的服務。
 
@@ -109,13 +178,13 @@ flowchart LR
 > > - **最小權限原則**：只給剛好夠用的權限，不要一開始就給 `AdministratorAccess`。
 > > - 金鑰不要推上 GitHub，推上去了要先作廢，順序可以看 [[實作 5-2 不小心推出敏感檔案時的補救]]。
 
-## 六、監控和紀錄
+## 七、監控和紀錄
 
 - **CloudWatch**：看 CPU、流量這些指標、收日誌、設告警。概念跟 [[監控實作紀錄總覽|Prometheus]] 很像，只是 AWS 幫你架好了。
 
 - **CloudTrail**：記錄「誰在什麼時候對帳號做了什麼操作」，出事的時候查是誰改的。
 
-## 七、容器相關
+## 八、容器相關
 
 - **ECR**：放映像檔的倉庫，跟 Docker Hub 一樣的角色，只是在 AWS 裡面。
 
@@ -125,7 +194,7 @@ flowchart LR
 
 - **Fargate**：搭配 ECS 或 EKS，連跑容器的機器都不用管。
 
-## 八、三家雲端對照
+## 九、三家雲端對照
 
 | 用途 | AWS | GCP | Azure |
 |---|---|---|---|
@@ -145,15 +214,15 @@ flowchart LR
 > > 雲端服務更新很快，名稱和收費方式都有可能改。真的要用之前，以官方文件為準。
 >
 > > [!tip] 全景圖
-> > 這些服務放在同一張架構圖裡長什麼樣子，可以看 [[雲端 11 AWS 全景架構圖，每個服務長什麼樣子]]，每個服務都能點開看自己的架構圖。
+> > 這些服務放在同一張架構圖裡長什麼樣子，可以看 [[雲端 2 AWS 全景架構圖和常用服務]]，每個服務都能點開看自己的架構圖。
 
-## 九、動手做的紀錄
+## 十、動手做的紀錄
 
 照這篇的 IAM、S3、VPC、EC2、CloudWatch、CloudTrail 實際做一次的紀錄，在 [[2 實作紀錄/4 AWS實作/index|AWS 實作]]，每一章做了什麼都列在那個目錄裡。
 
-## 十、小遊戲：複習整個 AWS
+## 十一、小遊戲：複習整個 AWS
 
-不是考實作步驟，是複習 AWS 每個服務做什麼、請求怎麼走、架構怎麼組。四個遊戲分開玩，想複習哪一塊就玩哪一個；答錯的題目會記在你的瀏覽器，下次先考。服務的資料跟 [[雲端 11 AWS 全景架構圖，每個服務長什麼樣子|AWS 全景架構圖]] 是同一套。
+不是考實作步驟，是複習 AWS 每個服務做什麼、請求怎麼走、架構怎麼組。四個遊戲分開玩，想複習哪一塊就玩哪一個；答錯的題目會記在你的瀏覽器，下次先考。服務的資料跟上面的全景架構圖是同一套。
 
 ### 🔎 AWS 猜猜我是誰
 
@@ -186,6 +255,12 @@ flowchart LR
 - IAM 管「誰可以做什麼」，是最重要也最容易設錯的服務。
 - CloudWatch 看指標、收日誌、設告警；CloudTrail 記錄誰做了什麼操作。
 - GCP 和 Azure 都有對應的服務，名字不同但觀念一樣。
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
+- 一張大圖放了 24 個常用的 AWS 服務，分成網路、運算儲存和資料庫、安全和權限、監控管理和部署四類。
+- 點一個服務，大圖上跟它有關的線會亮起來，看得出它跟誰連在一起。
+- 每個服務下面都有自己的流程圖，看它前後接了什麼。
+- 不知道某個服務在整體裡的位置時，先回來看這張圖。
 
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
