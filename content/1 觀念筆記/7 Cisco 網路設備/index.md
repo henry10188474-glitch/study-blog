@@ -24,7 +24,7 @@ flowchart TB
     n4["Cisco 5<br/>動態路由"]:::a
     n5["Cisco 6<br/>ACL 存取控制清單"]:::a
     n6["Cisco 7<br/>NAT 和 PAT 位址轉換"]:::a
-    n7["Cisco 8<br/>Site-to-Site IP…"]:::a
+    n7["Cisco 8<br/>IPSec VPN"]:::a
     n4 --> n5 --> n6 --> n7
   end
   n3 --> n4
@@ -45,7 +45,7 @@ flowchart TB
 | [[Cisco 5 動態路由，RIP 和 OSPF]] | 距離向量和鏈路狀態的差別、RIP 怎麼互傳路由表、OSPF 怎麼變成鄰居…… | 🎬🎮 |
 | [[Cisco 6 ACL 存取控制清單]] | ACL 從上往下比對、比到就停、最後隱含全部拒絕；標準型和擴充型的差別…… | 🎬🎮 |
 | [[Cisco 7 NAT 和 PAT 位址轉換]] | 為什麼需要 NAT、私有 IP 範圍、Static NAT、Dynamic NAT…… | 🎬🎮 |
-| [[Cisco 8 Site-to-Site IPSec VPN 五步驟]] | VPN 的分類、Site-to-Site 和 Remote Access 的差別…… | 🎬🎮 |
+| [[Cisco 8 IPSec VPN，原理和建隧道五步驟]] | VPN 是什麼、IPSec 三大安全特色、對稱和非對稱加密、HMAC、AH 和 ESP…… | 🎬🎮 |
 
 > [!tip] 怎麼看這張表
 > 🎬 有互動動畫，🎮 有小遊戲。每篇文章都是同一個順序：開頭「這篇在整理什麼」→ 一、二、三的內文 → 本章重點 → 系列導覽和相關筆記。
@@ -56,5 +56,4 @@ flowchart TB
 |---|---|
 | MAC、ARP、乙太網路訊框 | [[2-1 乙太網路]] |
 | VLAN 基本觀念、子網路切割 | [[3-1 VLAN 與子網路切割]] |
-| IPSec 原理：加密、HMAC、AH 和 ESP | [[VPN]] |
 | 雲端上的路由表、NACL、NAT Gateway | [[1 觀念筆記/4 VPC/index\|VPC 網路]] |

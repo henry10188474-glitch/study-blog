@@ -149,13 +149,7 @@ flowchart LR
 
 ## 九、動手做的紀錄
 
-- [[AWS 實作紀錄總覽]]：照這篇的 IAM、S3、VPC、EC2 實際做一次，把課程網站搬上 AWS
-- [[AWS 第 4 章 建 S3 儲存貯體，把課程照片放上雲端]]：S3
-- [[AWS 第 5 章 核對網站要用的 VPC 和安全群組]]：VPC、子網路、安全群組
-- [[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]：IAM 角色、EC2
-- [[雲端 6 AWS 課堂白板圖解]]：老師白板上的 EC2、VPC、CloudWatch 流程圖
-- [[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]、[[AWS 第 8 章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]：CloudWatch、SNS
-- [[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]：CloudTrail
+照這篇的 IAM、S3、VPC、EC2、CloudWatch、CloudTrail 實際做一次的紀錄，在 [[2 實作紀錄/4 AWS實作/index|AWS 實作]]，每一章做了什麼都列在那個目錄裡。
 
 ## 本章重點
 

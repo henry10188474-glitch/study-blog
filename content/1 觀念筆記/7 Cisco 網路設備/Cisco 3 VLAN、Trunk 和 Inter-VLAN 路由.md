@@ -10,48 +10,26 @@ draft: false
 ---
 
 > [!abstract] 這篇在整理什麼
-> 網路概論 [[3-1 VLAN 與子網路切割]] 講過 VLAN 是什麼，這篇接著整理 Cisco 課教的部分：VLAN 怎麼跨交換器（Trunk）、怎麼統一管理（VTP），以及不同 VLAN 要怎麼互通（Inter-VLAN 路由）。
+> 網路概論 [[3-1 VLAN 與子網路切割]] 講過 VLAN 是什麼，這篇只接著整理 Cisco 課教的部分：VLAN 怎麼跨交換器（Trunk）、怎麼統一管理（VTP），以及不同 VLAN 要怎麼互通（Inter-VLAN 路由）。
 
-## 一、一句話記住 VLAN
+## 一、先複習：VLAN 和 Trunk 的基本觀念
 
 > [!important] 一個 VLAN ＝ 一個廣播網域 ＝ 一個 IP 網段
 
-不用管員工坐在幾樓，同部門就放同一個 VLAN。好處是：**安全**（部門之間預設不通）、**切小廣播網域**、**彈性**（搬位置不用重拉線）。
+VLAN 是什麼、802.1Q 標籤、Access 埠和 Trunk 埠的差別，都整理在 [[3-1 VLAN 與子網路切割]] 的第一段，這裡不再重複。Cisco 課多教的只有一點：
 
-## 二、Access 埠和 Trunk 埠
+- Trunk 的封裝有兩種：**802.1Q** 是 IEEE 標準，在封包裡插入標籤；**ISL** 是 Cisco 自己的舊格式，整個封包外面再包一層。現在的 2960 只支援 802.1Q
 
-```mermaid
-flowchart LR
-  pc1["💻 業務<br/>VLAN 10"]:::r -- "Access" --- s1["🔀 SW1"]:::g
-  pc2["💻 人事<br/>VLAN 20"]:::p -- "Access" --- s1
-  s1 == "Trunk<br/>帶 802.1Q 標籤" === s2["🔀 SW2"]:::g
-  s2 -- "Access" --- pc3["💻 業務<br/>VLAN 10"]:::r
-  s2 -- "Access" --- pc4["💻 人事<br/>VLAN 20"]:::p
-  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-  classDef p fill:#ede9fe,stroke:#7c3aed,color:#3b0764
-  classDef g fill:#dcfce7,stroke:#16a34a,color:#14532d
-```
-
-| | Access 埠 | Trunk 埠 |
-|---|---|---|
-| 接什麼 | 電腦、印表機 | 交換器、單臂路由的路由器 |
-| 屬於幾個 VLAN | 一個 | 全部（預設） |
-| 封包有沒有標籤 | 沒有 | 有（Native VLAN 除外） |
-
-- **802.1Q**：IEEE 標準，在封包裡插入 4 bytes 的標籤，裡面 12 bits 是 VLAN ID
-- **ISL**：Cisco 自己的舊格式，整個封包外面再包一層，現在 2960 只支援 802.1Q
-- 電腦根本不知道自己在哪個 VLAN，標籤是交換器在 Trunk 上加的
-
-## 三、看動畫：跨交換器、不同 VLAN、單臂路由、Native VLAN
+## 二、看動畫：跨交換器、不同 VLAN、單臂路由、Native VLAN
 
 <iframe src="../../static/animations/vlan-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="VLAN 和 Trunk互動動畫"></iframe>
 
-## 四、Native VLAN
+## 三、Native VLAN
 
 > [!warning] 兩端一定要一樣
 > Trunk 上 Native VLAN 的封包**不加標籤**，預設是 VLAN 1。兩端設得不一樣，Trunk 還是會建起來，但兩個 VLAN 會被混成同一個廣播網域，設備會跳 Native VLAN mismatch 警告，駭客也可能利用這點跳到別的 VLAN。
 
-## 五、VTP：統一管理 VLAN
+## 四、VTP：統一管理 VLAN
 
 交換器的 VLAN 資料庫裡沒有某個 VLAN，就處理不了那個標籤的封包，所以**每台交換器都要有全部的 VLAN**。台數一多，一台一台建很麻煩，就用 VTP 同步。
 
@@ -68,7 +46,7 @@ flowchart LR
 > - 大型網路設定 VLAN 四部曲：① 啟動 VTP → ② 啟動 Trunk 埠 → ③ 建 VLAN → ④ 把 Access 埠指派到 VLAN
 > - 交換器預設所有埠都在 VLAN 1；要把埠指派到一個還沒建立的 VLAN，2960 會直接拒絕
 
-## 六、Inter-VLAN 路由（單臂路由）
+## 五、Inter-VLAN 路由（單臂路由）
 
 不同 VLAN 要互通，一定要經過三層設備。單臂路由是讓路由器**一條實體線分成好幾個子介面**，每個子介面對應一個 VLAN，並當作那個 VLAN 的預設閘道。
 
@@ -88,7 +66,7 @@ flowchart TB
 - 子介面和 VLAN 是一對一的關係；Native VLAN 那個沒標籤的封包也要有一個子介面接
 - L3 交換器可以直接在交換器裡做這件事，不用另外接路由器
 
-## 七、小遊戲：大樓網管
+## 六、小遊戲：大樓網管
 
 新玩法：在拓樸圖上**一站一站點**，把封包送到對的地方。接著設定埠、分配 VTP 角色，最後老闆驗收。
 

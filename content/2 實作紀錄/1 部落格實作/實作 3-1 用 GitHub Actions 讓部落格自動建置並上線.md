@@ -6,6 +6,9 @@ tags:
   - CI-CD
 description: "寫 deploy.yml，讓每次 push 到 main 都自動建置網站並放上 GitHub Pages"
 aliases:
+  - "三站筆記"
+  - "部落格建置/三站筆記"
+  - "1 觀念筆記/6 部落格建置/三站筆記"
   - "實作 3-1 用 GitHub Actions 讓部落格自動建置並上線"
   - "部落格實作/實作 3-1 用 GitHub Actions 讓部落格自動建置並上線"
 draft: false

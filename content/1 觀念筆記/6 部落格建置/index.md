@@ -1,7 +1,7 @@
 ---
 title: 部落格建置
 date: 2026-12-18
-description: "這個部落格怎麼設計的：三層架構、AI 分工、Git GUI 對照、push 之後的三站"
+description: "這個部落格怎麼設計的：三層架構、AI 分工、Git GUI 對照"
 aliases:
   - "部落格建置/index"
 ---
@@ -16,8 +16,7 @@ flowchart LR
   n0["P01-1 一篇文章怎麼變成學習部…"]:::a
   n1["P01-2 交給 AI 建好部落格…"]:::a
   n2["P01-3 Git GUI 和 G…"]:::a
-  n3["推上去之後的三站"]:::a
-  n0 --> n1 --> n2 --> n3
+  n0 --> n1 --> n2
   classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
   classDef f fill:#fef3c7,stroke:#d97706,color:#78350f
 ```
@@ -29,7 +28,6 @@ flowchart LR
 | [[P01-1 一篇文章怎麼變成學習部落格]] | 先看懂整張地圖：raw、wiki、content 哪一層公開，一篇文章怎麼走過五站上網 | — |
 | [[P01-2 交給 AI 建好部落格、發出第一篇]] | 哪些事能交給 AI、哪些要自己來：權限、Prompt、Git 六個動作和發布前檢查 | — |
 | [[P01-3 Git GUI 和 Git 指令對照]] | 第一次架部落格的過程：同一個步驟用 Git GUI 按按鈕和打指令各怎麼做 | — |
-| [[三站筆記]] | push 之後 GitHub Actions 的 build、test…… | — |
 
 > [!tip] 怎麼看這張表
 > 🎬 有互動動畫，🎮 有小遊戲。每篇文章都是同一個順序：開頭「這篇在整理什麼」→ 一、二、三的內文 → 本章重點 → 系列導覽和相關筆記。
@@ -39,5 +37,6 @@ flowchart LR
 | 想看什麼 | 去哪裡 |
 |---|---|
 | 照講義架部落格的每一步 | [[2 實作紀錄/1 部落格實作/index\|部落格實作]] |
+| push 之後的 build、test、deploy 三站 | [[實作 3-1 用 GitHub Actions 讓部落格自動建置並上線]] |
 | 部落格的 CI/CD 在 DevOps 裡的位置 | [[雲端 4 DevOps 簡單介紹]] |
 | 把部落格包成容器 | [[2 實作紀錄/2 容器實作/index\|容器實作]] |
