@@ -8,6 +8,7 @@ tags:
   - 資安/Trivy
 description: "AWS 相關的圖解全部放這一篇，照上課順序分五部分：AWS 課堂白板（EC2、VPC、CloudWatch、部署權限）、白板（二）（VPC 大樓比喻、S3 儲存架構）、課程回顧（上雲五件事、CloudFormation、DevSecOps、Trivy、團隊協作），以及自己畫的 AWS 架構和工作環境架構圖"
 aliases:
+  - "1 觀念筆記/3 雲端/雲端 6 AWS 課堂白板圖解"
   - "雲端/AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構"
   - "雲端/AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps"
   - "雲端/AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署"

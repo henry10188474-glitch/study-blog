@@ -7,6 +7,7 @@ tags:
   - 虛擬化/Docker
 description: "DevOps 課堂白板圖解每一張對應的指令：Git、GitHub Actions、Docker、Docker Compose 和部落格發布"
 aliases:
+  - "1 觀念筆記/3 雲端/雲端 9 Git、Docker 和 GitHub Actions 指令速查"
   - "指令速查/Git、Docker 和 GitHub Actions 指令速查"
 draft: false
 ---

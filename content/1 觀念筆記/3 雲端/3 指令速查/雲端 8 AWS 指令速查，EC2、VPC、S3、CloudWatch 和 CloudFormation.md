@@ -5,6 +5,7 @@ tags:
   - 雲端
 description: "AWS 三篇白板圖解每一張對應的 AWS CLI 指令和設定範例：EC2、User Data、CloudWatch、OIDC、VPC、S3、CloudFormation"
 aliases:
+  - "1 觀念筆記/3 雲端/雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation"
   - "指令速查/AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation"
 draft: false
 ---

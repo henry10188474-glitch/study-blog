@@ -7,6 +7,7 @@ tags:
   - 虛擬化/Docker
 description: "把資料庫課的 6 張白板整理成 4 個主題：用 Docker Compose 和 .env 架 PostgreSQL、用 pgAdmin 透過 5432 連進資料庫，SQL 的建表、CRUD 和交易（BEGIN、COMMIT、ROLLBACK），以及 RDS 和自己架資料庫的差異"
 aliases:
+  - "1 觀念筆記/3 雲端/雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "2 實作紀錄/6 資料庫/資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "雲端/資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "資料庫/資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"

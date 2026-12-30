@@ -7,6 +7,7 @@ tags:
   - 虛擬化/Docker
 description: "把 DevOps 課老師的 10 張白板改畫成流程圖：Git、GitHub Actions、Docker、Compose、部落格發布、存取授權和兩條上線路線，每張附步驟、指令和容易搞混的地方"
 aliases:
+  - "1 觀念筆記/3 雲端/雲端 5 DevOps 課堂白板圖解"
   - "雲端/DevOps 課堂白板圖解"
 draft: false
 ---

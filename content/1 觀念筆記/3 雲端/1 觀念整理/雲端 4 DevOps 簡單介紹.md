@@ -6,6 +6,7 @@ tags:
   - CI-CD
 description: 用傳統工廠接單到出貨的流程，對照 DevOps 從寫程式到上線的軟體生產流程
 aliases:
+  - "1 觀念筆記/3 雲端/雲端 4 DevOps 簡單介紹"
   - "DevOps"
   - "雲端/DevOps"
 ---

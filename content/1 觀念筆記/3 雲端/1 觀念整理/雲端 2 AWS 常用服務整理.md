@@ -5,6 +5,7 @@ tags:
   - 雲端
 description: "AWS 最常用的服務照用途分類：運算、儲存、網路、資料庫、帳號權限、監控、容器，附 GCP 和 Azure 的對照"
 aliases:
+  - "1 觀念筆記/3 雲端/雲端 2 AWS 常用服務整理"
   - "雲端/AWS 常用服務整理"
 draft: false
 ---

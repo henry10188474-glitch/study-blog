@@ -4,6 +4,8 @@ date: 2026-12-30
 tags:
   - 雲端
 description: "一張 AWS 全景架構圖，24 個常見服務放在一起；點一個服務就在大圖上把它串出來，再看它自己的流程圖"
+aliases:
+  - "1 觀念筆記/3 雲端/雲端 11 AWS 全景架構圖，每個服務長什麼樣子"
 draft: false
 ---
 
@@ -14,7 +16,7 @@ draft: false
 
 點大圖上任何一個服務（或下面的按鈕），跟它有關的線會亮起來、其他的變淡，下面出現它自己的流程圖。再點一次同一個服務，或點空白的地方，回到全部。
 
-<iframe src="../../static/animations/aws-map.html" width="100%" height="1000" style="border:0;border-radius:8px" loading="lazy" title="AWS 全景架構圖"></iframe>
+<iframe src="../../../static/animations/aws-map.html" width="100%" height="1000" style="border:0;border-radius:8px" loading="lazy" title="AWS 全景架構圖"></iframe>
 
 > [!note]- 不能互動時看這張（靜態版的大圖）
 
@@ -70,13 +72,13 @@ draft: false
 >   style priv fill:#00A4A615,stroke:#00A4A6
 > ```
 
-顏色照 AWS 架構圖的慣例：紫色網路、橘色運算和容器、綠色儲存、桃紫色資料庫、紅色安全、粉紅色監控和管理、藍色部署。
+服務分成四大類：網路、運算儲存和資料庫、安全和權限、監控管理和部署。方塊顏色照 AWS 架構圖的慣例（紫色網路、橘色運算、綠色儲存、桃紫色資料庫、紅色安全、粉紅色監控、藍色部署）。
 
 ## 二、每個服務單獨串出來
 
 每張圖裡填滿顏色的是這個服務本身，白色的是它前後連到的東西。
 
-### 網路和內容傳遞
+### 網路
 
 #### Route 53：DNS 服務
 
@@ -194,7 +196,7 @@ flowchart LR
 
 實作或筆記：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]
 
-### 運算和容器
+### 運算、儲存和資料庫
 
 #### Auto Scaling：自動調整主機數量
 
@@ -237,6 +239,25 @@ flowchart LR
 ```
 
 實作或筆記：[[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]
+
+#### EBS：主機的硬碟　✅ 做過
+
+掛在 EC2 上的硬碟，跟主機在同一個可用區；主機刪掉，硬碟可以留下來接到新主機。
+
+```mermaid
+flowchart LR
+  n0["EC2"]:::o
+  n1["EBS 硬碟（同一個可用區）"]:::hl
+  n2["快照"]:::o
+  n3["還原成新硬碟"]:::o
+  n0 --> n1
+  n1 --> n2
+  n2 --> n3
+  classDef hl fill:#7AA116,stroke:#7AA116,color:#ffffff,stroke-width:3px
+  classDef o fill:#ffffff,stroke:#879196,color:#232f3e
+```
+
+實作或筆記：[[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]
 
 #### ECS／EKS：容器服務
 
@@ -292,27 +313,6 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-### 儲存
-
-#### EBS：主機的硬碟　✅ 做過
-
-掛在 EC2 上的硬碟，跟主機在同一個可用區；主機刪掉，硬碟可以留下來接到新主機。
-
-```mermaid
-flowchart LR
-  n0["EC2"]:::o
-  n1["EBS 硬碟（同一個可用區）"]:::hl
-  n2["快照"]:::o
-  n3["還原成新硬碟"]:::o
-  n0 --> n1
-  n1 --> n2
-  n2 --> n3
-  classDef hl fill:#7AA116,stroke:#7AA116,color:#ffffff,stroke-width:3px
-  classDef o fill:#ffffff,stroke:#879196,color:#232f3e
-```
-
-實作或筆記：[[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]
-
 #### S3：物件儲存　✅ 做過
 
 放檔案的地方，在 VPC 外面，靠 IAM 和桶子政策管誰能讀寫，可以開版本控制。
@@ -336,8 +336,6 @@ flowchart LR
 ```
 
 實作或筆記：[[AWS 第 4 章 建 S3 儲存貯體，把課程照片放上雲端]]
-
-### 資料庫
 
 #### RDS：代管的資料庫　✅ 做過
 
@@ -436,7 +434,7 @@ flowchart LR
 
 實作或筆記：[[RDS 1-2 開一座外人連不進來的資料庫]]
 
-### 監控和管理
+### 監控、管理和部署
 
 #### CloudWatch：監控和警報　✅ 做過
 
@@ -529,8 +527,6 @@ flowchart LR
 
 實作或筆記：[[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]
 
-### 部署和自動化
-
 #### CloudFormation：用範本建資源　✅ 做過
 
 把 VPC、S3、EC2 寫成 YAML 範本，一次建成堆疊；改設定用變更集。
@@ -552,8 +548,6 @@ flowchart LR
 ```
 
 實作或筆記：[[CloudFormation 的五種用途]]
-
-### 成本
 
 #### AWS Budgets：預算和帳單警示　✅ 做過
 
