@@ -24,7 +24,7 @@ flowchart TB
     n4["容器與 Kubernetes<br/>7 篇"]:::f
     n5["部落格建置<br/>3 篇"]:::f
     n6["Cisco 網路設備<br/>8 篇"]:::f
-    n7["資料庫<br/>2 篇"]:::f
+    n7["資料庫<br/>3 篇"]:::f
     n4 --> n5 --> n6 --> n7
   end
   n3 --> n4
@@ -45,7 +45,7 @@ flowchart TB
 | 📁 [[1 觀念筆記/5 容器與 Kubernetes/index\|容器與 Kubernetes]] | 容器和 Kubernetes 的觀念整理：虛擬機和容器的差別、K8s 架構、常用物件……（7 篇） | 🎬🎮 |
 | 📁 [[1 觀念筆記/6 部落格建置/index\|部落格建置]] | 這個部落格怎麼設計的：三層架構、AI 分工、Git GUI 對照（3 篇） | — |
 | 📁 [[1 觀念筆記/7 Cisco 網路設備/index\|Cisco 網路設備]] | Cisco 課程的觀念整理：IOS、交換器、VLAN、路由、RIP 和 OSPF、ACL、NAT、IPSec VPN……（8 篇） | 🎬🎮 |
-| 📁 [[1 觀念筆記/8 資料庫/index\|資料庫]] | 資料庫的觀念：老師的資料庫白板（Compose 架 PostgreSQL、SQL 的 CRUD 和交易、RDS）……（2 篇） | 🎬🎮 |
+| 📁 [[1 觀念筆記/8 資料庫/index\|資料庫]] | 資料庫的觀念：老師的資料庫白板（Compose 架 PostgreSQL、SQL 的 CRUD 和交易、RDS）……（3 篇） | 🎬🎮 |
 
 > [!tip] 怎麼看這張表
 > 🎬 有互動動畫，🎮 有小遊戲。每篇文章都是同一個順序：開頭「這篇在整理什麼」→ 一、二、三的內文 → 本章重點 → 系列導覽和相關筆記。
