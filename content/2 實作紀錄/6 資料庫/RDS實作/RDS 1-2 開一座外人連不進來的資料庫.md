@@ -183,6 +183,7 @@ flowchart TB
 ## 系列導覽
 
 - 上一篇：[[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]
+- 下一篇：[[RDS 2-1 管理密碼交給 Secrets Manager，不再到處傳]]
 - 回到目錄：[[2 實作紀錄/6 資料庫/RDS實作/index|RDS 實作]]
 
 ## 相關文章

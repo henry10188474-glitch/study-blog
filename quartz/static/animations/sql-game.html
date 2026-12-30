@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL 小遊戲</title>
+</head>
+<body>
+<div id="game"></div>
+<script src="game-engine.js"></script>
+<script>
+runGame({
+ "title": "SQL 小遊戲",
+ "key": "sql",
+ "story": {
+  "avatar": "🧑‍💻",
+  "role": "第一天上班的資料庫管理員",
+  "brief": "課程網站有 100 萬筆評論，前一位管理員昨天離職，只留下一張便條紙：「改資料之前，先想想有沒有寫 WHERE。」今天的工作都靠你了。",
+  "win": "一整天下來，評論一筆都沒少，主管說明天開始讓你自己值班。",
+  "lose": "評論被改亂了，只好請人來還原備份……先回去看一次 SQL 動畫吧。"
+ },
+ "rounds": [
+  {
+   "type": "order",
+   "name": "拼出 SQL",
+   "mission": "早上的工作單來了，照順序點，把指令拼完整，小心混進來的陷阱。",
+   "cols": 3,
+   "items": [
+    {
+     "name": "查出 aws-saa 最新的 20 筆評論",
+     "hint": "先說要什麼，最後才限制筆數",
+     "path": [
+      "SELECT *",
+      "FROM reviews",
+      "WHERE course = 'aws-saa'",
+      "ORDER BY created_at DESC",
+      "LIMIT 20"
+     ],
+     "trap": [
+      "VALUES",
+      "SET"
+     ],
+     "why": "順序是：要哪些欄位、從哪張表、條件、排序、最多幾筆。"
+    },
+    {
+     "name": "把第 3 筆評論改成公開",
+     "hint": "小心不要改到全部",
+     "path": [
+      "UPDATE reviews",
+      "SET status = '公開'",
+      "WHERE id = 3"
+     ],
+     "trap": [
+      "FROM reviews",
+      "INTO reviews"
+     ],
+     "why": "少了 WHERE，整張表都會被改掉。"
+    },
+    {
+     "name": "安全地修改資料",
+     "hint": "改錯要能反悔",
+     "path": [
+      "BEGIN",
+      "UPDATE … WHERE id = 3",
+      "看是不是 UPDATE 1",
+      "COMMIT"
+     ],
+     "trap": [
+      "DROP TABLE"
+     ],
+     "why": "數量不對就 ROLLBACK，對了才 COMMIT。"
+    }
+   ]
+  },
+  {
+   "type": "match",
+   "name": "指令配對",
+   "mission": "前一位管理員的筆記掉了一地。把指令和用途配成一對，翻越少次分數越高。",
+   "count": 6,
+   "pairs": [
+    [
+     "INSERT",
+     "新增一筆資料",
+     "資料多一列。"
+    ],
+    [
+     "SELECT",
+     "查詢，不會改到資料",
+     "只是看，最安全。"
+    ],
+    [
+     "UPDATE",
+     "修改已經有的資料",
+     "一定要記得 WHERE。"
+    ],
+    [
+     "DELETE",
+     "刪掉表裡的列",
+     "沒寫 WHERE 會全部刪掉。"
+    ],
+    [
+     "DROP TABLE",
+     "整張表都不見",
+     "連欄位都沒有了。"
+    ],
+    [
+     "ROLLBACK",
+     "取消，回到 BEGIN 之前",
+     "COMMIT 之前才有用。"
+    ],
+    [
+     "COMMIT",
+     "確認，正式生效",
+     "之後就不能 ROLLBACK 了。"
+    ],
+    [
+     "GRANT",
+     "把權限給某個帳號",
+     "只給需要的就好。"
+    ],
+    [
+     "CREATE INDEX",
+     "做目錄，查詢變快",
+     "代價是新增會慢一點。"
+    ],
+    [
+     "ANALYZE",
+     "重新統計資料",
+     "剛搬完資料要做。"
+    ]
+   ]
+  },
+  {
+   "type": "blitz",
+   "name": "快問快答",
+   "mission": "主管路過，一口氣問了一堆問題。30 秒內回答對或錯，這關答錯不扣愛心。",
+   "time": 30,
+   "items": [
+    {
+     "s": "DELETE 沒寫 WHERE，會刪掉整張表的資料",
+     "ok": true,
+     "w": "所以送出前要先看有沒有 WHERE。"
+    },
+    {
+     "s": "COMMIT 之後還可以用 ROLLBACK 取消",
+     "ok": false,
+     "w": "COMMIT 之後就正式生效了。"
+    },
+    {
+     "s": "剛建好的帳號可以直接查所有的表",
+     "ok": false,
+     "w": "一開始什麼都不能做，要用 GRANT 給。"
+    },
+    {
+     "s": "索引越多越好",
+     "ok": false,
+     "w": "每次新增都要更新索引，太多會拖慢寫入。"
+    },
+    {
+     "s": "交易還沒 COMMIT，別人看到的是原本的資料",
+     "ok": true,
+     "w": "確認之後別人才看得到。"
+    },
+    {
+     "s": "SELECT 會改到資料",
+     "ok": false,
+     "w": "只是查詢。"
+    },
+    {
+     "s": "count(*) 是算有幾筆",
+     "ok": true,
+     "w": "max(id) 才是最大編號。"
+    },
+    {
+     "s": "有人鎖住第 1 筆，第 3 筆也不能改",
+     "ok": false,
+     "w": "鎖的只有那一筆，別筆照樣可以改。"
+    },
+    {
+     "s": "用了 RDS，SQL 的寫法就不一樣了",
+     "ok": false,
+     "w": "裡面一樣是 PostgreSQL，SQL 都一樣。"
+    },
+    {
+     "s": "CREATE INDEX CONCURRENTLY 建索引時，網站還可以寫入",
+     "ok": true,
+     "w": "建得比較久，但是不會擋住寫入。"
+    }
+   ]
+  },
+  {
+   "type": "pick",
+   "name": "看訊息找原因",
+   "mission": "快下班了，螢幕跳出一堆訊息。這些都是實作時真的看過的畫面，找出原因就能準時走人。",
+   "count": 4,
+   "time": 25,
+   "label": "畫面",
+   "ask": "這代表什麼？",
+   "cols": 2,
+   "pool": [
+    {
+     "s": "<code>ERROR: permission denied for table reviews</code>",
+     "o": [
+      "這個帳號沒有這張表的權限",
+      "密碼打錯了",
+      "資料表不存在",
+      "網路連不到"
+     ],
+     "a": 0,
+     "w": "已經連進來了，只是沒有權限，要用 GRANT 給。"
+    },
+    {
+     "s": "<code>ERROR: must be owner of table reviews</code>",
+     "o": [
+      "不是這張表的擁有者，不能刪表",
+      "表已經被刪掉了",
+      "少打分號",
+      "交易沒結束"
+     ],
+     "a": 0,
+     "w": "網站帳號不是擁有者，所以 DROP TABLE 被擋，這是好事。"
+    },
+    {
+     "s": "<code>ERROR: relation \"revies\" does not exist</code>",
+     "o": [
+      "表的名稱打錯了",
+      "資料庫壞了",
+      "沒有權限",
+      "筆數不對"
+     ],
+     "a": 0,
+     "w": "是 reviews 打成 revies，我自己打錯過。"
+    },
+    {
+     "s": "提示字元從 <code>reviews=></code> 變成 <code>reviews'></code>",
+     "o": [
+      "單引號沒有成對，還在等你打完",
+      "正在交易裡面",
+      "變成管理帳號了",
+      "連線斷掉了"
+     ],
+     "a": 0,
+     "w": "提示字元多一個單引號，就是在等另一個單引號。"
+    },
+    {
+     "s": "提示字元變成 <code>reviews=*></code>",
+     "o": [
+      "正在交易裡面，還沒 COMMIT",
+      "有錯誤",
+      "唯讀模式",
+      "單引號沒成對"
+     ],
+     "a": 0,
+     "w": "多一個星號代表交易還沒結束，不要就這樣離開。"
+    },
+    {
+     "s": "送出 UPDATE 之後，沒有錯誤也沒有結果，就停在那裡",
+     "o": [
+      "有別人鎖住同一筆，正在等",
+      "語法錯了",
+      "資料已經改好了",
+      "資料庫關機了"
+     ],
+     "a": 0,
+     "w": "要等對方 COMMIT 或 ROLLBACK，或是找出源頭中斷它。"
+    },
+    {
+     "s": "<code>database \"psql\" does not exist</code>",
+     "o": [
+      "兩個 psql 指令接成同一行了",
+      "忘了建資料庫",
+      "psql 沒安裝",
+      "沒有權限"
+     ],
+     "a": 0,
+     "w": "第二個 psql 被當成資料庫名稱。我就是這樣，索引才沒建成功。"
+    }
+   ]
+  }
+ ]
+});
+</script>
+</body>
+</html>

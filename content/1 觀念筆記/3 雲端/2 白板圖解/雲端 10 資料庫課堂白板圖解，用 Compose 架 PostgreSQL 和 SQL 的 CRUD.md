@@ -27,7 +27,7 @@ draft: false
 | 01 | 用 Docker Compose 架 PostgreSQL | [[容器 4-2 用 compose 管理寫作環境]] |
 | 02 | 用 pgAdmin 連進資料庫 | [[容器 5-3 用 compose 讓兩個服務互相找到]] |
 | 03 | SQL 的建表、CRUD 和交易 |  |
-| 04 | RDS 和自己架資料庫的差異 | [[自己架 PostgreSQL 和 RDS 的差異]]、[[RDS 實作總覽，還沒做完的部分先看功能和流程\|RDS 實作總覽]] |
+| 04 | RDS 和自己架資料庫的差異 | [[自己架 PostgreSQL 和 RDS 的差異]]、[[RDS 實作總覽，從建立到清理的完整流程\|RDS 實作總覽]] |
 
 ---
 
@@ -199,6 +199,18 @@ flowchart TB
 
 - **COMMIT 之後就不能 ROLLBACK 了**：ROLLBACK 只能取消還沒 COMMIT 的動作。
 
+### 看動畫：每一句 SQL 對資料表做了什麼
+
+上面切換五種情境：CRUD、交易、索引、權限、鎖定。按播放，或按「下一步」慢慢看。
+
+<iframe src="../../../static/animations/sql-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="SQL 怎麼動資料互動動畫"></iframe>
+
+### 玩小遊戲：資料庫管理員的一天
+
+拼 SQL、指令配對、快問快答、看錯誤訊息找原因。
+
+<iframe src="../../../static/animations/sql-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="SQL 小遊戲"></iframe>
+
 ---
 
 ## 04　RDS 和自己架資料庫的差異
@@ -262,6 +274,6 @@ flowchart TB
 - [[容器 5-3 用 compose 讓兩個服務互相找到]]：compose 裡的服務用名稱互相連線
 - [[容器 2-2 重建容器與掛載主機資料夾]]：為什麼資料要放 volume
 - [[容器 6-2 Trivy 上線前資安檢查（下），軟體專案層和封裝層]]：.env 金鑰被推上 GitHub 的例子
-- [[RDS 實作總覽，還沒做完的部分先看功能和流程]]：RDS 實作要做的七個步驟
+- [[RDS 實作總覽，從建立到清理的完整流程]]：RDS 實作 1-1 到 8-1 的流程，有動畫和小遊戲
 - [[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：所有白板圖解串成的大流程圖
 %% AI 管理區：結束 %%

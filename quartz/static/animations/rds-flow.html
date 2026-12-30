@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RDS 怎麼運作｜互動動畫</title>
+<style>
+  :root{
+    --bg:#faf8f8; --card:#fff; --text:#2b2b2b; --sub:#5b5b5b; --line:#d6d3d1; --accent:#284b63;
+    --vpc:#2563eb; --vpc-bg:#eff6ff; --pub:#16a34a; --pub-bg:#f0fdf4; --priv:#7c3aed; --priv-bg:#f5f3ff;
+    --gate:#d97706; --gate-bg:#fef3c7; --bad:#dc2626; --bad-bg:#fee2e2; --node:#ffffff;
+  }
+  html.dark{
+    --bg:#161618; --card:#1f1f22; --text:#ebebec; --sub:#a8a8ad; --line:#3a3a3f; --accent:#7b97aa;
+    --vpc:#60a5fa; --vpc-bg:#111a2c; --pub:#4ade80; --pub-bg:#0f2117; --priv:#a78bfa; --priv-bg:#1b1530;
+    --gate:#fbbf24; --gate-bg:#2f2408; --bad:#f87171; --bad-bg:#3b1212; --node:#26262a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
+  .wrap{max-width:840px;margin:0 auto;padding:10px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 11px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  svg{width:100%;height:auto;display:block}
+  .cmp{cursor:pointer}
+  .cmp rect,.cmp circle,.cmp path.shape{transition:filter .3s,stroke-width .3s}
+  .cmp.hi rect,.cmp.hi circle,.cmp.hi path.shape{stroke-width:3.5;filter:url(#glow)}
+  .t{font-size:13px;fill:var(--text);font-weight:700;pointer-events:none}
+  .ts{font-size:11px;fill:var(--sub);pointer-events:none}
+  .area-label{font-size:12.5px;font-weight:700}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-top:8px;min-height:96px}
+  .panel h3{margin:0 0 5px;font-size:16px}
+  .panel p{margin:0;line-height:1.7}
+  .ctrl{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+  .steps{flex:1;display:flex;gap:4px;min-width:120px}
+  .steps i{flex:1;height:7px;border-radius:99px;background:var(--line);cursor:pointer}
+  .steps i.done{background:var(--accent)}
+  .hint{color:var(--sub);font-size:12.5px;margin-top:6px}
+
+  .cmp{transition:opacity .5s}
+  .cmp.gone{opacity:.12}
+  .cmp.dead rect{stroke:var(--bad)!important;fill:var(--bad-bg)!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <svg id="svg" viewBox="0 0 820 440" role="img" aria-label="RDS 架構圖：使用者、網站主機、安全群組、主要資料庫、第二座資料庫、IAM、自動備份和快照">
+    <defs><filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g class="cmp" data-id="vpc"><rect x="135" y="14" width="675" height="290" rx="14" fill="var(--vpc-bg)" stroke="var(--vpc)" stroke-width="2" stroke-dasharray="7 4"/></g>
+    <text x="152" y="36" class="area-label" fill="var(--vpc)">VPC</text>
+    <g class="cmp" data-id="pub"><rect x="155" y="46" width="170" height="242" rx="10" fill="var(--pub-bg)" stroke="var(--pub)" stroke-width="1.6"/></g>
+    <text x="167" y="66" class="area-label" fill="var(--pub)">公有子網路</text>
+    <g class="cmp" data-id="priv"><rect x="345" y="46" width="450" height="242" rx="10" fill="var(--priv-bg)" stroke="var(--priv)" stroke-width="1.6"/></g>
+    <text x="357" y="66" class="area-label" fill="var(--priv)">私有子網路（外面連不進來）</text>
+    <g id="nodes"></g>
+    <g id="pkt" opacity="0"><rect x="-26" y="-11" width="52" height="22" rx="11" fill="var(--accent)" filter="url(#glow)"/><text id="pktText" text-anchor="middle" dy="4" font-size="11.5" fill="#fff" font-weight="700"></text></g>
+    <g id="xmark" opacity="0"><circle r="15" fill="var(--bad)"/><path d="M-6,-6 L6,6 M6,-6 L-6,6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>
+
+  <div class="panel" aria-live="polite"><h3 id="pTitle"></h3><p id="pText"></p></div>
+  <div class="ctrl">
+    <button id="prev">⏮ 上一步</button>
+    <button id="play" class="primary">▶ 播放</button>
+    <button id="next">下一步 ⏭</button>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="hint">上面切換五種情境；點圖上任何一個元件，可以看它是什麼。數字是這次實作量到的。</div>
+</div>
+<script>
+(function(){
+  try{ if((localStorage.getItem('theme')||'')==='dark' || (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); }catch(e){}
+
+  const NS='http://www.w3.org/2000/svg', G=document.getElementById('nodes');
+  const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||G).appendChild(e);return e;};
+  const C={
+    user:{x:66,y:165,w:96,label:'使用者',sub:'網際網路',kind:'cloud',d:'看評論、寫評論的人。只會連到網站，不會直接連資料庫。'},
+    web:{x:240,y:165,w:120,label:'網站主機',sub:'EC2，有 IAM 角色',kind:'ec2',d:'網站程式跑在這裡，由它去連資料庫。主機有 IAM 角色，可以證明自己是誰。'},
+    sg:{x:412,y:165,w:112,label:'安全群組',sub:'只准主機連 5432',kind:'sg',d:'資料庫的門禁。來源不是填 IP，是填主機的安全群組，所以只有網站主機進得來。'},
+    db:{x:600,y:115,w:220,label:'cxcxc-reviews-db',sub:'1000004 筆評論',kind:'db',d:'主要資料庫，新增和修改都在這裡。機器、磁碟和更新由 AWS 顧，權限和資料自己顧。'},
+    db2:{x:600,y:230,w:220,label:'第二座資料庫',sub:'還沒建立',kind:'db',d:'時間點還原或唯讀複本，都會多出一座獨立的資料庫，也會多一份費用。'},
+    iam:{x:240,y:375,w:150,label:'IAM',sub:'短效憑證和政策',kind:'gate',d:'管「誰可以連進來」。主機拿自己的身分換一張 15 分鐘的憑證，不用存密碼。進來之後能做什麼，還是看 GRANT。'},
+    bak:{x:510,y:375,w:160,label:'自動備份',sub:'可以還原到某一刻',kind:'gate',d:'RDS 每天備份，再加上交易日誌，所以可以還原到保留期間內的某個時間點。免費方案最多保留 1 天。'},
+    snap:{x:705,y:375,w:150,label:'快照',sub:'手動或刪除前建立',kind:'gate',d:'某一刻的完整備份，資料庫刪掉還在。放著會收費，不需要就要刪。'}
+  };
+  const AREA={vpc:['VPC','自己在 AWS 上的私有網路。網站主機和資料庫都放在裡面。'],pub:['公有子網路','對外的區域，放網站主機。'],priv:['私有子網路','外面連不進來的區域，放資料庫。RDS 規定要跨兩個可用區域。']};
+  const STY={cloud:['--line','--node',25],gate:['--gate','--gate-bg',8],sg:['--bad','--node',8],ec2:['--accent','--node',8],db:['--priv','--node',16]};
+  const el={},tx={};
+  for(const id in C){const c=C[id],[st,fill,r]=STY[c.kind];
+    const g=mk('g',{class:'cmp',tabindex:0,role:'button','data-id':id,'aria-label':c.label});
+    mk('rect',{x:c.x-c.w/2,y:c.y-26,width:c.w,height:52,rx:r,fill:`var(${fill})`,stroke:`var(${st})`,'stroke-width':2,'stroke-dasharray':c.kind==='sg'?'5 3':''},g);
+    const a=mk('text',{x:c.x,y:c.y-3,'text-anchor':'middle',class:'t'},g), b=mk('text',{x:c.x,y:c.y+15,'text-anchor':'middle',class:'ts'},g);
+    el[id]=g; tx[id]=[a,b];}
+  const OFF={db2:{gone:1},snap:{gone:1}};
+  // 每一步：[元件, 封包文字, 說明, 這一步的狀態, 是否被擋]；狀態會一路累加
+  const R1={db2:{label:'cxcxc-reviews-db-restored',sub:'1000004 筆評論',gone:0}};
+  const SC=[
+   {name:'① 不存密碼也連得到',init:OFF,steps:[
+     ['user','請求','使用者打開課程頁，想看評論。'],
+     ['web','請求','網站主機收到請求。主機裡沒有存資料庫密碼。'],
+     ['iam','身分','主機拿自己的 IAM 角色，跟 AWS 換一張短效憑證，15 分鐘就到期。'],
+     ['sg','憑證','帶著憑證去連資料庫。安全群組看到是網站主機，放行。'],
+     ['db','查詢','資料庫檢查憑證，用 cxcxc_app_iam 登入。這個帳號只能查詢、新增、修改，刪不掉整張表。'],
+     ['web','結果','評論回到網站主機。'],
+     ['user','網頁','使用者看到評論了，整個過程沒有用到密碼。']]},
+   {name:'② 誤刪和還原',init:OFF,steps:[
+     ['db','新增','16:56:12，新增 3 筆評論，總共 1000004 筆。'],
+     ['bak','記錄','RDS 一直在背景留備份和交易日誌，不用自己動手。'],
+     ['db','DROP','16:59:29，有人把整張評論表刪掉了。',{db:{sub:'評論表不見了',dead:1}}],
+     ['bak','16:58','選「還原至時間點」，填 16:58:00，要在新增之後、刪除之前。'],
+     ['db2','還原','還原不會蓋掉原本的，會做出另一座資料庫。大約 7 分鐘可以連線。',R1],
+     ['db2','核對','查筆數，1000004 筆都在。不能看到「可用」就當作完成，一定要核對。']]},
+   {name:'③ 改名切換',init:{...R1,snap:{gone:1},db:{sub:'評論表不見了',dead:1}},steps:[
+     ['web','問題','資料在新的那座，但網站連的位址是 cxcxc-reviews-db。不想改網站，就交換名稱。'],
+     ['db','改名','先把舊的改名成 -old，讓出名稱。',{db:{label:'cxcxc-reviews-db-old'}}],
+     ['db2','改名','再把新的改成 cxcxc-reviews-db，端點會跟著名稱走。',{db2:{label:'cxcxc-reviews-db'}}],
+     ['db2','查詢','網站用原本的位址，查到的就是救回來的 1000004 筆。'],
+     ['iam','資源 ID','IAM 登入還是被拒絕，因為政策綁的是資源 ID，不是名稱。換成新的 ID，等幾分鐘就可以了。'],
+     ['db','刪除','確認新的沒問題，才刪掉舊的，不然要付兩座的錢。',{db:{gone:1}}]]},
+   {name:'④ 看和寫分開',init:{db2:{label:'cxcxc-reviews-db-replica',sub:'唯讀複本',gone:0},snap:{gone:1}},steps:[
+     ['web','寫評論','寫評論走主要資料庫。'],
+     ['db','寫入','主要資料庫收下新評論。',{db:{sub:'多了一筆新評論'}}],
+     ['db2','複製','RDS 把異動傳給唯讀複本，通常很快就看得到，這段時間差叫延遲。',{db2:{sub:'也看得到新評論'}}],
+     ['web','看評論','看評論的人很多，網站程式改成連複本的端點。'],
+     ['db2','查詢','查詢都由複本處理，主要資料庫不用管。RDS 不會自動分流，要網站自己改。'],
+     ['db2','寫入','想寫到複本會被擋：cannot execute INSERT in a read-only transaction。',null,1]]},
+   {name:'⑤ 清理順序',init:{db2:{label:'cxcxc-reviews-db-replica',sub:'唯讀複本',gone:0},snap:{gone:1}},steps:[
+     ['db2','刪除','後來加上去的先刪，所以先刪複本。',{db2:{gone:1}}],
+     ['snap','留一份','刪主要資料庫之前，先留最終快照，以後要查還救得回來。',{snap:{label:'最終快照',sub:'cxcxc-reviews-final',gone:0}}],
+     ['db','刪除','再刪主要資料庫，並取消「保留自動備份」。',{db:{gone:1},bak:{gone:1}}],
+     ['iam','移除','拿掉自己加的政策、子網路群組和安全群組。沒先拿掉，堆疊會刪到一半卡住。',{iam:{gone:1},sg:{gone:1}}],
+     ['web','刪堆疊','刪 CloudFormation 堆疊，主機和網路一起收乾淨。',{web:{gone:1}}],
+     ['snap','檢查','快照放著也會收費，不需要就刪掉，最後一項一項確認都是 0。']]}
+  ];
+  const pkt=document.getElementById('pkt'), xm=document.getElementById('xmark'); let pos=null, anim=null, last=[-1,-2];
+  document.querySelectorAll('.cmp').forEach(g=>{const show=()=>{pause();const id=g.dataset.id,c=C[id],a=AREA[id];$('pTitle').textContent=c?c.label:a[0];$('pText').textContent=c?c.d:a[1];hi(id);};
+    g.addEventListener('click',e=>{e.stopPropagation();show();});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});});
+  function hi(id){document.querySelectorAll('.cmp').forEach(g=>g.classList.toggle('hi',g.dataset.id===id));}
+  function state(){const s={};for(const id in C)s[id]={label:C[id].label,sub:C[id].sub};
+    const add=o=>{for(const k in (o||{}))Object.assign(s[k],o[k]);}; add(SC[sc].init); for(let i=0;i<=step;i++) add(SC[sc].steps[i][3]);
+    for(const id in C){tx[id][0].textContent=s[id].label;tx[id][1].textContent=s[id].sub;el[id].classList.toggle('gone',!!s[id].gone);el[id].classList.toggle('dead',!!s[id].dead&&!s[id].gone);}}
+  function moveTo(id,label,bad){const c=C[id],to=[c.x,c.y-38],from=pos||to;pos=to;$('pktText').textContent=label;pkt.setAttribute('opacity',1);
+    const w=Math.max(44,label.length*12.5+16),r=pkt.querySelector('rect');r.setAttribute('x',-w/2);r.setAttribute('width',w);r.setAttribute('fill',bad||/DROP/.test(label)?'var(--bad)':'var(--accent)');
+    cancelAnimationFrame(anim);xm.setAttribute('opacity',0);const t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?1:750;
+    const f=n=>{const p=Math.min(1,(n-t0)/D),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;pkt.setAttribute('transform',`translate(${from[0]+(to[0]-from[0])*e},${from[1]+(to[1]-from[1])*e})`);
+      if(p<1)anim=requestAnimationFrame(f);else if(bad){xm.setAttribute('transform',`translate(${c.x+c.w/2},${c.y})`);xm.setAttribute('opacity',1);}};anim=requestAnimationFrame(f);}
+  function render(){const S=SC[sc];bars();state();
+    if(step<0){$('pTitle').textContent=S.name;$('pText').textContent='按播放看整個過程，或按「下一步」一步一步看。';cancelAnimationFrame(anim);pkt.setAttribute('opacity',0);xm.setAttribute('opacity',0);hi('');pos=null;return;}
+    const [id,label,txt,,bad]=S.steps[step];$('pTitle').textContent=`${S.name}　第 ${step+1} / ${S.steps.length} 步`;$('pText').textContent=txt;hi(id);moveTo(id,label,bad);}
+
+  const $=id=>document.getElementById(id);
+  let sc=0, step=-1, playing=false, timer=null;
+  function bars(){ const S=SC[sc];
+    [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===sc));
+    $('steps').innerHTML=S.steps.map((_,i)=>`<i class="${i<=step?'done':''}" data-i="${i}" title="第 ${i+1} 步"></i>`).join('');
+    [...$('steps').children].forEach(el=>el.onclick=()=>{pause();go(+el.dataset.i);}); }
+  function go(i){ step=Math.max(-1,Math.min(SC[sc].steps.length-1,i)); render(); }
+  function tickPlay(){ if(step>=SC[sc].steps.length-1){ pause(); $('play').textContent='↺ 重播'; return; } go(step+1); timer=setTimeout(tickPlay,3600); }
+  function play(){ if(step>=SC[sc].steps.length-1) go(-1); playing=true; $('play').textContent='⏸ 暫停'; tickPlay(); }
+  function pause(){ playing=false; clearTimeout(timer); $('play').textContent='▶ 播放'; }
+  SC.forEach((s,i)=>{ const b=document.createElement('button'); b.textContent=s.name; b.onclick=()=>{pause(); sc=i; go(-1);}; $('tabs').appendChild(b); });
+  $('play').onclick=()=>playing?pause():play();
+  $('next').onclick=()=>{pause(); go(step+1);};
+  $('prev').onclick=()=>{pause(); go(step-1);};
+  go(-1);
+  try{ const fe=window.frameElement; if(fe){ const fit=()=>fe.style.height=(document.documentElement.scrollHeight+4)+'px'; new ResizeObserver(fit).observe(document.body); fit(); } }catch(e){}
+})();
+</script>
+</body>
+</html>

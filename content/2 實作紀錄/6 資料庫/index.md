@@ -15,7 +15,7 @@ aliases:
 flowchart TB
   s1["① 觀念<br/>資料庫課堂白板圖解<br/>Compose 架資料庫、SQL 的 CRUD"]:::local --> s2["② 自己架<br/>PostgreSQL 實作 1-1～4-2<br/>連線、交易、權限、索引"]:::db
   s2 --> s3["③ 比一比<br/>自己架 PostgreSQL 和 RDS 的差異"]:::step
-  s3 --> s4["④ AWS 代管<br/>RDS 實作（進行中）<br/>同樣的事搬上雲端再做一次"]:::db
+  s3 --> s4["④ AWS 代管<br/>RDS 實作 1-1～8-1<br/>同樣的事搬上雲端再做一次"]:::db
   classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
   classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
@@ -35,4 +35,4 @@ flowchart TB
 
 ## ④ AWS 代管：RDS 實作
 
-把同一份課程評論資料庫搬上 Amazon RDS，機器和備份交給 AWS。目錄：[[2 實作紀錄/6 資料庫/RDS實作/index|RDS 實作]]
+把同一份課程評論資料庫搬上 Amazon RDS，機器和備份交給 AWS。目錄：[[2 實作紀錄/6 資料庫/RDS實作/index|RDS 實作]]，建議先看 [[RDS 實作總覽，從建立到清理的完整流程|總覽]]，有動畫和小遊戲

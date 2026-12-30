@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL 怎麼動資料｜互動動畫</title>
+<style>
+  :root{
+    --bg:#faf8f8; --card:#fff; --text:#2b2b2b; --sub:#5b5b5b; --line:#d6d3d1; --accent:#284b63;
+    --vpc:#2563eb; --vpc-bg:#eff6ff; --pub:#16a34a; --pub-bg:#f0fdf4; --priv:#7c3aed; --priv-bg:#f5f3ff;
+    --gate:#d97706; --gate-bg:#fef3c7; --bad:#dc2626; --bad-bg:#fee2e2; --node:#ffffff;
+  }
+  html.dark{
+    --bg:#161618; --card:#1f1f22; --text:#ebebec; --sub:#a8a8ad; --line:#3a3a3f; --accent:#7b97aa;
+    --vpc:#60a5fa; --vpc-bg:#111a2c; --pub:#4ade80; --pub-bg:#0f2117; --priv:#a78bfa; --priv-bg:#1b1530;
+    --gate:#fbbf24; --gate-bg:#2f2408; --bad:#f87171; --bad-bg:#3b1212; --node:#26262a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
+  .wrap{max-width:840px;margin:0 auto;padding:10px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 11px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  svg{width:100%;height:auto;display:block}
+  .cmp{cursor:pointer}
+  .cmp rect,.cmp circle,.cmp path.shape{transition:filter .3s,stroke-width .3s}
+  .cmp.hi rect,.cmp.hi circle,.cmp.hi path.shape{stroke-width:3.5;filter:url(#glow)}
+  .t{font-size:13px;fill:var(--text);font-weight:700;pointer-events:none}
+  .ts{font-size:11px;fill:var(--sub);pointer-events:none}
+  .area-label{font-size:12.5px;font-weight:700}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-top:8px;min-height:96px}
+  .panel h3{margin:0 0 5px;font-size:16px}
+  .panel p{margin:0;line-height:1.7}
+  .ctrl{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+  .steps{flex:1;display:flex;gap:4px;min-width:120px}
+  .steps i{flex:1;height:7px;border-radius:99px;background:var(--line);cursor:pointer}
+  .steps i.done{background:var(--accent)}
+  .hint{color:var(--sub);font-size:12.5px;margin-top:6px}
+
+  .who{display:grid;gap:8px;grid-template-columns:1fr}
+  .who.two{grid-template-columns:1fr 1fr}
+  .term{background:#111418;color:#e6edf3;border-radius:10px;padding:10px 13px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;min-height:74px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid transparent}
+  .term small{display:block;color:#8b98a5;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+  .term.act{border-color:var(--gate)} .term .r{color:#7ee787} .term .e{color:#ff9a8f} .term .w{color:#f2cc60}
+  .area{display:flex;gap:12px;margin-top:10px;align-items:flex-start}
+  .tb{flex:1;overflow-x:auto}
+  table{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:14px}
+  th{color:var(--sub);text-align:left;font-size:12.5px;padding:2px 10px;font-weight:700}
+  td{background:var(--card);padding:6px 10px;border-block:1px solid var(--line);transition:background .4s,opacity .4s}
+  td:first-child{border-left:1px solid var(--line);border-radius:7px 0 0 7px} td:last-child{border-right:1px solid var(--line);border-radius:0 7px 7px 0}
+  tr.new td{background:var(--pub-bg);border-color:var(--pub)} tr.hit td{background:var(--gate-bg);border-color:var(--gate);font-weight:700}
+  tr.del td{background:var(--bad-bg);border-color:var(--bad);text-decoration:line-through} tr.dim td{opacity:.3}
+  tr.tmp td{background:var(--gate-bg);border-block:1px dashed var(--gate)} tr.lock td{background:var(--bad-bg);border-color:var(--bad)}
+  tr.scan td{animation:sc .5s both} @keyframes sc{0%{background:var(--card)}50%{background:var(--vpc);color:#fff}100%{background:var(--vpc-bg)}}
+  .idx{width:190px;flex:none;border:2px solid var(--priv);background:var(--priv-bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.7}
+  .idx b{color:var(--priv)} .idx .on{background:var(--gate-bg);border-radius:5px;font-weight:700}
+  .cnt{margin-top:4px;font-size:14px;color:var(--sub)} .cnt b{color:var(--text);font-size:17px}
+  @media(max-width:560px){.area{flex-direction:column}.idx{width:100%}.who.two{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){tr.scan td{animation:none;background:var(--vpc-bg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="who" id="who"></div>
+  <div class="area"><div class="tb"><table><thead><tr><th>id</th><th>course 課程</th><th>reviewer 誰寫的</th><th>status 狀態</th></tr></thead><tbody id="rows"></tbody></table><div class="cnt" id="cnt"></div></div><div id="idx"></div></div>
+
+  <div class="panel" aria-live="polite"><h3 id="pTitle"></h3><p id="pText"></p></div>
+  <div class="ctrl">
+    <button id="prev">⏮ 上一步</button>
+    <button id="play" class="primary">▶ 播放</button>
+    <button id="next">下一步 ⏭</button>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="hint">上面切換五種情境，看每一句 SQL 對資料表做了什麼。表格是縮小版，索引那段的時間是實作時用 100 萬筆量到的。</div>
+</div>
+<script>
+(function(){
+  try{ if((localStorage.getItem('theme')||'')==='dark' || (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); }catch(e){}
+
+  const B=[[1,'aws-saa','小安','公開'],[2,'k8s','小柏','公開'],[3,'aws-saa','小晴','待審核'],[4,'linux','小杰','公開'],[5,'aws-saa','小雨','公開']];
+  const N=[6,'k8s','小皓','待審核'], ok=s=>`<span class="r">${s}</span>`, er=s=>`<span class="e">${s}</span>`, wt=s=>`<span class="w">${s}</span>`;
+  const up=(rows,id,st)=>rows.map(r=>r[0]===id?[r[0],r[1],r[2],st]:r), H=up(B,3,'公開');
+  // 每一步：t=說明 a/b=終端機內容 rows=資料 c={id:樣式} n=下方文字 x=索引顯示哪個課程
+  const SC=[
+   {name:'① 增查改刪 CRUD',steps:[
+     {t:'INSERT 是新增。寫清楚放進哪張表、哪些欄位、什麼值，表格就多一列。',a:`INSERT INTO reviews (course, reviewer)\nVALUES ('k8s', '小皓');\n${ok('INSERT 0 1')}`,rows:[...B,N],c:{6:'new'}},
+     {t:'SELECT 是查詢，WHERE 是條件。只會挑出符合的列，資料不會被改到。',a:`SELECT * FROM reviews\nWHERE course = 'aws-saa';\n${ok('(3 rows)')}`,rows:[...B,N],c:{1:'hit',3:'hit',5:'hit',2:'dim',4:'dim',6:'dim'}},
+     {t:'UPDATE 是修改。WHERE 指定 id = 3，所以只改那一列。',a:`UPDATE reviews SET status = '公開'\nWHERE id = 3;\n${ok('UPDATE 1')}`,rows:[...H,N],c:{3:'hit'}},
+     {t:'DELETE 是刪除列，一樣要有 WHERE。',a:`DELETE FROM reviews\nWHERE id = 6;\n${ok('DELETE 1')}`,rows:[...H,N],c:{6:'del'}},
+     {t:'如果忘了寫 WHERE，整張表的資料都會被刪掉。UPDATE 也一樣，送出前先看有沒有 WHERE。',a:`DELETE FROM reviews;\n${er('DELETE 5　全部都刪了')}`,rows:H,c:{1:'del',2:'del',3:'del',4:'del',5:'del'}}]},
+   {name:'② 交易可以反悔',steps:[
+     {t:'BEGIN 開始一個交易。接下來的修改先不算數。',a:`BEGIN;\n${ok('BEGIN')}`,rows:B,c:{}},
+     {t:'忘了寫 WHERE，全部變成隱藏。不過還在交易裡面，別人看到的還是原本的資料。',a:`UPDATE reviews SET status = '隱藏';\n${wt('UPDATE 5　數量不對！')}`,rows:B.map(r=>[r[0],r[1],r[2],'隱藏']),c:{1:'tmp',2:'tmp',3:'tmp',4:'tmp',5:'tmp'}},
+     {t:'ROLLBACK 取消整個交易，資料回到 BEGIN 之前的樣子。',a:`ROLLBACK;\n${ok('ROLLBACK')}`,rows:B,c:{}},
+     {t:'重新來一次，這次有寫 WHERE，看到 UPDATE 1，數量正確。',a:`BEGIN;\nUPDATE reviews SET status = '公開' WHERE id = 3;\n${ok('UPDATE 1')}`,rows:H,c:{3:'tmp'}},
+     {t:'確認沒問題再 COMMIT，修改才正式生效。COMMIT 之後就不能用 ROLLBACK 反悔了。',a:`COMMIT;\n${ok('COMMIT')}`,rows:H,c:{3:'new'}}]},
+   {name:'③ 索引為什麼快',steps:[
+     {t:'沒有索引，資料庫不知道 k8s 的評論在哪裡，只能從第一列看到最後一列。',a:`SELECT * FROM reviews\nWHERE course = 'k8s'\nORDER BY created_at DESC LIMIT 20;`,rows:[...B,N],scan:1,n:'看了 <b>6</b> 列，只有 2 列是要的'},
+     {t:'這裡只有 6 列沒感覺。換成 100 萬筆、10 個人同時看，平均就要等 16 秒。',a:`${wt('latency average = 16057 ms')}`,rows:[...B,N],c:{2:'hit',6:'hit',1:'dim',3:'dim',4:'dim',5:'dim'},n:'100 萬筆，平均等 <b>16057 毫秒</b>'},
+     {t:'建索引，就像幫書做目錄。照課程排好，再照時間排，記下每一筆在哪裡。',a:`CREATE INDEX reviews_course_created_idx\nON reviews (course, created_at);\n${ok('CREATE INDEX')}`,rows:[...B,N],c:{},x:''},
+     {t:'有了索引，直接翻到 k8s 那一格，拿到位置再去取那幾列，其他的都不用看。',a:`SELECT * FROM reviews\nWHERE course = 'k8s'\nORDER BY created_at DESC LIMIT 20;`,rows:[...B,N],c:{2:'hit',6:'hit',1:'dim',3:'dim',4:'dim',5:'dim'},x:'k8s',n:'只看了 <b>2</b> 列'},
+     {t:'同樣的壓測再跑一次，平均只要 1.588 毫秒。代價是每次新增都要順便更新索引，所以不是越多越好。',a:`${ok('latency average = 1.588 ms')}`,rows:[...B,N],c:{2:'hit',6:'hit'},x:'k8s',n:'100 萬筆，平均等 <b>1.588 毫秒</b>'}]},
+   {name:'④ 只給需要的權限',two:['管理帳號 postgres','網站帳號 cxcxc_app'],steps:[
+     {t:'替網站另外開一個帳號。剛開好的帳號什麼都不能做。',a:`CREATE ROLE cxcxc_app LOGIN;\n${ok('CREATE ROLE')}`,b:'',act:'a',rows:B,c:{}},
+     {t:'網站想新增評論，被擋下來。這是對的結果。',a:'',b:`INSERT INTO reviews …;\n${er('ERROR: permission denied for table reviews')}`,act:'b',rows:B,c:{}},
+     {t:'管理帳號用 GRANT 只給三種權限：查詢、新增、修改。',a:`GRANT SELECT, INSERT, UPDATE\nON reviews TO cxcxc_app;\n${ok('GRANT')}`,b:'',act:'a',rows:B,c:{}},
+     {t:'再新增一次，成功了。',a:'',b:`INSERT INTO reviews …;\n${ok('INSERT 0 1')}`,act:'b',rows:[...B,N],c:{6:'new'}},
+     {t:'就算網站程式寫錯，想刪掉整張表，也會被擋。資料還在。',a:'',b:`DROP TABLE reviews;\n${er('ERROR: must be owner of table reviews')}`,act:'b',rows:[...B,N],c:{}}]},
+   {name:'⑤ 為什麼會卡住',two:['第一個人','第二個人'],steps:[
+     {t:'第一個人開始交易，改了第 1 筆，但是沒有 COMMIT 就離開了。這一筆被鎖住。',a:`BEGIN;\nUPDATE reviews SET status = '隱藏' WHERE id = 1;\n${ok('UPDATE 1')}`,b:'',act:'a',rows:B,c:{1:'lock'},n:'第 1 筆被鎖住'},
+     {t:'第二個人也要改第 1 筆，沒有錯誤訊息，就是一直等。',a:`${wt('idle in transaction')}`,b:`UPDATE reviews SET status = '公開' WHERE id = 1;\n${wt('（等待中…）')}`,act:'b',rows:B,c:{1:'lock'},n:'第二個人在等第一個人結束'},
+     {t:'改別筆不會卡住，因為鎖的只有第 1 筆，不是整張表。',a:`${wt('idle in transaction')}`,b:`UPDATE reviews SET status = '公開' WHERE id = 3;\n${ok('UPDATE 1')}`,act:'b',rows:H,c:{1:'lock',3:'new'},n:'如果改的是第 3 筆，馬上完成'},
+     {t:'用 pg_blocking_pids 查出是誰擋住，再用 pg_terminate_backend 中斷源頭。',a:`${er('FATAL: terminating connection')}`,b:`UPDATE reviews SET status = '公開' WHERE id = 1;\n${ok('UPDATE 1')}`,act:'b',rows:B,c:{1:'new'},n:'鎖放開，第二個人馬上完成'},
+     {t:'第一個人沒 COMMIT 的修改會全部取消。所以交易開始了，就要記得結束。',a:`${wt('連線已中斷，修改取消')}`,b:'',act:'a',rows:B,c:{}}]}
+  ];
+  function render(){const S=SC[sc];bars();const s=step<0?{t:'按播放看整個過程，或按「下一步」一步一步看。',a:'',b:'',rows:sc===2?[...B,N]:B,c:{}}:S.steps[step];
+    $('pTitle').textContent=step<0?S.name:`${S.name}　第 ${step+1} / ${S.steps.length} 步`;$('pText').textContent=s.t;
+    const w=$('who');w.className='who'+(S.two?' two':'');
+    w.innerHTML=S.two?`<div class="term ${s.act==='a'?'act':''}"><small>${S.two[0]}</small>${s.a||''}</div><div class="term ${s.act==='b'?'act':''}"><small>${S.two[1]}</small>${s.b||''}</div>`:`<div class="term"><small>SQL</small>${s.a||''}</div>`;
+    const c=s.c||{};$('rows').innerHTML=s.rows.map((r,i)=>`<tr class="${s.scan?'scan':(c[r[0]]||'')}">${r.map(v=>`<td${s.scan?` style="animation-delay:${i*.35}s"`:''}>${v}</td>`).join('')}</tr>`).join('');
+    $('cnt').innerHTML=s.n||'';
+    $('idx').innerHTML=s.x===undefined?'':`<div class="idx"><b>索引（目錄）</b>${[['aws-saa','1、3、5'],['k8s','2、6'],['linux','4']].map(([k,p])=>`<div class="${k===s.x?'on':''}">${k} → 第 ${p} 列</div>`).join('')}</div>`;}
+
+  const $=id=>document.getElementById(id);
+  let sc=0, step=-1, playing=false, timer=null;
+  function bars(){ const S=SC[sc];
+    [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===sc));
+    $('steps').innerHTML=S.steps.map((_,i)=>`<i class="${i<=step?'done':''}" data-i="${i}" title="第 ${i+1} 步"></i>`).join('');
+    [...$('steps').children].forEach(el=>el.onclick=()=>{pause();go(+el.dataset.i);}); }
+  function go(i){ step=Math.max(-1,Math.min(SC[sc].steps.length-1,i)); render(); }
+  function tickPlay(){ if(step>=SC[sc].steps.length-1){ pause(); $('play').textContent='↺ 重播'; return; } go(step+1); timer=setTimeout(tickPlay,3600); }
+  function play(){ if(step>=SC[sc].steps.length-1) go(-1); playing=true; $('play').textContent='⏸ 暫停'; tickPlay(); }
+  function pause(){ playing=false; clearTimeout(timer); $('play').textContent='▶ 播放'; }
+  SC.forEach((s,i)=>{ const b=document.createElement('button'); b.textContent=s.name; b.onclick=()=>{pause(); sc=i; go(-1);}; $('tabs').appendChild(b); });
+  $('play').onclick=()=>playing?pause():play();
+  $('next').onclick=()=>{pause(); go(step+1);};
+  $('prev').onclick=()=>{pause(); go(step-1);};
+  go(-1);
+  try{ const fe=window.frameElement; if(fe){ const fit=()=>fe.style.height=(document.documentElement.scrollHeight+4)+'px'; new ResizeObserver(fit).observe(document.body); fit(); } }catch(e){}
+})();
+</script>
+</body>
+</html>
