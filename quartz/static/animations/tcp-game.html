@@ -1,48 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TCP 和 UDP 小遊戲</title>
-</head>
-<body>
-<div id="game"></div>
-<script src="game-engine.js"></script>
-<script>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TCP 和 UDP 小遊戲</title></head>
+<body><div id="game"></div><script src="game-engine.js"></script><script>
 runGame({
-  title:'TCP 和 UDP 小遊戲',
-  heading:'掛號還是平信？',
+  title:'TCP 和 UDP 小遊戲', key:'tcp',
+  story:{avatar:'🎮',role:'線上遊戲公司的後端工程師',brief:'新遊戲下週上線，老闆要你決定每個功能用 TCP 還是 UDP，還要確認連線流程沒寫錯。',
+    win:'上線當天遊戲順得不得了，老闆請全組喝飲料！',lose:'測試時封包亂成一團……再複習一下三次交握吧。'},
   rounds:[
-    {type:'order',name:'排出交握',desc:'照順序點出建立連線和結束連線的訊息',cols:3,items:[
-      {name:'三次交握：建立連線',hint:'用戶端先開口',path:['用戶端 → SYN','伺服器 → SYN + ACK','用戶端 → ACK'],trap:['用戶端 → FIN','伺服器 → RST'],
-       why:'SYN 是「我想連線」，SYN + ACK 是「收到了，我也準備好了」，最後的 ACK 是「收到，開始傳」。'},
-      {name:'四次交握：結束連線',hint:'用戶端先說要結束',path:['用戶端 → FIN','伺服器 → ACK','伺服器 → FIN','用戶端 → ACK'],trap:['用戶端 → SYN'],
-       why:'雙方各送一次 FIN、各回一次 ACK。中間伺服器先回 ACK 再送 FIN，是因為它可能還有資料沒送完。'}]},
-    {type:'pick',name:'TCP 還是 UDP',desc:'看情境判斷該用哪一個（10 題）',count:10,label:'情境',ask:'這個情境比較適合用？',options:['TCP（掛號）','UDP（平信）'],keepOrder:true,cols:2,pool:[
-      {s:'下載一個 2 GB 的安裝檔',a:0,w:'檔案少一塊就壞了，一定要確認、重傳，用 TCP。'},
-      {s:'用瀏覽器開網頁（HTTP／HTTPS）',a:0,w:'網頁內容不能缺，用 TCP。'},
-      {s:'寄 Email',a:0,w:'信件要完整送到，SMTP 用 TCP。'},
-      {s:'SSH 連到伺服器下指令',a:0,w:'指令一個字都不能錯，用 TCP（22 埠）。'},
-      {s:'用 FTP 上傳網站檔案',a:0,w:'傳檔案要完整，用 TCP。'},
-      {s:'視訊會議的畫面和聲音',a:1,w:'晚到的畫面已經沒用了，寧可掉一點也不要卡，用 UDP。'},
-      {s:'線上遊戲回報角色位置',a:1,w:'位置一直在更新，舊的掉了也沒差，要的是快，用 UDP。'},
-      {s:'電腦開機自動拿 IP（DHCP）',a:1,w:'DHCP 用 UDP 67／68：還沒有 IP，也沒辦法先建 TCP 連線。'},
-      {s:'一般的 DNS 查詢（網址查 IP）',a:1,w:'一問一答、資料很小，用 UDP 53 比較快；資料大的時候才改用 TCP。'},
-      {s:'網路電話（VoIP）',a:1,w:'即時通話怕延遲，用 UDP。'},
-      {s:'直播串流，觀眾要「現在」的畫面',a:1,w:'即時性比完整性重要，常用 UDP 為基礎的協定。'},
-      {s:'網路銀行轉帳',a:0,w:'金額一個數字都不能錯，用 TCP（再加上 TLS 加密）。'},
-      {s:'git push 把程式推上 GitHub',a:0,w:'走 HTTPS 或 SSH，底下都是 TCP。'}
-    ]},
-    {type:'pick',name:'TCP 的小細節',desc:'看完動畫再挑戰（4 題）',count:4,label:'題目',ask:'選一個',cols:2,pool:[
-      {s:'用戶端送出 SYN，seq=100。伺服器回的 SYN + ACK 裡，ACK 會是多少？',o:['101','100','300','200'],a:0,w:'ACK 是「下一個想收到的序號」，收到 100，就回 101。'},
-      {s:'送出一段資料後，時間內一直沒收到 ACK，TCP 會怎麼做？',o:['重送同一段資料','直接送下一段','把連線關掉','改用 UDP'],a:0,w:'沒收到確認就重送，這是 TCP 可靠的原因。'},
-      {s:'封包到達的順序亂掉了，TCP 靠什麼排回來？',o:['序號（Sequence Number）','Port 號','MAC 位址','TTL'],a:0,w:'每一段都有序號，接收端照序號排回正確順序。'},
-      {s:'接收端告訴發送端「我一次能收多少」，這叫什麼？',o:['流量控制（Window Size）','壅塞控制','三次交握','重傳'],a:0,w:'流量控制是接收端說了算；壅塞控制是看網路塞不塞車。'},
-      {s:'UDP 的表頭大概多大？',o:['8 byte','20 byte','64 byte','1500 byte'],a:0,w:'UDP 表頭只有 8 byte，TCP 至少 20 byte，所以 UDP 負擔比較小。'},
-      {s:'一台電腦同時開瀏覽器和 LINE，傳輸層靠什麼分辨資料是誰的？',o:['Port 號','IP 位址','MAC 位址','序號'],a:0,w:'IP 只負責主機到主機，Port 號才分得出是哪個程式。'}
-    ]}
-  ]
-});
-</script>
-</body>
-</html>
+    {type:'order',name:'檢查連線流程',mission:'工程師寫的連線程式好像順序錯了，幫他排出正確的交握。',cols:3,items:[
+      {name:'三次交握：建立連線',hint:'用戶端先開口',path:['用戶端 → SYN','伺服器 → SYN + ACK','用戶端 → ACK'],trap:['用戶端 → FIN','伺服器 → RST'],why:'SYN 想連線，SYN+ACK 收到也準備好了，ACK 開始傳。'},
+      {name:'四次交握：結束連線',hint:'用戶端先說要結束',path:['用戶端 → FIN','伺服器 → ACK','伺服器 → FIN','用戶端 → ACK'],trap:['用戶端 → SYN'],why:'雙方各送一次 FIN、各回一次 ACK。'}]},
+    {type:'sort',name:'功能分配',mission:'企劃列了一堆功能，把它們丟到掛號（TCP）或平信（UDP）。',ask:'這個功能用哪一種？',count:8,
+     bins:['TCP（掛號，要可靠）','UDP（平信，要快）'],cards:[
+      {t:'下載遊戲更新檔',b:0,w:'檔案少一塊就壞了。'},{t:'登入和儲值',b:0,w:'金額和帳號不能錯。'},{t:'寄信給玩家',b:0,w:'SMTP 用 TCP。'},{t:'聊天室訊息',b:0,w:'訊息不能少一句。'},
+      {t:'語音通話',b:1,w:'晚到的聲音沒用，寧可掉一點。'},{t:'角色位置同步',b:1,w:'位置一直更新，要的是快。'},{t:'直播畫面',b:1,w:'即時比完整重要。'},
+      {t:'DNS 查伺服器 IP',b:1,w:'一問一答，資料小，用 UDP 53。'},{t:'開機拿 IP（DHCP）',b:1,w:'還沒有 IP，沒辦法先建 TCP 連線。'},{t:'SSH 進伺服器',b:0,w:'指令一個字都不能錯。'}]},
+    {type:'pick',name:'面試考題',mission:'技術主管臨時考你幾題 TCP 細節，每題有時間限制。',count:4,time:20,label:'題目',ask:'選一個',cols:2,pool:[
+      {s:'用戶端送 SYN，seq=100。伺服器回的 SYN + ACK 裡，ACK 是多少？',o:['101','100','300','200'],a:0,w:'ACK 是下一個想收到的序號。'},
+      {s:'送出一段資料，一直等不到 ACK，TCP 會怎麼做？',o:['重送同一段','直接送下一段','關掉連線','改用 UDP'],a:0,w:'沒收到確認就重送。'},
+      {s:'封包順序亂掉，TCP 靠什麼排回來？',o:['序號','Port 號','MAC 位址','TTL'],a:0,w:'每段都有序號。'},
+      {s:'接收端告訴發送端「我一次能收多少」叫什麼？',o:['流量控制（Window）','壅塞控制','三次交握','重傳'],a:0,w:'流量控制由接收端決定。'},
+      {s:'UDP 的表頭多大？',o:['8 byte','20 byte','64 byte','1500 byte'],a:0,w:'TCP 至少 20 byte。'},
+      {s:'一台電腦同時開瀏覽器和 LINE，傳輸層靠什麼分？',o:['Port 號','IP 位址','MAC 位址','序號'],a:0,w:'IP 只到主機，Port 才分程式。'}]}
+  ]});
+</script></body></html>

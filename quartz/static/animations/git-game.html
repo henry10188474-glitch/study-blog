@@ -2,22 +2,21 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Git 分支和 PR 小遊戲</title></head>
 <body><div id="game"></div><script src="game-engine.js"></script><script>
 runGame({
-  title:'Git 分支和 PR 小遊戲', heading:'用 branch 安全地改文章',
+  title:'Git 分支和 PR 小遊戲', key:'git',
+  story:{avatar:'👩‍💻',role:'小組部落格的組長',brief:'組員都要把自己的介紹加進小組名錄，大家同時改同一個檔案。你要帶大家用 branch 和 PR，安全地合在一起。',
+    win:'名錄順利合併，沒有人的資料不見，老師說你們組的 PR 最乾淨。',lose:'main 被改壞了，大家的資料打架……再看一次 Git 動畫吧。'},
   rounds:[
-    {type:'order',name:'走一次 PR 流程',desc:'照順序點出用 branch 改文章到合併的步驟',cols:3,items:[
-      {name:'用 branch 和 PR 改「關於我」',hint:'從開 branch 開始',path:['git switch -c update-about','git add','git commit','git push -u origin update-about','在 GitHub 發 PR','Files changed 審查','Merge pull request','git switch main','git pull'],trap:['git push --force','直接改 main'],
-       why:'改東西都在 branch 上做，推上去發 PR、審查過才合併，最後本機切回 main 拉下最新的版本。'}]},
-    {type:'pick',name:'該用哪個指令',desc:'看情境選指令（8 題）',count:8,label:'情境',ask:'要用哪個指令？',cols:2,pool:[
-      {s:'想知道現在有哪些檔案改了、還沒存進版本',o:['git status','git log','git push','git branch -d'],a:0,w:'git status 看目前的狀態：哪些改了、哪些已經 add。'},
-      {s:'想看之前存過哪些版本、誰在什麼時候存的',o:['git log','git status','git diff','git pull'],a:0,w:'git log 列出 commit 歷史；加 --oneline 會短很多。'},
-      {s:'開一條新的 branch，而且馬上切過去',o:['git switch -c 名稱','git branch -d 名稱','git merge 名稱','git checkout main'],a:0,w:'-c 是 create，建好就切過去。'},
-      {s:'組員已經合併了 PR，想把 GitHub 上最新的 main 拿到本機',o:['git pull','git push','git commit','git init'],a:0,w:'git pull 是先下載（fetch）再合併（merge）。'},
-      {s:'branch 第一次推上 GitHub，之後想直接打 git push 就好',o:['git push -u origin 名稱','git push --force','git remote remove origin','git clone'],a:0,w:'-u 設定追蹤，之後這條 branch 直接 git push、git pull 就知道要對哪裡。'},
-      {s:'PR 已經合併，想刪掉本機用完的 branch',o:['git branch -d 名稱','git reset --hard','git rm 名稱','git switch -c 名稱'],a:0,w:'-d 只會刪已經合併過的 branch，比較安全；commit 還在歷史裡。'},
-      {s:'想先看看這次到底改了哪幾行，再決定要不要 add',o:['git diff','git log','git status -s','git stash'],a:0,w:'git diff 顯示每一行的差異，綠色新增、紅色刪除。'},
-      {s:'不小心把 .env 推上 GitHub 了，第一件事該做什麼',o:['立刻把金鑰換掉（作廢舊的）','把檔案刪掉再 push 就沒事','改 commit 訊息','關掉電腦'],a:0,w:'推上去就要當作外洩了，歷史裡還找得到。先作廢、換新的金鑰，再清歷史、加進 .gitignore（實作 5-2）。'},
-      {s:'把最新的 main 合進自己的 branch，Git 說有衝突',o:['打開檔案手動決定要留什麼，刪掉 <<<<<<< 標記再 commit','直接 git push --force','刪掉整個儲存庫重來','等 Git 自己處理'],a:0,w:'Git 不知道兩個人的修改要留哪個，要自己決定，存檔後 add、commit。'},
-      {s:'看到 PR 頁面寫 This branch has conflicts，代表什麼',o:['兩邊改到同一個地方，要先解衝突才能合併','PR 被拒絕了','網路斷線','branch 被刪掉了'],a:0,w:'有衝突時 GitHub 不能自動合併，要先把最新的 main 合進來解掉。'}
-    ]}
+    {type:'order',name:'示範一次 PR',mission:'先示範給組員看：從開 branch 到合併、同步，一步都不能錯。',cols:3,items:[
+      {name:'用 branch 和 PR 改「關於我」',hint:'從開 branch 開始',path:['git switch -c update-about','git add','git commit','git push -u origin update-about','在 GitHub 發 PR','Files changed 審查','Merge pull request','git switch main','git pull'],trap:['git push --force','直接改 main'],why:'改東西都在 branch 上做，審查過才合併。'}]},
+    {type:'match',name:'指令小抄',mission:'組員一直問指令，做一份配對小抄給他們。',count:6,ask:'翻兩張，把指令和用途配成一對',pairs:[
+      ['git status','看哪些檔案改了'],['git log','看版本歷史'],['git diff','看改了哪幾行'],['git switch -c','開新 branch 並切過去'],
+      ['git pull','拿遠端最新的版本'],['git push -u','第一次推 branch 並設追蹤'],['git branch -d','刪掉用完的 branch'],['git add','把修改放進暫存區']]},
+    {type:'pick',name:'組員求救',mission:'組員一個一個跑來求救，看情境選出要用的指令。',count:5,time:20,label:'組員說',ask:'要用哪個？',cols:2,pool:[
+      {s:'「我合併 main 的時候 Git 說有衝突，怎麼辦？」',o:['打開檔案手動決定，刪掉 <<<<<<< 標記再 commit','git push --force','刪掉儲存庫重來','等 Git 自己處理'],a:0,w:'衝突要自己決定留什麼。'},
+      {s:'「我不小心把 .env 推上去了！」',o:['先把金鑰作廢換新的','刪檔再 push 就好','改 commit 訊息','關電腦'],a:0,w:'推上去就要當作外洩，歷史裡還找得到。'},
+      {s:'「PR 頁面寫 This branch has conflicts」',o:['先把最新的 main 合進來解衝突','PR 被拒絕了','網路斷了','branch 被刪了'],a:0,w:'有衝突不能自動合併。'},
+      {s:'「我想先看看改了哪幾行再 add」',o:['git diff','git log','git stash','git status -s'],a:0,w:'綠色新增、紅色刪除。'},
+      {s:'「PR 合併了，本機要怎麼同步？」',o:['git switch main 再 git pull','git push','git init','git clone 一份新的'],a:0,w:'切回 main 拉最新的。'},
+      {s:'「branch 第一次推上去，之後想直接 git push」',o:['git push -u origin 名稱','git push --force','git remote remove','git clone'],a:0,w:'-u 設定追蹤。'}]}
   ]});
 </script></body></html>

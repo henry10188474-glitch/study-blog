@@ -111,12 +111,13 @@ OSI 分得太細、太理想，實際上很難每層獨立做出來，現在網�
 
 IEEE 多管 L1、L2；IETF 用 RFC 文件管 L3 以上的網際網路協定。
 
-%% AI 管理區：開始 %%
 ## 小遊戲：七層你分得清楚嗎
 
-第一關照順序疊出七層，第二關排出封裝的順序，第三關看到名詞或狀況，點出它屬於哪一層。
+🧑‍🔧 你是新進網管，要在下班前整理好七層：疊出七層、把名詞拖進對的層，再 30 秒快問快答。三顆愛心，答錯會扣。
 
 <iframe src="../../static/animations/osi-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="OSI 七層小遊戲"></iframe>
+
+%% AI 管理區：開始 %%
 
 ## 系列導覽
 

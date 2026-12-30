@@ -184,12 +184,13 @@ DNS 的兩種查法：**正解**是網址 → IP，**反解**是 IP → 網址�
 - TCP 可靠但慢（三次交握），UDP 快但不保證。
 - Ping 由近到遠測，IP 通、網址不通就是 DNS。
 
-%% AI 管理區：開始 %%
 ## 小遊戲：掛號還是平信
 
-第一關排出三次交握和四次交握，第二關看情境選 TCP 還是 UDP，第三關考幾個 TCP 的小細節。
+🎮 你是遊戲公司的後端工程師：檢查交握流程、把功能拖到 TCP 或 UDP，最後限時面試考題。
 
 <iframe src="../../static/animations/tcp-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="TCP 和 UDP 小遊戲"></iframe>
+
+%% AI 管理區：開始 %%
 
 ## 系列導覽
 

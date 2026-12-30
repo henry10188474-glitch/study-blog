@@ -219,7 +219,7 @@ git log --oneline --graph -5
 
 ## 小遊戲：用 branch 安全地改文章
 
-第一關照順序走一次 PR 流程，第二關看情境選 Git 指令。
+👩‍💻 你是小組部落格的組長：示範一次 PR、翻牌做指令小抄，再幫組員解決各種求救。
 
 <iframe src="../../static/animations/git-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Git 分支和 PR 小遊戲"></iframe>
 

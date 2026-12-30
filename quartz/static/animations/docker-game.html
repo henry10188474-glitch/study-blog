@@ -2,21 +2,21 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Docker 分層和快取小遊戲</title></head>
 <body><div id="game"></div><script src="game-engine.js"></script><script>
 runGame({
-  title:'Docker 分層和快取小遊戲', heading:'讓 docker build 快一點',
+  title:'Docker 分層和快取小遊戲', key:'docker',
+  story:{avatar:'🐳',role:'幫部落格瘦身的工程師',brief:'部落格的映像檔有 1.53 GB，每次改一篇文章都要重裝套件等好久。你的任務：讓它建得快、又變得小。',
+    win:'映像檔從 1.53 GB 瘦到 105 MB，改文章幾秒就建好，大家都說你是魔術師。',lose:'建置又卡在 npm ci 了……先回去看一次分層動畫吧。'},
   rounds:[
-    {type:'order',name:'排出好的 Dockerfile',desc:'照順序排出最能利用快取的 Dockerfile',cols:2,items:[
-      {name:'Quartz 部落格的 Dockerfile（第一階段）',hint:'從基底映像檔開始，很少變的放前面',path:['FROM node:22-slim AS build','WORKDIR /usr/src/app','COPY package.json package-lock.json ./','RUN npm ci','COPY . .','RUN npx quartz build'],
-       why:'套件很少變、文章常常變，所以先複製套件清單、裝套件，最後才複製全部。平常改文章時，前面幾層都是 CACHED。'},
-      {name:'多階段：正式版只留網頁',hint:'第一階段做完之後',path:['FROM nginx:alpine','COPY --from=build /usr/src/app/public /usr/share/nginx/html'],trap:['COPY . .','RUN npm ci'],
-       why:'第二階段從很小的 nginx 重新開始，只拿做好的 public，映像檔從 1.53 GB 變 105 MB。'}]},
-    {type:'pick',name:'從哪一層開始重做',desc:'看改了什麼，判斷快取的狀況（6 題）',count:6,label:'情境',ask:'選一個',cols:2,pool:[
-      {s:'用上面那份 Dockerfile，只改了一篇文章，哪一層開始要重做？',o:['COPY . .','RUN npm ci','FROM node:22-slim','全部都不用重做'],a:0,w:'COPY . . 會複製文章，文章變了這一層和後面都要重做，裝套件的層 CACHED。'},
-      {s:'改了 package.json（加了一個套件），哪一層開始要重做？',o:['COPY package.json …','COPY . .','RUN npx quartz build','WORKDIR'],a:0,w:'套件清單變了，從複製它的那一層開始重做，npm ci 也要重跑。'},
-      {s:'如果 Dockerfile 一開始就 COPY . .，再 RUN npm ci，會發生什麼事？',o:['每次改文章都要重裝套件，建置很慢','映像檔會變小','完全沒差','建置會失敗'],a:0,w:'COPY . . 在前面，任何檔案變了 npm ci 都要重跑。'},
-      {s:'下面哪個最適合寫進 .dockerignore？',o:['node_modules','Dockerfile 裡要用的 package.json','網站的文章','nginx.conf'],a:0,w:'node_modules 映像檔裡會重新裝，送進去只會變慢變大；public、.git 也是。'},
-      {s:'建置訊息裡看到 CACHED，代表什麼？',o:['這一層沒變，直接沿用上次的結果','這一層建置失敗','這一層被刪掉了','要重新下載'],a:0,w:'Docker 比對指令和檔案都一樣，就直接用上次建好的層。'},
-      {s:'多階段建置最主要的好處是什麼？',o:['正式的映像檔只留執行需要的東西，變小又比較安全','建置一定比較快','不用寫 Dockerfile','可以不用 Docker Hub'],a:0,w:'Node.js、套件這些建置工具留在第一階段，正式版只有 nginx 和網頁。'},
-      {s:'Dockerfile 不叫 Dockerfile，叫 Dockerfile.site，要怎麼建置？',o:['docker build -f Dockerfile.site -t study-blog:v2 .','docker build Dockerfile.site','docker run Dockerfile.site','docker compose up'],a:0,w:'檔名不是預設的，用 -f 指定。'}
-    ]}
+    {type:'order',name:'重排 Dockerfile',mission:'原本的 Dockerfile 一開始就 COPY . .，每次都重裝套件。把它排成最能利用快取的順序。',cols:2,items:[
+      {name:'第一階段：建置網頁',hint:'很少變的放前面',path:['FROM node:22-slim AS build','WORKDIR /usr/src/app','COPY package.json package-lock.json ./','RUN npm ci','COPY . .','RUN npx quartz build'],why:'套件很少變、文章常常變，裝套件放前面。'},
+      {name:'第二階段：只留網頁',hint:'第一階段做完之後',path:['FROM nginx:alpine','COPY --from=build /usr/src/app/public /usr/share/nginx/html'],trap:['COPY . .','RUN npm ci'],why:'從小小的 nginx 重新開始，只拿 public。'}]},
+    {type:'sort',name:'整理 .dockerignore',mission:'建置時送了一堆不需要的東西進去，決定哪些要寫進 .dockerignore。',ask:'要擋掉，還是要送進建置？',
+     bins:['寫進 .dockerignore（擋掉）','要送進建置'],cards:[
+      {t:'node_modules',b:0,w:'映像檔裡會重新裝。'},{t:'public（做好的網頁）',b:0,w:'建置時會重新產生。'},{t:'.git',b:0,w:'網站用不到，又很大。'},{t:'.quartz-cache',b:0,w:'快取，重新產生就好。'},
+      {t:'package.json',b:1,w:'npm ci 要用。'},{t:'content（文章）',b:1,w:'要轉成網頁的就是它。'},{t:'quartz.config.yaml',b:1,w:'建置設定。'},{t:'.env（金鑰）',b:0,w:'金鑰不能進映像檔。'}]},
+    {type:'blitz',name:'快取快問快答',mission:'同事一直問「這樣會不會重建？」，30 秒內回答對錯。',time:30,items:[
+      {s:'只改一篇文章，RUN npm ci 那層會 CACHED',ok:true,w:'套件清單沒變。'},{s:'改了 package.json，npm ci 可以沿用快取',ok:false,w:'清單變了，從那層開始重做。'},
+      {s:'某一層變了，後面每一層都要重做',ok:true,w:'Docker 一層一層比對。'},{s:'多階段建置的正式映像檔裡有 Node.js',ok:false,w:'Node.js 留在第一階段。'},
+      {s:'CACHED 代表沿用上次的結果',ok:true,w:'指令和檔案都沒變。'},{s:'Dockerfile 叫 Dockerfile.site 時要用 -f 指定',ok:true,w:'檔名不是預設的。'},
+      {s:'映像檔越大，推、拉、啟動越快',ok:false,w:'越小越快，也比較少漏洞。'},{s:'COPY . . 放最前面最省時間',ok:false,w:'任何檔案變了都要重裝套件。'}]}
   ]});
 </script></body></html>

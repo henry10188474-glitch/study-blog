@@ -2,33 +2,20 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>雲端服務模式小遊戲</title></head>
 <body><div id="game"></div><script src="game-engine.js"></script><script>
 runGame({
-  title:'雲端服務模式小遊戲', heading:'IaaS、PaaS、SaaS 分得清楚嗎',
+  title:'雲端服務模式小遊戲', key:'cloud',
+  story:{avatar:'💼',role:'幫公司評估上雲的顧問',brief:'老闆想把公司系統搬上雲端，但搞不清楚 IaaS、PaaS、SaaS 差在哪，也不知道出事時責任是誰的。你要幫他理清楚。',
+    win:'老闆聽完說：「終於懂了！就照你說的方案走。」',lose:'老闆越聽越糊塗……先回去看一次服務模式動畫吧。'},
   rounds:[
-    {type:'pick',name:'這是哪一種',desc:'看服務判斷是哪一種模式（6 題）',count:6,termStyle:true,ask:'屬於哪一種？',options:['IaaS','PaaS','SaaS'],keepOrder:true,cols:3,pool:[
-      {s:'AWS EC2',a:0,w:'給你一台虛擬機，作業系統以上自己管。'},
-      {s:'GCP Compute Engine',a:0,w:'跟 EC2 一樣是虛擬機。'},
-      {s:'AWS Elastic Beanstalk',a:1,w:'丟程式上去就好，作業系統和執行環境它幫你顧。'},
-      {s:'GCP App Engine',a:1,w:'PaaS，只管程式和資料。'},
-      {s:'Azure App Service',a:1,w:'PaaS，部署網站不用管主機。'},
-      {s:'Gmail',a:2,w:'直接拿來用的軟體，你只管帳號和資料。'},
-      {s:'Microsoft 365',a:2,w:'Word、Excel 線上版，SaaS。'},
-      {s:'Google Docs',a:2,w:'打開瀏覽器就能用，SaaS。'}
-    ]},
-    {type:'pick',name:'這是誰要管',desc:'看情境判斷是你還是雲端廠商的責任（6 題）',count:6,label:'情境',ask:'誰要負責？',options:['你自己','雲端廠商'],keepOrder:true,cols:2,pool:[
-      {s:'EC2 上的 Ubuntu 要打安全性修補',a:0,w:'IaaS 的作業系統是你的，修補要自己來。'},
-      {s:'AWS 機房的電源和冷氣',a:1,w:'實體機房一定是廠商的責任。'},
-      {s:'S3 桶子設成公開，照片被別人看光',a:0,w:'資料和權限設定永遠是你的責任。'},
-      {s:'EC2 安全群組把 22 埠對 0.0.0.0/0 開',a:0,w:'網路規則是你設的，開太大是你的問題。'},
-      {s:'伺服器硬碟壞掉要換',a:1,w:'實體硬體是廠商管。'},
-      {s:'Gmail 帳號的密碼太簡單被盜',a:0,w:'就算是 SaaS，帳號和密碼還是你的責任。'},
-      {s:'Elastic Beanstalk 底下作業系統的修補',a:1,w:'PaaS 連作業系統都交給廠商了。'},
-      {s:'虛擬化層（Hypervisor）的漏洞',a:1,w:'IaaS 以上的虛擬化都是廠商在顧。'}
-    ]},
-    {type:'pick',name:'部署模式',desc:'看情況選部署模式（3 題）',count:3,label:'情況',ask:'比較適合哪一種？',options:['公有雲','私有雲','混合雲','多雲'],keepOrder:true,cols:2,pool:[
-      {s:'一般的新創網站，想快速上線、用多少付多少',a:0,w:'大部分新創都用公有雲。'},
-      {s:'銀行的法規要求客戶資料不能離開自己的機房',a:1,w:'只給自己用的雲端環境，可能就在自己機房。'},
-      {s:'舊系統搬不動留在機房，新服務放 AWS，兩邊接起來',a:2,w:'一部分地端、一部分雲端，就是混合雲。'},
-      {s:'不想被一家綁住，AWS 和 GCP 各挑擅長的用',a:3,w:'同時用好幾家公有雲叫多雲。'}
-    ]}
+    {type:'sort',name:'服務分類',mission:'老闆列了一堆聽過的服務，幫他分成三類。',ask:'這是哪一種模式？',
+     bins:['IaaS（給你機器）','PaaS（給你平台）','SaaS（直接用軟體）'],cards:[
+      {t:'AWS EC2',b:0,w:'給你一台虛擬機。'},{t:'GCP Compute Engine',b:0,w:'虛擬機。'},{t:'AWS Elastic Beanstalk',b:1,w:'丟程式上去就好。'},{t:'GCP App Engine',b:1,w:'只管程式和資料。'},
+      {t:'Azure App Service',b:1,w:'部署網站不用管主機。'},{t:'Gmail',b:2,w:'直接用的軟體。'},{t:'Microsoft 365',b:2,w:'線上的 Office。'},{t:'Google Docs',b:2,w:'打開就能用。'}]},
+    {type:'sort',name:'出事誰負責',mission:'法務問：這些事情出問題，是我們的責任還是雲端廠商的？',ask:'誰要負責？',
+     bins:['我們自己','雲端廠商'],cards:[
+      {t:'EC2 上的 Ubuntu 打修補',b:0,w:'IaaS 的作業系統是你的。'},{t:'S3 設成公開被看光',b:0,w:'資料和權限永遠是你的。'},{t:'SG 把 22 埠對全世界開',b:0,w:'規則是你設的。'},
+      {t:'Gmail 密碼太簡單被盜',b:0,w:'帳號密碼還是你的。'},{t:'機房的電源和冷氣',b:1,w:'實體機房是廠商的。'},{t:'伺服器硬碟壞掉',b:1,w:'實體硬體廠商管。'},
+      {t:'Beanstalk 底下的作業系統修補',b:1,w:'PaaS 連 OS 都交給廠商。'},{t:'虛擬化層的漏洞',b:1,w:'廠商在顧。'}]},
+    {type:'match',name:'選部署方案',mission:'最後幫不同部門配對最適合的部署方式。',count:4,ask:'翻兩張，情況配部署模式',pairs:[
+      ['公有雲','新創網站，想快速上線'],['私有雲','法規要求資料不能離開機房'],['混合雲','舊系統留機房、新服務上雲'],['多雲','AWS 和 GCP 各挑擅長的用']]}
   ]});
 </script></body></html>

@@ -94,7 +94,7 @@ flowchart TB
 
 ## 小遊戲：用範本管 AWS 資源
 
-第一關照順序用變更集改設定，第二關判斷狀態和情境。
+🧱 你接手了前同事的 AWS 環境：用變更集安全地改設定、限時檢查交接筆記，再抓出被手動改過的地方。
 
 <iframe src="../../static/animations/cfn-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="CloudFormation 小遊戲"></iframe>
 

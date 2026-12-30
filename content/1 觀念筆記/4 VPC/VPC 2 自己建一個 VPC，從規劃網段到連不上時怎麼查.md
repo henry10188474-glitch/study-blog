@@ -97,7 +97,7 @@ flowchart TB
 
 ## 五、小遊戲：當一次網路工程師
 
-第一關「封包過關」：照順序點出封包經過的元件，裡面混了陷阱。第二關「網路救火」：看症狀找出是哪個設定錯了，題目大部分是上面那些真的會遇到的狀況。
+🚨 凌晨兩點網站連不上，你是值班網管：追蹤封包、把東西放進公有或私有子網路，最後限時救火。
 
 <iframe src="../../static/animations/vpc-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="VPC 小遊戲"></iframe>
 

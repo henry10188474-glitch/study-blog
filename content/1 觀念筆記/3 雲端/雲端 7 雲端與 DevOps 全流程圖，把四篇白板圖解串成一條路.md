@@ -40,7 +40,7 @@ draft: false
 
 ### 看完考考自己：小遊戲
 
-第一關照順序點出八段，第二關判斷名詞屬於哪一段。題目每次隨機抽，答錯的最後會列出來再複習一次。
+🚀 你是剛加入 DevOps 團隊的新人：走一遍八段流程、翻牌把工具和工作配對，再站立會議快問快答。
 
 <iframe src="../../static/animations/cloud-devops-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="雲端與 DevOps 小遊戲"></iframe>
 

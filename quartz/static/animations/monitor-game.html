@@ -2,22 +2,21 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>監控小遊戲</title></head>
 <body><div id="game"></div><script src="game-engine.js"></script><script>
 runGame({
-  title:'監控小遊戲', heading:'指標、日誌、追蹤和告警',
+  title:'監控小遊戲', key:'monitor',
+  story:{avatar:'📟',role:'這週輪到 on-call 的工程師',brief:'這週你負責值班，告警一響就要判斷發生什麼事、該看哪一種資料，越快處理越好。',
+    win:'這週的告警全部在幾分鐘內處理完，週報被主管拿去當範例。',lose:'告警響了一整晚沒人看懂……先回去看一次告警動畫吧。'},
   rounds:[
-    {type:'order',name:'告警怎麼走',desc:'照順序點出網站掛掉到告警再恢復的狀態',cols:2,items:[
-      {name:'網站停掉之後，規則 CxcxcWebDown 依序變成？',hint:'從平常的狀態開始',path:['INACTIVE（條件沒成立）','PENDING（條件成立，等 for 的時間）','FIRING（持續夠久，正式告警）','INACTIVE（網站救回來）'],trap:['RESOLVED_FOREVER'],
-       why:'for: 30s 讓告警不會一閃就喊；網站恢復後條件不成立，自己退回 INACTIVE。'}]},
-    {type:'pick',name:'要看哪一種資料',desc:'看問題判斷要看指標、日誌還是追蹤（8 題）',count:8,label:'問題',ask:'最適合看哪一種？',options:['指標 Metrics','日誌 Logs','追蹤 Traces'],keepOrder:true,cols:3,pool:[
-      {s:'網站的 CPU 這一小時是不是越來越高？',a:0,w:'數字隨時間變化，用指標畫成曲線最清楚。'},
-      {s:'每秒有幾個請求？跟昨天比多還是少？',a:0,w:'rate(nginx_http_requests_total[1m]) 這種就是指標。'},
-      {s:'剛剛那個 500 錯誤，錯誤訊息到底寫什麼？',a:1,w:'具體發生什麼事、錯誤內容，要看日誌。'},
-      {s:'誰在幾點登入失敗了三次？',a:1,w:'一筆一筆的事件紀錄是日誌。'},
-      {s:'一個請求經過前端、API、資料庫，到底卡在哪一段？',a:2,w:'追蹤把一個請求經過的每個服務串起來，看哪段花最久。'},
-      {s:'微服務之間呼叫很多層，想看每一層各花了幾毫秒',a:2,w:'這就是分散式追蹤在做的事。'},
-      {s:'網站有沒有活著（nginx_up 是 1 還是 0）？',a:0,w:'一個數字的狀態，用指標加告警最適合。'},
-      {s:'CloudWatch Agent 收集 /var/log 裡的錯誤訊息，錯誤太多就通知',a:1,w:'收的是日誌，再從日誌數錯誤次數做成告警（AWS 第 8 章）。'},
-      {s:'記憶體用量快滿了，想提早知道',a:0,w:'記憶體用量是指標，設門檻告警。'},
-      {s:'使用者說「按結帳很慢」，想知道是哪個服務拖慢的',a:2,w:'一次操作跨好幾個服務，用追蹤找瓶頸。'}
-    ]}
+    {type:'order',name:'告警怎麼走',mission:'先複習：網站停掉之後，告警規則會依序變成什麼狀態？',cols:2,items:[
+      {name:'CxcxcWebDown 的狀態變化',hint:'從平常的狀態開始',path:['INACTIVE（條件沒成立）','PENDING（條件成立，等 for 的時間）','FIRING（持續夠久，正式告警）','INACTIVE（網站救回來）'],trap:['RESOLVED_FOREVER'],why:'for: 30s 讓告警不會一閃就喊。'}]},
+    {type:'sort',name:'該看哪種資料',mission:'同事丟來一堆問題，分到指標、日誌或追蹤。',ask:'最適合看哪一種？',
+     bins:['指標 Metrics','日誌 Logs','追蹤 Traces'],cards:[
+      {t:'CPU 是不是越來越高',b:0,w:'數字隨時間變化。'},{t:'每秒有幾個請求',b:0,w:'rate 這種就是指標。'},{t:'網站還活著嗎（nginx_up）',b:0,w:'一個數字的狀態。'},
+      {t:'那個 500 錯誤寫什麼',b:1,w:'具體內容要看日誌。'},{t:'誰登入失敗三次',b:1,w:'一筆一筆的事件。'},
+      {t:'請求卡在前端、API 還是資料庫',b:2,w:'追蹤把請求經過的服務串起來。'},{t:'結帳很慢是哪個服務拖的',b:2,w:'跨服務找瓶頸。'}]},
+    {type:'blitz',name:'半夜告警',mission:'告警一個接一個響，30 秒內判斷每個說法對不對。',time:30,items:[
+      {s:'for: 30s 代表條件要持續 30 秒才正式告警',ok:true,w:'避免一閃就喊。'},{s:'PENDING 代表已經寄信通知了',ok:false,w:'PENDING 還在等，FIRING 才正式告警。'},
+      {s:'網站救回來，告警會自己退回 INACTIVE',ok:true,w:'條件不成立了。'},{s:'Prometheus 是一直等網站主動把數字推過來',ok:false,w:'Prometheus 是定時去抓（拉取）。'},
+      {s:'rate 算的是一段時間內平均每秒的增加量',ok:true,w:'所以流量回落是慢慢降。'},{s:'告警喊了網站就會自己恢復',ok:false,w:'還是要有人處理。'},
+      {s:'summary 要寫清楚發生什麼事',ok:true,w:'收到的人才看得懂。'},{s:'記憶體快滿了要看追蹤',ok:false,w:'記憶體用量是指標。'}]}
   ]});
 </script></body></html>

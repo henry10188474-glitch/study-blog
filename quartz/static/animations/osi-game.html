@@ -1,53 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSI 七層小遊戲</title>
-</head>
-<body>
-<div id="game"></div>
-<script src="game-engine.js"></script>
-<script>
-const LAY=['L7 應用層','L6 表現層','L5 會議層','L4 傳輸層','L3 網路層','L2 資料連結層','L1 實體層'];
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OSI 七層小遊戲</title></head>
+<body><div id="game"></div><script src="game-engine.js"></script><script>
 runGame({
-  title:'OSI 七層小遊戲',
-  heading:'七層你分得清楚嗎？',
+  title:'OSI 七層小遊戲', key:'osi',
+  story:{avatar:'🧑‍🔧',role:'網路公司的新進網管',brief:'主管丟給你一份亂七八糟的網路文件，要你在下班前把七層整理好，還要幫客服判斷客人的問題出在哪一層。',
+    win:'主管看完說：「這份文件可以拿去教新人了。」今天準時下班！',lose:'文件錯太多被退回來了……先回去看一次動畫，再來挑戰。'},
   rounds:[
-    {type:'order',name:'疊出七層',desc:'從最上面 L7 開始，照順序點出七層',cols:4,items:[
-      {name:'從上到下排出 OSI 七層',hint:'從使用者最近的那一層開始點',path:LAY,why:'口訣可以記英文字首：All People Seem To Need Data Processing（L7 → L1）。'}]},
-    {type:'order',name:'封裝的順序',desc:'送出資料時，表頭是照什麼順序加上去的',items:[
-      {name:'瀏覽器送出一個請求，資料依序變成什麼？',hint:'從 L7 的資料開始',path:['Data 資料','Segment 區段','Packet 封包','Frame 訊框','Bit 位元'],trap:['Port 號','Router'],
-       why:'L4 加 TCP 表頭變 Segment，L3 加 IP 表頭變 Packet，L2 加 MAC 表頭和 CRC 變 Frame，L1 變成一串 Bit。'}]},
-    {type:'pick',name:'這是哪一層',desc:'看到一個名詞或狀況，點出它屬於哪一層（10 題）',count:10,termStyle:true,ask:'屬於哪一層？',options:LAY,keepOrder:true,cols:4,pool:[
-      {s:'HTTP',a:0,w:'網頁用的協定，在應用層。'},
-      {s:'DNS',a:0,w:'把網址查成 IP，是應用層的服務。'},
-      {s:'FTP',a:0,w:'傳檔案的協定，在應用層。'},
-      {s:'TLS 加密',a:1,w:'加解密是表現層的工作。'},
-      {s:'JPEG 圖片格式',a:1,w:'格式轉換、編碼在表現層。'},
-      {s:'建立、維持、結束一段會話',a:2,w:'會議層管一段連線從開始到結束。'},
-      {s:'TCP',a:3,w:'可靠傳輸，在傳輸層。'},
-      {s:'UDP',a:3,w:'快但不保證送到，也在傳輸層。'},
-      {s:'Port 號',a:3,w:'用來分辨是哪個程式的資料，是傳輸層的東西。'},
-      {s:'Segment',a:3,w:'傳輸層的資料單位叫 Segment（區段）。'},
-      {s:'IP 位址',a:4,w:'用 IP 找目的地，是網路層。'},
-      {s:'Router 路由器',a:4,w:'Router 看 IP、選路徑，在網路層。'},
-      {s:'路由表',a:4,w:'Router 記錄「去哪個網段交給誰」，是網路層的東西。'},
-      {s:'Packet',a:4,w:'網路層的資料單位叫 Packet（封包）。'},
-      {s:'MAC 位址',a:5,w:'網卡的實體位址，資料連結層用它送到下一站。'},
-      {s:'Switch 交換器',a:5,w:'交換器看 MAC 轉送，在資料連結層。'},
-      {s:'ARP',a:5,w:'用 IP 問出對方的 MAC，通常歸在資料連結層。'},
-      {s:'CRC 檢查碼',a:5,w:'在訊框尾巴，用來檢查傳輸有沒有出錯。'},
-      {s:'Frame',a:5,w:'資料連結層的資料單位叫 Frame（訊框）。'},
-      {s:'網路線、光纖',a:6,w:'實際傳訊號的線材，在實體層。'},
-      {s:'Hub 集線器',a:6,w:'Hub 只是把訊號複製到每個埠，不看位址，在實體層。'},
-      {s:'Repeater 中繼器',a:6,w:'把訊號放大再送出去，在實體層。'},
-      {s:'網路線被拔掉，燈號不亮',a:6,w:'訊號根本送不出去，是實體層的問題。'},
-      {s:'IP 設成別的網段，連不到閘道',a:4,w:'IP 和網段的問題在網路層。'},
-      {s:'網站開著，但防火牆沒開 443 埠',a:3,w:'埠號被擋，是傳輸層的問題。'}
-    ]}
-  ]
-});
-</script>
-</body>
-</html>
+    {type:'order',name:'疊出七層',mission:'白板上的七層被擦掉了，從最靠近使用者的那層開始，把它疊回來。',cols:4,items:[
+      {name:'從上到下排出 OSI 七層',hint:'從 L7 開始點',path:['L7 應用層','L6 表現層','L5 會議層','L4 傳輸層','L3 網路層','L2 資料連結層','L1 實體層'],why:'口訣：All People Seem To Need Data Processing（L7 → L1）。'}]},
+    {type:'sort',name:'名詞歸位',mission:'一堆名詞散在桌上，把它們丟進對的層。',ask:'這個名詞屬於哪一層？',count:9,
+     bins:['L7 應用層','L6 表現層','L4 傳輸層','L3 網路層','L2 資料連結層','L1 實體層'],cards:[
+      {t:'HTTP',b:0,w:'網頁協定，應用層。'},{t:'DNS',b:0,w:'網址查 IP，應用層的服務。'},{t:'TLS 加密',b:1,w:'加解密是表現層。'},{t:'JPEG',b:1,w:'格式和編碼在表現層。'},
+      {t:'TCP',b:2,w:'可靠傳輸，傳輸層。'},{t:'UDP',b:2,w:'快但不保證，傳輸層。'},{t:'Port 號',b:2,w:'分辨是哪個程式，傳輸層。'},
+      {t:'IP 位址',b:3,w:'找目的地，網路層。'},{t:'Router',b:3,w:'看 IP 選路，網路層。'},{t:'MAC 位址',b:4,w:'送到下一站，資料連結層。'},
+      {t:'Switch',b:4,w:'看 MAC 轉送，資料連結層。'},{t:'CRC 檢查碼',b:4,w:'訊框尾巴檢查錯誤。'},{t:'網路線',b:5,w:'傳訊號的線材，實體層。'},{t:'Hub',b:5,w:'只複製訊號，實體層。'}]},
+    {type:'blitz',name:'客服急件',mission:'客服一直轉問題過來，30 秒內判斷每一句對不對。',time:30,items:[
+      {s:'Router 工作在 L3 網路層',ok:true,w:'Router 看 IP 選路。'},{s:'Switch 會看 IP 位址決定往哪送',ok:false,w:'Switch 看的是 MAC，在 L2。'},
+      {s:'L4 的資料單位叫 Segment',ok:true,w:'傳輸層是 Segment。'},{s:'L2 的資料單位叫 Packet',ok:false,w:'L2 是 Frame，Packet 是 L3。'},
+      {s:'網路線拔掉是 L1 的問題',ok:true,w:'訊號送不出去，實體層。'},{s:'TLS 加密屬於 L6 表現層',ok:true,w:'加解密在表現層。'},
+      {s:'送出資料時是從 L1 往上封裝',ok:false,w:'送出是從 L7 往下封裝，收到才從 L1 往上解封裝。'},{s:'IP 表頭從頭到尾都不會變，MAC 每一站都換',ok:true,w:'Router 每轉一站就換新的 MAC 表頭。'},
+      {s:'Hub 會看 MAC 只送給目的地',ok:false,w:'Hub 把訊號複製給所有埠，會看 MAC 的是 Switch。'},{s:'Port 號是 L4 用來分辨程式的',ok:true,w:'同一台電腦很多程式，靠 Port 號分。'},
+      {s:'DNS 是 L3 的協定',ok:false,w:'DNS 是應用層的服務。'},{s:'防火牆沒開 443 埠是傳輸層的問題',ok:true,w:'埠號被擋在 L4。'}]}
+  ]});
+</script></body></html>

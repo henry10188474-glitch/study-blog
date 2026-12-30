@@ -125,7 +125,7 @@ docker run -d --name site -p 8081:80 study-blog:v2
 
 ## 小遊戲：讓 docker build 快一點
 
-第一關排出最能利用快取的 Dockerfile，第二關判斷改了什麼會從哪一層開始重做。
+🐳 你要幫 1.53 GB 的部落格映像檔瘦身：重排 Dockerfile、整理 .dockerignore，再 30 秒快取快問快答。
 
 <iframe src="../../static/animations/docker-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Docker 分層和快取小遊戲"></iframe>
 
