@@ -39,7 +39,7 @@ flowchart TB
 | 📁 [[2 實作紀錄/1 部落格實作/index\|部落格實作]] | 照講義把部落格一節一節做起來：Git、GitHub、GitHub Actions、branch 和 PR，1-1～6-2（11 篇） | 🎬🎮 |
 | 📁 [[2 實作紀錄/2 容器實作/index\|容器實作]] | Docker 容器實作 1-1～5-3，動作 01～50；6-1、6-2 用 Trivy 做上線前資安檢查（13 篇） | 🎬🎮 |
 | 📁 [[2 實作紀錄/3 監控實作/index\|監控實作]] | Prometheus 監控實作 1-1～3-2，動作 01～29（7 篇） | 🎬 |
-| 📁 [[2 實作紀錄/4 AWS實作/index\|AWS 實作]] | 企業新事業部上雲的 AWS 實作，講義第一～十章（13 篇） | — |
+| 📁 [[2 實作紀錄/4 AWS實作/index\|AWS 實作]] | 企業新事業部上雲的 AWS 實作，講義第一～十章（13 篇） | 🎮 |
 | 📁 [[2 實作紀錄/5 CloudFormation實作/index\|CloudFormation 實作]] | 用 CloudFormation 範本管理 AWS 資源的實作紀錄（4 篇） | 🎬🎮 |
 | 📁 [[2 實作紀錄/6 資料庫/index\|資料庫（SQL 和 RDS）]] | 資料庫的實作：用 Docker 自己架 PostgreSQL、搬上 AWS RDS……（20 篇） | 🎬🎮 |
 

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AWS 值班十分鐘</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script src="oncall-engine.js"></script><script>
+// AWS 實作第 1～10 章：課程網站上線後的值班
+const ACTS={trail:['查 CloudTrail 誰改了什麼',0],sg80:['安全群組加回 HTTP 80',0],syslog:['看 EC2 系統日誌',0],fixsh:['把斷行的指令接回去',0],
+ rt:['看子網路的路由表',0],pub:['改開在公有子網路',1],alarm:['警報條件改成「大於或等於」',0],metrics:['看 CloudWatch 指標',0],
+ stop:['找出跑滿 CPU 的程式並停掉',0],perm:['主機角色加 CloudWatch 權限',0],agent:['安裝並啟動 CloudWatch Agent',0],logs:['用 Logs Insights 查狀態碼',0],
+ clean:['刪掉用不到的資源',0],publicS3:['把 S3 改成公開',0],reboot:['重新開機',0],upgrade:['換大一點的執行個體',3]};
+const BASE={cpu:12,canary:100,err:0,cost:20};
+const EVENTS=[
+ {id:'sg',t:'🔥 金絲雀警報：網站連線逾時',m:{canary:0},need:['trail','sg80'],
+  step:['CloudTrail 找到一筆 RevokeSecurityGroupIngress：有人在 10:05 把安全群組的 80 埠規則刪了，看 onBehalfOf 知道是哪位成員。','把 HTTP 80 加回 course-site-web 安全群組，金絲雀下一次執行就成功了。'],
+  no:{reboot:'主機好好的，重開也沒用。逾時通常是防火牆擋掉，先查誰改了設定。',upgrade:'不是主機不夠力，是封包根本進不來。',sg80:'先確認是誰、改了什麼，再修，不然不知道還有沒有別的被改。',_:'逾時多半是被防火牆擋掉，先查最近誰改了什麼。'},src:'第 9 章'},
+ {id:'cpu',t:'📈 CPU 警報：使用率超過 80%',m:{cpu:99,canary:60},need:['metrics','stop'],
+  step:['CloudWatch 指標看到 CPU 從某個時間點開始一路頂到 100%，同一台主機上跑著一個壓力測試程式。','把那個程式停掉，CPU 掉回 10% 左右，SNS 也寄來恢復正常的信。'],
+  no:{upgrade:'換大台要花錢，而且還不知道是誰在吃 CPU。',reboot:'重開會讓網站斷線，而且不知道原因。',_:'CPU 滿了，先看指標找出原因。'},src:'第 7 章'},
+ {id:'silent',t:'🤐 主機狀態檢查失敗了 5 分鐘，信箱卻沒收到信',m:{canary:40},need:['alarm'],
+  step:['StatusCheckFailed 只有 0 和 1，警報條件設成「大於 1」永遠不會響。改成「大於或等於 1」，下一分鐘就收到信了。'],
+  no:{reboot:'主機要處理，但這個狀況要先修的是「為什麼沒收到通知」。',metrics:'指標其實已經是 1 了，問題在警報的條件。',_:'指標有變、警報沒響，檢查警報條件。'},src:'第 7 章'},
+ {id:'photo',t:'🖼️ 新開的主機，課堂照片全部破圖',m:{err:20},need:['syslog','fixsh'],
+  step:['系統日誌寫著 --output 少了值，還有 ut: command not found：從 PDF 貼上的指令被斷成兩行了。','把 --outp 和 ut text 接回 --output text，重新同步，照片就出來了。'],
+  no:{publicS3:'把 S3 公開是很危險的修法，網站本來就是靠 IAM 角色拿照片。',reboot:'腳本本身是壞的，重開還是一樣。',_:'開機腳本有沒有跑成功，先看系統日誌。'},src:'第 6 章'},
+ {id:'subnet',t:'🚪 剛開的主機有公有 IP，網站卻打不開',m:{canary:0},need:['rt','pub'],
+  step:['看子網路的路由表，只有 10.0.0.0/16 local，沒有往 Internet Gateway 的路：主機開到私有子網路了。','改開在公有子網路 public1，網站就打得開了。'],
+  no:{sg80:'安全群組本來就有開 80，問題不在這裡。',upgrade:'跟主機大小無關，是封包出不去。',_:'有公有 IP 還連不到，看子網路的路由表。'},src:'第 6 章'},
+ {id:'mem',t:'🧠 主管問：記憶體用了多少？儀表板上沒有',m:{},need:['perm','agent'],
+  step:['記憶體不是 EC2 原本就有的指標，要裝 Agent。先幫主機角色加上 CloudWatch 的權限，Agent 才送得上去。','裝好 Agent 並啟動，記憶體指標出現在 CWAgent 命名空間底下。'],
+  no:{metrics:'在 AWS/EC2 找不到記憶體，因為它本來就不在那裡。',agent:'Agent 裝了，但主機角色沒有 CloudWatch 權限，資料送不上去，先加權限。',_:'記憶體要靠 Agent 收，而且主機要有權限送上去。'},src:'第 8 章'},
+ {id:'err404',t:'⚠️ 錯誤次數警報：一分鐘冒出一堆 4xx',m:{err:60},need:['logs'],
+  step:['Logs Insights 依狀態碼統計，幾乎都是 404，路徑是 /no-such-page，是有人在亂打網址，網站本身沒壞。指標篩選條件抓的是 status 大於等於 400，所以會響。'],
+  no:{reboot:'網站沒壞，重開只會讓正常使用者斷線。',upgrade:'不是流量太大，是一堆不存在的網址。',_:'先用 Logs Insights 看這些錯誤是什麼。'},src:'第 8 章'},
+ {id:'budget',t:'💸 AWS Budgets 寄信：本月花費快到 5 美元',m:{cost:92},need:['clean'],
+  step:['課程用完的資源還開著。照順序刪掉不用的東西（先停金絲雀和警報、終止 EC2、刪日誌群組、VPC、儲存貯體、角色），花費就不會再長。'],
+  no:{upgrade:'換大台只會更貴。',publicS3:'跟花費無關，而且很危險。',_:'預算警示是提醒你：用不到的資源要刪掉。'},src:'第 1、10 章'}
+];
+runOncall({key:'aws-oncall',title:'AWS 值班十分鐘',acts:ACTS,events:EVENTS,base:BASE,budget:5,pick:6,lowBad:['canary'],clock:23,
+ rule:'預算只有 $5，改開主機、換大台這種要花錢的，要想清楚再用。',
+ gauges:[{k:'cpu',n:'CPU',fmt:v=>Math.round(v)+'%',lvl:v=>v>80?'hot':v>50?'warn':''},{k:'canary',n:'金絲雀成功率',fmt:v=>Math.round(v)+'%',lvl:v=>v<50?'hot':v<90?'warn':''},
+  {k:'err',n:'每分鐘錯誤',fmt:v=>Math.round(v),lvl:v=>v>30?'hot':v>5?'warn':''},{k:'cost',n:'本月花費',fmt:v=>'$'+(v/20).toFixed(2),lvl:v=>v>80?'hot':v>50?'warn':''}],
+ story:{avatar:'📟',role:'課程網站上線第一週的值班工程師',
+  brief:'課程網站已經在 EC2 上跑起來了，今晚輪到你值班。儀表板上有 CPU、金絲雀成功率、錯誤次數和本月花費，狀況一個接一個跳出來，全部來自 AWS 實作第 1～10 章。<b>先點狀況，再選對策</b>，有些要兩步；選錯扣愛心，放著不管使用者滿意度會一直掉。',
+  win:'十分鐘撐過去了，網站一路沒倒，帳單也沒爆。主管在群組貼了一個讚。',lose:'網站撐不住了……回去看一次 AWS 實作紀錄總覽的踩過的坑，再來值班。'}});
+</script></body></html>

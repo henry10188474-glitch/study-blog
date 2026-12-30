@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AWS 除錯偵探</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script src="detective-engine.js"></script><script>
+// AWS 實作第 1～10 章的踩坑和排查，做成案件
+const CASES=[
+ {id:'alarm',title:'網站掛了，狀態檢查警報卻一直沒響',tag:'第 7 章・CloudWatch 警報',sym:'主機的狀態檢查已經失敗好幾分鐘，信箱什麼都沒收到。',ev:'StatusCheckFailed（最大值，1 分鐘）\n09:01  0\n09:02  1\n09:03  1\n09:04  1\n警示狀態：正常',
+  file:'警示設定',lines:['指標：StatusCheckFailed（course-site-web）','統計資料：最大值','期間：1 分鐘','條件：大於 1','資料點：1 / 1','動作：傳送到 SNS 主題 course-site-alarms'],bugs:[3],
+  hints:['看證據：這個指標出現過哪些值？','只有 0 和 1 的指標，什麼時候會「大於 1」？'],fix:'條件：大於或等於 1',why:'StatusCheckFailed 只有 0 和 1，設「大於 1」永遠不會成立。要改成「大於或等於 1」，失敗一次就會響。'},
+ {id:'private',title:'EC2 有公有 IP，網站卻打不開',tag:'第 6 章・子網路和路由表',sym:'主機狀態正常、也有公有 IP、安全群組有開 80，瀏覽器就是連不上。',ev:'子網路的路由表：\n目的地          目標\n10.0.0.0/16     local',
+  file:'EC2 執行個體詳細資訊',lines:['名稱：course-site-web','執行個體類型：t3.micro','子網路：course-site-subnet-private1-ap-southeast-2a','自動指派公有 IP：啟用','安全群組：course-site-web（HTTP 80）','IAM 角色：course-site-role'],bugs:[2],
+  hints:['看證據：這個子網路的路由表，有沒有往網際網路的路？','公有、私有子網路差在哪裡，不是差在有沒有公有 IP。'],fix:'子網路：course-site-subnet-public1-ap-southeast-2a',why:'私有子網路的路由表只有 local，沒有往 Internet Gateway 的路，就算有公有 IP 封包也出不去。要開在公有子網路。'},
+ {id:'userdata',title:'課程頁好了，照片全部破圖',tag:'第 6 章・User Data',sym:'網站打得開，可是「課堂照片」那一區全是破圖。',ev:'EC2 系統日誌：\naws: error: argument --output: expected one argument\n/usr/local/bin/sync-photos.sh: line 5: ut: command not found',
+  file:'/usr/local/bin/sync-photos.sh',lines:['#!/bin/bash','mkdir -p /opt/course-site/photos','aws s3 sync s3://course-site-photos-57123/photos/ /opt/course-site/photos \\','  --region ap-southeast-2 --outp','ut text','docker restart course-site'],bugs:[3,4],
+  hints:['看系統日誌：兩個錯誤分別在說什麼？','兩行合起來是一個參數，被拆開了。'],fix:'  --region ap-southeast-2 --output text',why:'從 PDF 複製貼上時，--output text 被斷成 --outp 和 ut text 兩行，同步照片的指令就失敗了。接回同一行就好；以後 User Data 要貼沒有斷行的版本。'},
+ {id:'trail',title:'網站突然逾時，是誰動了什麼？',tag:'第 9 章・CloudTrail',ask:'點出造成網站連不上的那一筆事件',sym:'金絲雀警報變成警示中，錯誤是連線逾時。主機沒重開，也沒人說自己改過東西。',ev:'curl http://網站 → 逾時（不是拒絕連線）\n逾時通常是被防火牆擋掉。',
+  file:'CloudTrail 事件歷史記錄',lines:['09:58  DescribeInstances      ec2.amazonaws.com','10:02  GetMetricData          monitoring.amazonaws.com','10:05  RevokeSecurityGroupIngress  sg-0db87b6f0ac2393f8  port 80','10:06  DescribeAlarms         monitoring.amazonaws.com','10:10  StartCanary            synthetics.amazonaws.com'],bugs:[2],
+  hints:['逾時多半是防火牆把封包丟掉。','哪一筆事件是在「移除」安全群組的規則？'],fix:'到 course-site-web 安全群組把 HTTP 80 加回去',why:'RevokeSecurityGroupIngress 就是移除安全群組的輸入規則。80 埠被拿掉，封包在安全群組被丟掉，所以是逾時。CloudWatch 告訴你壞了，CloudTrail 告訴你是誰改了什麼。'},
+ {id:'whois',title:'大家共用同一個角色，到底是誰？',tag:'第 9 章・CloudTrail',ask:'點出看得出是哪位成員的那一行',sym:'CloudTrail 找到刪規則的事件了，可是新版專案帳號大家都用同一個角色，看不出是誰。',ev:'事件：RevokeSecurityGroupIngress\n時間：10:05',
+  file:'事件記錄（JSON）',lines:['"eventName": "RevokeSecurityGroupIngress",','"userIdentity": {','  "type": "AssumedRole",','  "arn": "arn:aws:sts::…:assumed-role/ProjectRole/session",','  "onBehalfOf": { "userId": "…-member-02" }','},','"sourceIPAddress": "AWS Internal"'],bugs:[4],
+  hints:['type 和 arn 都是共用角色的資訊。','哪個欄位寫著「代替誰」做的？'],fix:'看 onBehalfOf 的 userId',why:'共用角色的 arn 每個人都一樣，onBehalfOf 才記著實際是哪位成員操作的。'},
+ {id:'cwagent',title:'記憶體使用率在哪裡？',tag:'第 8 章・CloudWatch Agent',ask:'點出找錯地方的那一步',sym:'Agent 已經裝好、也在跑，可是找不到記憶體的指標。',ev:'CloudWatch → 指標 → 所有指標\n命名空間：AWS/EC2、CWAgent、Logs',
+  file:'我找記憶體指標的步驟',lines:['1. 確認主機角色有 CloudWatchAgentServerPolicy','2. 確認 amazon-cloudwatch-agent 狀態是 running','3. 打開 CloudWatch → 指標 → 所有指標','4. 點命名空間 AWS/EC2','5. 搜尋 mem_used_percent'],bugs:[4],
+  hints:['記憶體是 EC2 原本就有的指標嗎？','Agent 送上來的指標放在哪個命名空間？'],fix:'4. 點命名空間 CWAgent → InstanceId',why:'記憶體不是 EC2 原本就有的指標，是 Agent 送上來的，會在 CWAgent 命名空間底下，不在 AWS/EC2。'},
+ {id:'cleanup',title:'VPC 怎麼刪都刪不掉',tag:'第 10 章・收尾清理',ask:'點出順序放錯的那一步',sym:'收尾清理時，刪 VPC 一直失敗。',ev:'無法刪除 VPC course-site-vpc：\n此 VPC 有相依的資源（網路介面）。',
+  file:'我的清理順序',lines:['1. 停止並刪除金絲雀和它的警報','2. 刪除 course-site-vpc','3. 終止 EC2 course-site-web','4. 刪除日誌群組','5. 清空並刪除照片儲存貯體','6. 刪除主機角色 course-site-role'],bugs:[1],
+  hints:['錯誤說 VPC 裡還有東西掛著。','還在 VPC 裡跑的是誰？'],fix:'先終止 EC2，再刪 VPC',why:'EC2 還在 VPC 裡，它的網路介面讓 VPC 刪不掉。要照順序：先終止 EC2，等它變成已終止，再刪 VPC。'},
+ {id:'s3policy',title:'主機同步照片一直 AccessDenied',tag:'第 6 章・IAM 角色（延伸）',sym:'主機角色給了 S3 權限，sync 時列得出檔名，卻一張都下載不了。',ev:'download failed: s3://course-site-photos-57123/photos/aws-saa/class-01.jpg\nAn error occurred (AccessDenied) when calling the GetObject operation',
+  file:'course-site-role 的政策',lines:['"Effect": "Allow",','"Action": ["s3:ListBucket"],','"Resource": "arn:aws:s3:::course-site-photos-57123"','},{','"Effect": "Allow",','"Action": ["s3:GetObject"],','"Resource": "arn:aws:s3:::course-site-photos-57123"'],bugs:[6],
+  hints:['列得出檔名、拿不到檔案：哪個動作失敗了？','GetObject 是對「儲存貯體」還是對「裡面的物件」？'],fix:'"Resource": "arn:aws:s3:::course-site-photos-57123/*"',why:'ListBucket 對的是儲存貯體本身，GetObject 對的是裡面的物件，Resource 要加上 /* 才包含所有檔案。'},
+ {id:'public',title:'直接開照片網址顯示 AccessDenied',tag:'第 4 章・S3',ask:'點出哪一個「修法」是錯的',sym:'第 4 章上傳完照片，複製物件網址貼到瀏覽器，跳出 AccessDenied。同事列了幾個修法。',ev:'<Error><Code>AccessDenied</Code></Error>',
+  file:'同事的修法清單',lines:['A. 這是正常的，儲存貯體預設不公開','B. 網站是靠 EC2 的 IAM 角色把照片同步下來','C. 把「封鎖所有公開存取」關掉，讓照片公開','D. 要給人看可以之後再用 CloudFront 之類的方式'],bugs:[2],
+  hints:['照片要讓網站顯示，網站是怎麼拿到照片的？','把整個儲存貯體公開會發生什麼事？'],fix:'不用改，維持不公開',why:'直接開網址被拒絕是正確的，網站靠 EC2 的角色拿照片。為了「看得到」就把封鎖公開存取關掉，等於全世界都能讀。'}
+];
+runDetective({key:'aws-detective',title:'AWS 除錯偵探',per:6,cases:CASES,
+ story:{avatar:'🕵️',role:'課程事業部的雲端除錯偵探',
+  brief:'課程網站搬上 AWS 之後，問題一個接一個。每個案件附上症狀和證據（警示紀錄、系統日誌、CloudTrail），你要在設定或紀錄裡<b>點出關鍵的那一行</b>。案件都來自 AWS 實作第 4～10 章真的踩過的坑。提示用越少分數越高，點錯扣愛心。',
+  win:'所有案件都破了。下次網站出事，大家第一個想到的就是你。',lose:'線索斷了……回去翻一下 AWS 實作紀錄總覽的「踩過的坑」，再回來辦案。'}});
+</script></body></html>

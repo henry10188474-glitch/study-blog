@@ -1,31 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RDS 值班十分鐘</title></head>
-<body><div id="game"></div><script src="game-kit.js"></script><script>
-// 維運守候：儀表板跑十分鐘，突發狀況一個個來，用有限預算選對策
-const CSS=`
-.hud{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
-.clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;background:#111827;color:#4ade80;border-radius:8px;padding:2px 10px}
-.sat{height:14px;background:var(--chip);border-radius:99px;overflow:hidden}.sat i{display:block;height:100%;background:var(--ok);transition:width .4s,background .4s}
-.sat i.mid{background:var(--gold)}.sat i.low{background:var(--bad)}
-.money{font-weight:800}
-.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.g{background:var(--chip);border-radius:10px;padding:8px;text-align:center}
-.g b{display:block;font-size:20px;font-variant-numeric:tabular-nums;transition:color .3s}.g small{color:var(--sub);font-size:12px}
-.g.warn b{color:var(--gold)}.g.hot b{color:var(--bad)}.g.hot{animation:kpop 1s infinite}
-.evs{display:flex;flex-direction:column;gap:6px;margin-top:10px;min-height:64px}
-.ev{border:2px solid var(--bad);background:var(--bad-bg);border-radius:10px;padding:8px 10px;cursor:pointer;line-height:1.6;font-size:14px}
-.ev.sel{outline:3px solid var(--gold)} .ev .st{font-size:12.5px;color:var(--sub)}
-.ev.ok{border-color:var(--ok);background:var(--ok-bg);cursor:default}
-.quiet{color:var(--sub);font-size:13.5px;text-align:center;padding:16px;border:1.5px dashed var(--line);border-radius:10px}
-.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
-.acts button{font-size:13px;padding:7px 4px;line-height:1.35}
-.acts button i{display:block;font-style:normal;font-size:11px;color:var(--gold)}
-.log{margin-top:8px;font-size:13.5px;line-height:1.6;min-height:42px;padding:6px 10px;border-radius:8px;background:var(--chip)}
-@media (max-width:560px){.gauges{grid-template-columns:repeat(2,1fr)}.acts{grid-template-columns:repeat(3,1fr)}}`;
-const K=GameKit({key:'rds-oncall',title:'RDS 值班十分鐘',hearts:3,css:CSS,
- story:{avatar:'📟',role:'晚上十點接班的資料庫值班工程師',
-  brief:'今晚課程網站開賣，你要顧著 cxcxc-reviews-db 撐過十分鐘。儀表板上的數字會變，狀況一個接一個跳出來。點一個狀況，再從下面選對策；有些要兩步才處理得完。<b>選錯會扣愛心，花錢的對策會用掉預算</b>，狀況放著不管，使用者滿意度會一直往下掉。',
-  win:'十分鐘撐過去了，網站一路沒倒，主管在群組裡貼了一個讚。',lose:'網站撐不住了……回去看一次 RDS 實作，下次值班再來。'}});
+<body><div id="game"></div><script src="game-kit.js"></script><script src="oncall-engine.js"></script><script>
 const ACTS={insights:['查 Database Insights',0],index:['加索引',0],kill:['中斷卡住的連線',0],replica:['開唯讀複本',3],pitr:['時間點還原',2],swap:['交換資料庫名稱',0],
  storage:['開儲存空間自動擴展',1],scaleup:['升級規格',4],reboot:['重新開機',0],grant:['收回網站帳號的刪表權限',0],rotate:['到 Secrets Manager 輪換密碼',0],wait:['先觀察，不動',0]};
 const BASE={cpu:18,conn:24,disk:80,resp:0.3};
@@ -55,47 +30,10 @@ const EVENTS=[
   step:['到 Secrets Manager 馬上輪換主密碼，主機每次連線都會自己去拿新密碼，網站不用改設定。'],
   no:{grant:'問題是密碼外流，不是權限。',reboot:'重開資料庫，密碼還是同一組。',wait:'密碼已經外流了，不能等。',_:'密碼外流要馬上換掉。'},src:'RDS 2-1'}
 ];
-const SHIFT=120, PICK=6; let tm, sec, sat, money, active, sel, done, plan, metrics, over;
-function intro(){ clearInterval(tm); K.intro(`<div class="rule">怎麼玩：值班十分鐘（實際大約兩分鐘）。一次會挑 ${PICK} 個狀況出來。<b>先點紅色的狀況，再點下面的對策</b>。預算只有 $8，升級規格、開複本這種要花錢的，要想清楚再用。</div>`,start); }
-function start(){ over=false; sec=0; sat=100; money=8; active=[]; sel=null; done=0; metrics=Object.assign({},BASE);
-  const pool=K.prioritize(K.shuffle(EVENTS),e=>e.id).slice(0,PICK); plan=pool.map((e,i)=>({e,at:6+i*17}));
-  K.stage('值班中');
-  K.main.innerHTML=`<div class="hud"><span class="clock" id="rClock">22:00</span><div><div class="muted">使用者滿意度</div><div class="sat"><i id="rSat" style="width:100%"></i></div></div><span>預算 <span class="money" id="rMoney">$8</span></span></div>
-   <div class="gauges"><div class="g" id="gcpu"><b>18%</b><small>CPU</small></div><div class="g" id="gconn"><b>24</b><small>連線數</small></div><div class="g" id="gdisk"><b>80 GB</b><small>剩餘空間</small></div><div class="g" id="gresp"><b>0.3 秒</b><small>網頁回應</small></div></div>
-   <div class="evs" id="rEvs"></div><div class="acts" id="rActs"></div><div class="log" id="rLog">一切正常，喝口咖啡……</div>`;
-  Object.entries(ACTS).forEach(([k,[n,c]])=>{ const b=document.createElement('button'); b.dataset.k=k; b.innerHTML=`${n}${c?`<i>$${c}</i>`:'<i>&nbsp;</i>'}`; b.onclick=()=>act(k,b); document.getElementById('rActs').appendChild(b); });
-  drawEvs(); paint(); tm=setInterval(tick,1000); }
-function target(){ const t=Object.assign({},BASE); active.filter(a=>!a.ok).forEach(a=>Object.entries(a.e.m).forEach(([k,v])=>{ t[k]= k==='disk'?Math.min(t[k],v):Math.max(t[k],v); })); return t; }
-function paint(){ const t=target(); for(const k in metrics){ metrics[k]+= (t[k]-metrics[k])*0.45; }
-  const set=(id,txt,lvl)=>{ const g=document.getElementById(id); if(!g) return; g.querySelector('b').textContent=txt; g.className='g'+(lvl?' '+lvl:''); };
-  set('gcpu',Math.round(metrics.cpu)+'%',metrics.cpu>85?'hot':metrics.cpu>60?'warn':''); set('gconn',Math.round(metrics.conn),metrics.conn>150?'hot':metrics.conn>50?'warn':'');
-  set('gdisk',Math.round(metrics.disk)+' GB',metrics.disk<15?'hot':metrics.disk<40?'warn':''); set('gresp',metrics.resp.toFixed(1)+' 秒',metrics.resp>5?'hot':metrics.resp>1?'warn':'');
-  const s=document.getElementById('rSat'); if(s){ s.style.width=Math.max(0,sat)+'%'; s.className=sat<30?'low':sat<60?'mid':''; }
-  const m=document.getElementById('rMoney'); if(m) m.textContent='$'+money;
-  const c=document.getElementById('rClock'); if(c){ const g=Math.floor(sec/SHIFT*600); c.textContent=`22:${String(Math.floor(g/60)).padStart(2,'0')}`.replace('22:10','22:10'); c.textContent=`22:${String(Math.min(10,Math.floor(g/60))).padStart(2,'0')}:${String(g%60).padStart(2,'0')}`; } }
-function drawEvs(){ const box=document.getElementById('rEvs'); if(!box) return; const open=active.filter(a=>!a.ok);
-  if(!active.length){ box.innerHTML='<div class="quiet">目前沒有狀況。</div>'; return; }
-  if(sel&&sel.ok) sel=null; if(!sel&&open.length) sel=open[0];
-  box.innerHTML=''; active.slice(-4).forEach(a=>{ const d=document.createElement('div'); d.className='ev'+(a.ok?' ok':'')+(a===sel?' sel':'');
-    d.innerHTML=`<b>${a.ok?'✅ ':''}${a.e.t}</b><div class="st">${a.ok?'已處理（'+a.e.src+'）':`第 ${a.step+1} / ${a.e.need.length} 步　${a===sel?'👈 對策會用在這個狀況':'點我選這個狀況'}`}</div>`;
-    if(!a.ok) d.onclick=()=>{ sel=a; drawEvs(); }; box.appendChild(d); }); }
-function tick(){ if(over) return; sec++;
-  plan.filter(p=>p.at===sec).forEach(p=>{ active.push({e:p.e,step:0,ok:false,t0:sec}); document.getElementById('rLog').innerHTML=`🚨 <b>${p.e.t}</b>`; drawEvs(); });
-  const open=active.filter(a=>!a.ok).length; sat-=open*1.6; paint();
-  if(sat<=0) return end(false);
-  if(sec>=SHIFT || (done===PICK && sec>plan[plan.length-1].at)) return end(true); }
-function act(k,btn){ if(over) return; const log=document.getElementById('rLog'); const [n,c]=ACTS[k];
-  if(!sel){ log.innerHTML='目前沒有要處理的狀況，先別亂動。'; return; }
-  if(c>money){ log.innerHTML=`預算不夠了（需要 $${c}，剩 $${money}）。`; btn.classList.add('shake'); setTimeout(()=>btn.classList.remove('shake'),400); return; }
-  const a=sel, E=a.e; money-=c;
-  if(E.need[a.step]===k){ log.innerHTML=`✔ <b>${n}</b>：${E.step[a.step]}`; a.step++; K.add(30,btn);
-    if(a.step>=E.need.length){ a.ok=true; done++; const fast=Math.max(0,20-(sec-a.t0)); K.good(60+fast*4,btn); K.cleared(E.id); sat=Math.min(100,sat+8); } }
-  else { btn.classList.add('shake'); setTimeout(()=>btn.classList.remove('shake'),400); sat-=8; K.add(-15,btn);
-    const why=E.no[k]||E.no._; log.innerHTML=`✘ <b>${n}</b> 沒用。${why}`;
-    if(K.miss({id:E.id,s:E.t,a:E.need.map(x=>ACTS[x][0]).join(' → '),w:why+`（${E.src}）`})) return end(false); }
-  drawEvs(); paint(); }
-function end(win){ over=true; clearInterval(tm); const left=Math.max(0,Math.round(sat));
-  if(win){ K.add(left*3+money*20); }
-  K.result(win&&sat>0,`<p>處理了 <b>${done}</b> / ${PICK} 個狀況，滿意度剩 <b>${left}%</b>，預算剩 <b>$${money}</b>${win?`（加分 ${left*3+money*20}）`:''}</p>`,intro); }
-intro();
+runOncall({key:'rds-oncall',title:'RDS 值班十分鐘',story:{avatar:'📟',role:'晚上十點接班的資料庫值班工程師',
+  brief:'今晚課程網站開賣，你要顧著 cxcxc-reviews-db 撐過十分鐘。儀表板上的數字會變，狀況一個接一個跳出來。點一個狀況，再從下面選對策；有些要兩步才處理得完。<b>選錯會扣愛心，花錢的對策會用掉預算</b>，狀況放著不管，使用者滿意度會一直往下掉。',
+  win:'十分鐘撐過去了，網站一路沒倒，主管在群組裡貼了一個讚。',lose:'網站撐不住了……回去看一次 RDS 實作，下次值班再來。'},acts:ACTS,events:EVENTS,base:BASE,budget:8,pick:6,lowBad:['disk'],
+ rule:'預算只有 $8，升級規格、開複本這種要花錢的，要想清楚再用。',
+ gauges:[{k:'cpu',n:'CPU',fmt:v=>Math.round(v)+'%',lvl:v=>v>85?'hot':v>60?'warn':''},{k:'conn',n:'連線數',fmt:v=>Math.round(v),lvl:v=>v>150?'hot':v>50?'warn':''},
+  {k:'disk',n:'剩餘空間',fmt:v=>Math.round(v)+' GB',lvl:v=>v<15?'hot':v<40?'warn':''},{k:'resp',n:'網頁回應',fmt:v=>v.toFixed(1)+' 秒',lvl:v=>v>5?'hot':v>1?'warn':''}]});
 </script></body></html>
