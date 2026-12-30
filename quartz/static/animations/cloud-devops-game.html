@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雲端與 DevOps 小遊戲</title>
+<style>
+  :root{
+    --bg:#faf8f8; --card:#fff; --text:#2b2b2b; --sub:#5b5b5b; --line:#d6d3d1;
+    --accent:#284b63; --ok:#16a34a; --ok-bg:#dcfce7; --bad:#dc2626; --bad-bg:#fee2e2;
+    --chip:#f1f5f9; --gold:#d97706;
+  }
+  html.dark{
+    --bg:#161618; --card:#1f1f22; --text:#ebebec; --sub:#a8a8ad; --line:#3a3a3f;
+    --accent:#7b97aa; --ok:#4ade80; --ok-bg:#0f2e1c; --bad:#f87171; --bad-bg:#3b1212;
+    --chip:#26262a; --gold:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
+  .wrap{max-width:820px;margin:0 auto;padding:12px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .top h2{margin:0;font-size:18px}
+  .stats{display:flex;gap:14px;color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
+  .stats b{color:var(--text)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .center{text-align:center}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);
+    border-radius:10px;padding:8px 14px;cursor:pointer;transition:transform .1s,border-color .2s,background .2s}
+  button:hover{border-color:var(--accent)}
+  button:active{transform:scale(.97)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent);padding:10px 22px;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  @media (max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .grid button{min-height:58px;font-weight:700}
+  .grid button.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);cursor:default}
+  .grid button.bad{background:var(--bad-bg);border-color:var(--bad)}
+  .slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .slot{min-width:84px;padding:6px 8px;border:1px dashed var(--line);border-radius:8px;color:var(--sub);font-size:13px;text-align:center}
+  .slot.fill{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+  .term{font-size:26px;font-weight:800;margin:6px 0 2px}
+  .q{color:var(--sub)}
+  .fb{min-height:52px;margin-top:12px;padding:10px 12px;border-radius:10px;line-height:1.7;display:none}
+  .fb.ok{display:block;background:var(--ok-bg);color:var(--text);border:1px solid var(--ok)}
+  .fb.bad{display:block;background:var(--bad-bg);color:var(--text);border:1px solid var(--bad)}
+  .bar{height:6px;background:var(--chip);border-radius:99px;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .shake{animation:sh .35s}
+  @keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .pop{animation:pp .35s}
+  @keyframes pp{50%{transform:scale(1.08)}}
+  .big{font-size:42px;font-weight:800;color:var(--gold);margin:6px 0}
+  ul.rev{text-align:left;line-height:1.8;margin:10px auto;max-width:560px;padding-left:20px}
+  .muted{color:var(--sub);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h2 id="stageName">雲端與 DevOps 小遊戲</h2>
+    <div class="stats"><span>分數 <b id="score">0</b></span><span>連對 <b id="combo">0</b></span><span>時間 <b id="clock">0</b> 秒</span></div>
+  </div>
+  <div class="box" id="main"></div>
+</div>
+
+<script>
+(function(){
+  try{ if((localStorage.getItem('theme')||'')==='dark' ||
+        (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches))
+        document.documentElement.classList.add('dark'); }catch(e){}
+
+  const ST=['① 寫程式','② 自動化建置','③ 部署上線','④ 網路','⑤ 主機和儲存','⑥ 監控和稽核','⑦ IaC 和 DevSecOps','⑧ 資料庫'];
+  // [名詞, 屬於第幾段(0起算), 說明]
+  const POOL=[
+    ['Pull Request',0,'在分支改完，開 PR 請別人審查，過了才合併進 main。'],
+    ['git commit',0,'把改好的檔案存成一個版本，之後才能 push 上 GitHub。'],
+    ['Issue',0,'每件工作開一張 Issue，誰做什麼一目了然。'],
+    ['GitHub Actions',1,'合併進 main 時自動觸發，負責測試和建置。'],
+    ['自動測試',1,'建置前先跑測試，沒過就停下來，不會上線。'],
+    ['Docker 映像檔',1,'建置的成品，推到 Docker Hub 給主機拉。'],
+    ['GitHub Pages',2,'部署方式 A：部落格建好的網頁直接發布到這裡。'],
+    ['OIDC',2,'部署方式 C：GitHub 不用存金鑰，直接跟 AWS 借 IAM Role。'],
+    ['SSM',2,'部署方式 C：不用 SSH，叫 EC2 自己執行更新指令。'],
+    ['Internet Gateway',3,'VPC 對外的大門，使用者的請求從這裡進來。'],
+    ['路由表',3,'決定封包往哪裡走，例如 0.0.0.0/0 指向 Internet Gateway。'],
+    ['NACL',3,'子網路層級的防火牆，無狀態，進出都要各寫規則。'],
+    ['Security Group',3,'掛在主機網卡上的防火牆，有狀態，回應會自動放行。'],
+    ['NAT Gateway',3,'讓私有子網路的主機可以連外，但外面連不進來。'],
+    ['AMI',4,'開 EC2 用的映像檔，決定作業系統和預裝軟體。'],
+    ['EBS',4,'掛在 EC2 上的硬碟。'],
+    ['IAM Role',4,'給 EC2 的權限，不用把金鑰放進主機。'],
+    ['S3',4,'放檔案的物件儲存，在 VPC 外面。'],
+    ['User Data',4,'EC2 第一次開機時自動跑的腳本，用來自動安裝。'],
+    ['Elastic IP',4,'固定的公有 IP，主機重開也不會變。'],
+    ['CloudWatch 警報',5,'指標超過門檻就響，例如 CPU 太高。'],
+    ['SNS',5,'警報響了透過它寄信通知。'],
+    ['CloudTrail',5,'記錄誰在幾點、對哪個資源做了什麼。'],
+    ['AWS Config',5,'記錄資源設定的變化，也能檢查合不合規則。'],
+    ['CloudFormation',6,'把 AWS 資源寫成範本，一次建成堆疊。'],
+    ['變更集',6,'改範本後先建變更集，看清楚會改什麼再套用。'],
+    ['漂移偵測',6,'找出有人在主控台手動改、跟範本不一樣的地方。'],
+    ['Trivy',6,'上線前掃描映像檔，找出有漏洞的套件。'],
+    ['volume',7,'讓 PostgreSQL 的資料存在容器外面，容器刪掉資料還在。'],
+    ['.env',7,'資料庫密碼放這裡，不要寫死在 compose 檔裡。'],
+    ['BEGIN／ROLLBACK',7,'危險的 SQL 先開交易，出錯可以整個退回。'],
+    ['RDS',7,'AWS 代管的資料庫，機器、備份、Multi-AZ 交給 AWS。'],
+    ['SELECT／INSERT',7,'SQL 的 CRUD，讀取和新增資料。']
+  ];
+  const ROUND2=12;
+  const $=id=>document.getElementById(id), main=$('main');
+  let score=0, combo=0, best=0, t0=0, timer=null, wrongs=[];
+
+  function setScore(add){ score=Math.max(0,score+add); $('score').textContent=score; $('combo').textContent=combo;
+    const s=$('score'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+  function startClock(){ t0=Date.now(); clearInterval(timer); timer=setInterval(()=>$('clock').textContent=Math.floor((Date.now()-t0)/1000),250); }
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+  function intro(){
+    $('stageName').textContent='雲端與 DevOps 小遊戲';
+    main.innerHTML=`<div class="center">
+      <p style="font-size:17px;font-weight:700;margin:4px 0 8px">看完動畫了嗎？來考考自己</p>
+      <p class="q">第一關：照順序點出八段流程（點錯扣分）<br>第二關：${ROUND2} 個名詞，判斷它屬於哪一段（連對有加分）</p>
+      <p style="margin-top:16px"><button class="primary" id="go">開始</button></p>
+      <p class="muted">每次的題目都是隨機抽的，可以多玩幾次。</p></div>`;
+    $('go').onclick=()=>{ score=0; combo=0; best=0; wrongs=[]; setScore(0); startClock(); round1(); };
+  }
+
+  // 第一關：排順序
+  function round1(){
+    $('stageName').textContent='第一關：照順序點';
+    let next=0;
+    main.innerHTML=`<p class="q center">一段程式碼從寫好到上線，會依序經過哪八段？從第一段開始點。</p>
+      <div class="slots" id="slots">${ST.map((_,i)=>`<span class="slot" id="s${i}">第 ${i+1} 段</span>`).join('')}</div>
+      <div class="grid" id="g"></div><div class="fb" id="fb"></div>`;
+    const g=$('g');
+    shuffle(ST.map((s,i)=>i)).forEach(i=>{
+      const b=document.createElement('button'); b.textContent=ST[i].slice(2);
+      b.onclick=()=>{
+        if(b.classList.contains('ok')) return;
+        if(i===next){
+          b.className='ok'; b.textContent=ST[i];
+          const s=$('s'+i); s.textContent=ST[i]; s.classList.add('fill');
+          combo++; best=Math.max(best,combo); setScore(50);
+          $('fb').className='fb'; next++;
+          if(next===ST.length) setTimeout(round2Intro,700);
+        }else{
+          combo=0; setScore(-20);
+          b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake','bad');
+          setTimeout(()=>b.classList.remove('bad'),400);
+          $('fb').className='fb bad';
+          $('fb').textContent=`「${ST[i].slice(2)}」不是第 ${next+1} 段。提示：第 ${next+1} 段之前是「${next?ST[next-1].slice(2):'自己的電腦'}」。`;
+        }
+      };
+      g.appendChild(b);
+    });
+  }
+
+  function round2Intro(){
+    main.innerHTML=`<div class="center"><p style="font-size:17px;font-weight:700">第一關過了！目前 ${score} 分</p>
+      <p class="q">第二關會出現一個名詞，點它屬於哪一段。連續答對，每題加分會越來越多。</p>
+      <p style="margin-top:14px"><button class="primary" id="go2">進入第二關</button></p></div>`;
+    $('go2').onclick=round2;
+  }
+
+  // 第二關：分類
+  function round2(){
+    $('stageName').textContent='第二關：這是哪一段？';
+    const qs=shuffle(POOL).slice(0,ROUND2); let k=0;
+    function ask(){
+      const [term,ans,why]=qs[k]; let done=false;
+      main.innerHTML=`<div class="center"><div class="q">第 ${k+1} / ${ROUND2} 題</div>
+        <div class="term">${term}</div><div class="q">屬於哪一段？</div></div>
+        <div class="grid" id="g"></div><div class="fb" id="fb"></div>
+        <div class="bar"><i id="pb"></i></div>`;
+      $('pb').style.width=(k/ROUND2*100)+'%';
+      ST.forEach((s,i)=>{
+        const b=document.createElement('button'); b.textContent=s;
+        b.onclick=()=>{
+          if(done) return; done=true;
+          const fb=$('fb'); const btns=[...$('g').children];
+          if(i===ans){
+            combo++; best=Math.max(best,combo); const add=100+Math.min(combo-1,5)*20; setScore(add);
+            b.className='ok'; fb.className='fb ok';
+            fb.innerHTML=`答對了 +${add}${combo>1?`（連對 ${combo}）`:''}！${why}`;
+          }else{
+            combo=0; setScore(0); wrongs.push([term,ans,why]);
+            b.classList.add('bad','shake'); btns[ans].className='ok'; fb.className='fb bad';
+            fb.innerHTML=`是「${ST[ans]}」才對。${why}`;
+          }
+          const nb=document.createElement('p'); nb.className='center'; nb.style.margin='10px 0 0';
+          nb.innerHTML=`<button class="primary">${k+1<ROUND2?'下一題':'看結果'}</button>`;
+          nb.firstChild.onclick=()=>{ k++; k<ROUND2?ask():result(); };
+          main.appendChild(nb); nb.firstChild.focus();
+        };
+        $('g').appendChild(b);
+      });
+    }
+    ask();
+  }
+
+  function result(){
+    clearInterval(timer); const sec=Math.floor((Date.now()-t0)/1000);
+    const max=ST.length*50+ROUND2*100+ (ROUND2-1)*0; // 參考
+    const right=ROUND2-wrongs.length;
+    const rank= right===ROUND2 ? '全對！整條路都記熟了 🏆' : right>=9 ? '很不錯，只差一點點' : right>=6 ? '有概念了，再看一次動畫會更熟' : '先回去看一次動畫，再來挑戰';
+    $('stageName').textContent='結果';
+    main.innerHTML=`<div class="center"><div class="big">${score} 分</div>
+      <p>第二關答對 <b>${right} / ${ROUND2}</b>，最高連對 <b>${best}</b>，花了 <b>${sec}</b> 秒</p>
+      <p style="font-weight:700">${rank}</p>
+      ${wrongs.length?`<p class="q" style="margin-top:12px">答錯的再看一次：</p><ul class="rev">${wrongs.map(([t,a,w])=>`<li><b>${t}</b> → ${ST[a]}：${w}</li>`).join('')}</ul>`:''}
+      <p style="margin-top:14px"><button class="primary" id="again">再玩一次（題目會換）</button></p></div>`;
+    $('again').onclick=intro;
+  }
+  intro();
+  // 同網域嵌入時，讓外面的 iframe 跟著內容長高或縮短
+  try{ const fe=window.frameElement; if(fe){ const fit=()=>fe.style.height=(document.documentElement.scrollHeight+4)+'px';
+    new ResizeObserver(fit).observe(document.body); fit(); } }catch(e){}
+})();
+</script>
+</body>
+</html>

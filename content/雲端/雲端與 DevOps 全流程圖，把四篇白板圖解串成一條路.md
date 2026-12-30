@@ -36,6 +36,12 @@ draft: false
 
 <iframe src="../static/animations/cloud-devops-flow.html" width="100%" height="620" style="border:0;border-radius:8px" loading="lazy" title="雲端與 DevOps 全流程互動動畫"></iframe>
 
+### 看完考考自己：小遊戲
+
+第一關照順序點出八段，第二關判斷名詞屬於哪一段。題目每次隨機抽，答錯的最後會列出來再複習一次。
+
+<iframe src="../static/animations/cloud-devops-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="雲端與 DevOps 小遊戲"></iframe>
+
 ### 完整流程圖
 
 ```mermaid

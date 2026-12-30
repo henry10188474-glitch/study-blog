@@ -287,3 +287,7 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 ## 2026-12-30 全流程圖加互動動畫
 - 新增 quartz/static/animations/cloud-devops-flow.html（八段流程，播放／暫停、上一步／下一步、可點方塊看說明）
 - 雲端與 DevOps 全流程圖第一段開頭嵌入動畫
+
+## 2026-12-30 全流程圖加小遊戲
+- 新增 quartz/static/animations/cloud-devops-game.html（第一關排順序、第二關名詞分類，33 個名詞隨機抽 12 題）
+- 嵌在全流程圖的動畫下方
