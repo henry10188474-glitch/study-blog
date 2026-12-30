@@ -382,3 +382,7 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 實作照舊放在實作紀錄/6 資料庫（PostgreSQL 實作、RDS 實作 1-1～8-1）
 - AWS 全景架構圖：點 RDS 多了唯讀複本、時間點還原、CloudWatch 指標三條流程，串到資料庫 2、RDS 總覽、1-2、4-1、5-1、7-1；Secrets Manager → RDS 2-1、IAM → RDS 3-2、CloudWatch → RDS 6-1、CloudFormation → RDS 1-1、Security Group → RDS 1-2
 - 全流程動畫的資料庫連結、首頁、各目錄頁一起更新；雲端與 DevOps 11 篇變 10 篇
+
+## 2026-12-30 全景圖每個服務都串到做過的功能
+- 做過的 14 個服務（VPC、Security Group、EC2、EBS、S3、IAM、Secrets Manager、CloudWatch、SNS、CloudTrail、Systems Manager、CloudFormation、Budgets、VPC Endpoint）的流程圖改成實作裡真的做過的功能，相關文章連到 AWS 第 1～10 章、CloudFormation 單元 1～3、RDS、暖身賽
+- 還沒做過的服務（Route 53、CloudFront、ALB、Auto Scaling、Lambda、ECR、ECS、Config、NAT）先連到雲端 2 的服務介紹

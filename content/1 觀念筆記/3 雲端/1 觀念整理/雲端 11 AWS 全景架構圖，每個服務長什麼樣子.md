@@ -97,6 +97,8 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
+實作或筆記：[[雲端 2 AWS 常用服務整理]]
+
 #### CloudFront：CDN 內容傳遞
 
 把網頁和圖片快取在全世界的節點，離使用者最近的節點直接回應。
@@ -116,26 +118,36 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
+實作或筆記：[[雲端 2 AWS 常用服務整理]]
+
 #### VPC：自己的私有網路　✅ 做過
 
 在 AWS 上圈出一塊自己的網路，切成公有和私有子網路，用路由表、NACL、Security Group 管流量。
 
 ```mermaid
 flowchart LR
-  n0["網際網路"]:::o
-  n1["IGW"]:::o
-  n2["VPC 路由表"]:::hl
-  n3["公有子網路：ALB、NAT"]:::o
+  n0["VPC 10.0.0.0/16"]:::hl
+  n1["2 個公有子網路"]:::o
+  n2["路由表 0.0.0.0/0 → IGW"]:::o
   n0 --> n1
   n1 --> n2
-  n2 --> n3
-  n4["私有子網路：ECS、RDS"]:::o
+  n3["2 個私有子網路"]:::o
+  n4["路由表只有 VPC 內部"]:::hl
+  n0 --> n3
   n3 --> n4
+  n5["CloudFormation 範本"]:::o
+  n6["一次建好整套 VPC"]:::hl
+  n5 --> n6
+  n7["公有子網路"]:::o
+  n8["自動給公有 IP"]:::o
+  n9["EC2 連得到外面"]:::o
+  n7 --> n8
+  n8 --> n9
   classDef hl fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]、[[AWS 第 5 章 核對網站要用的 VPC 和安全群組]]
+實作或筆記：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]、[[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]、[[AWS 第 5 章 核對網站要用的 VPC 和安全群組]]、[[CloudFormation 單元 1 第一次部署，用一份範本建出 S3 和 VPC]]、[[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]、[[AWS 第 10 章 收尾清理，把課程資源刪乾淨]]
 
 #### ELB（ALB）：負載平衡器
 
@@ -156,6 +168,8 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
+實作或筆記：[[雲端 2 AWS 常用服務整理]]
+
 #### NAT Gateway：私有主機連外
 
 放在公有子網路，讓私有子網路的主機能連出去（例如下載更新），外面連不進來。
@@ -175,7 +189,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]
+實作或筆記：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]、[[雲端 2 AWS 常用服務整理]]
 
 #### VPC Endpoint：不出 VPC 連 S3　✅ 做過
 
@@ -194,7 +208,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]
+實作或筆記：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]、[[AWS 第 5 章 核對網站要用的 VPC 和安全群組]]
 
 ### 運算、儲存和資料庫
 
@@ -217,28 +231,35 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
+實作或筆記：[[雲端 2 AWS 常用服務整理]]
+
 #### EC2：虛擬主機　✅ 做過
 
 雲端上的一台電腦，由 AMI、執行個體類型、EBS 硬碟、網卡組成，開機可以跑 User Data。
 
 ```mermaid
 flowchart LR
-  n0["AMI 映像檔"]:::o
+  n0["IAM 角色（讀 S3）"]:::o
   n1["EC2"]:::hl
-  n2["EBS 硬碟"]:::o
+  n2["User Data 開機自動裝網站"]:::o
   n0 --> n1
   n1 --> n2
-  n3["ALB"]:::o
-  n4["ECS 容器"]:::o
-  n3 --> n1
-  n1 --> n4
-  n5["IAM 角色"]:::o
-  n5 --> n1
+  n3["開在私有子網路"]:::o
+  n4["連不上 → 改開在公有子網路"]:::o
+  n1 --> n3
+  n3 --> n4
+  n5["Instance Connect／Session Manager"]:::o
+  n6["不用開 22 埠也能進去"]:::o
+  n1 --> n5
+  n5 --> n6
+  n7["CloudFormation 範本"]:::o
+  n8["加上 EC2 和 Instance Profile"]:::hl
+  n7 --> n8
   classDef hl fill:#ED7100,stroke:#ED7100,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]
+實作或筆記：[[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]、[[CloudFormation 單元 3 用變更集加上 IAM 角色和 EC2]]、[[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]、[[AWS 第 10 章 收尾清理，把課程資源刪乾淨]]
 
 #### EBS：主機的硬碟　✅ 做過
 
@@ -247,17 +268,18 @@ flowchart LR
 ```mermaid
 flowchart LR
   n0["EC2"]:::o
-  n1["EBS 硬碟（同一個可用區）"]:::hl
-  n2["快照"]:::o
-  n3["還原成新硬碟"]:::o
+  n1["EBS 存檔碟（同一個可用區）"]:::hl
   n0 --> n1
-  n1 --> n2
+  n2["堆疊被刪、主機不見"]:::o
+  n3["EBS 存檔碟還在"]:::hl
+  n4["接到新主機，存檔回來"]:::o
   n2 --> n3
+  n3 --> n4
   classDef hl fill:#7AA116,stroke:#7AA116,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]
+實作或筆記：[[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]、[[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]
 
 #### ECS／EKS：容器服務
 
@@ -279,7 +301,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[K8s 2 Kubernetes 入門，架構和為什麼需要它]]
+實作或筆記：[[K8s 2 Kubernetes 入門，架構和為什麼需要它]]、[[雲端 2 AWS 常用服務整理]]
 
 #### ECR：映像檔倉庫
 
@@ -296,7 +318,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[容器 4-1 把映像檔推上 Docker Hub]]
+實作或筆記：[[容器 4-1 把映像檔推上 Docker Hub]]、[[雲端 2 AWS 常用服務整理]]
 
 #### Lambda：不用管主機的函式
 
@@ -313,29 +335,42 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
+實作或筆記：[[雲端 2 AWS 常用服務整理]]
+
 #### S3：物件儲存　✅ 做過
 
 放檔案的地方，在 VPC 外面，靠 IAM 和桶子政策管誰能讀寫，可以開版本控制。
 
 ```mermaid
 flowchart LR
-  n0["上傳檔案"]:::o
-  n1["S3 儲存貯體"]:::hl
-  n2["版本控制"]:::o
+  n0["建儲存貯體"]:::o
+  n1["貼 Project 標籤"]:::o
+  n2["photos/aws-saa/ 上傳照片"]:::o
   n0 --> n1
   n1 --> n2
-  n3["ECS 容器"]:::o
-  n4["VPC Endpoint"]:::o
-  n5["S3"]:::hl
+  n3["直接開照片網址"]:::o
+  n4["被拒絕（預設不公開）"]:::o
   n3 --> n4
-  n4 --> n5
-  n6["CloudFront"]:::o
-  n6 --> n5
+  n5["EC2 用 IAM 角色"]:::o
+  n6["讀 S3 照片"]:::hl
+  n7["網站顯示照片"]:::o
+  n5 --> n6
+  n6 --> n7
+  n8["CloudFormation 變更集"]:::o
+  n9["S3 開版本控制"]:::hl
+  n10["手動暫停 → 漂移偵測抓到"]:::o
+  n8 --> n9
+  n9 --> n10
+  n11["收尾"]:::o
+  n12["先清空"]:::o
+  n13["才能刪掉儲存貯體"]:::o
+  n11 --> n12
+  n12 --> n13
   classDef hl fill:#7AA116,stroke:#7AA116,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 4 章 建 S3 儲存貯體，把課程照片放上雲端]]
+實作或筆記：[[AWS 第 4 章 建 S3 儲存貯體，把課程照片放上雲端]]、[[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]、[[CloudFormation 單元 1 第一次部署，用一份範本建出 S3 和 VPC]]、[[CloudFormation 單元 2 用變更集開版本控制，再用漂移偵測抓出手動修改]]、[[AWS 第 10 章 收尾清理，把課程資源刪乾淨]]
 
 #### RDS：代管的資料庫　✅ 做過
 
@@ -381,21 +416,31 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n0["ALB"]:::o
-  n1["Security Group：允許 80"]:::hl
-  n2["EC2"]:::o
+  n0["網站的 Security Group"]:::hl
+  n1["只開 HTTP 80"]:::o
+  n2["訪客連網站"]:::o
   n0 --> n1
   n1 --> n2
-  n3["ECS 容器"]:::o
-  n4["Security Group：只給 app-sg"]:::hl
-  n5["RDS 5432"]:::o
+  n3["Security Group"]:::hl
+  n4["SSH 22 只給 Instance Connect 前綴清單"]:::o
+  n5["管理員連主機"]:::o
   n3 --> n4
   n4 --> n5
+  n6["有人刪掉 80 的規則"]:::o
+  n7["金絲雀警報響"]:::o
+  n8["CloudTrail 查是誰"]:::o
+  n6 --> n7
+  n7 --> n8
+  n9["RDS 的 Security Group"]:::hl
+  n10["只放行連線主機"]:::o
+  n11["資料庫外人連不進來"]:::o
+  n9 --> n10
+  n10 --> n11
   classDef hl fill:#DD344C,stroke:#DD344C,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]、[[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]、[[RDS 1-2 開一座外人連不進來的資料庫]]
+實作或筆記：[[AWS 第 5 章 核對網站要用的 VPC 和安全群組]]、[[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]、[[RDS 1-2 開一座外人連不進來的資料庫]]、[[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]
 
 #### IAM：帳號和權限　✅ 做過
 
@@ -403,29 +448,30 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n0["使用者／群組"]:::o
-  n1["IAM 政策"]:::hl
-  n2["只能做允許的事"]:::o
+  n0["IAM 角色"]:::hl
+  n1["EC2 讀 S3"]:::o
   n0 --> n1
-  n1 --> n2
-  n3["EC2"]:::o
-  n4["IAM 角色"]:::hl
-  n5["臨時憑證"]:::o
-  n6["讀 S3"]:::o
+  n2["主機角色"]:::o
+  n3["加 CloudWatch 權限"]:::o
+  n4["Agent 送 Log"]:::o
+  n2 --> n3
   n3 --> n4
-  n4 --> n5
+  n5["CloudFormation 範本"]:::o
+  n6["IAM 角色＋Instance Profile"]:::hl
   n5 --> n6
-  n7["GitHub Actions"]:::o
-  n8["OIDC"]:::o
-  n9["部署，不用存金鑰"]:::o
+  n7["IAM 政策"]:::hl
+  n8["RDS IAM 驗證"]:::hl
+  n9["15 分鐘的短效憑證"]:::o
   n7 --> n8
-  n8 --> n4
-  n4 --> n9
+  n8 --> n9
+  n10["換了資料庫"]:::o
+  n11["更新政策裡的資源 ID"]:::o
+  n10 --> n11
   classDef hl fill:#DD344C,stroke:#DD344C,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]、[[RDS 3-2 用 IAM 短效憑證連資料庫，網站不用存密碼]]
+實作或筆記：[[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]、[[AWS 第 8 章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]、[[CloudFormation 單元 3 用變更集加上 IAM 角色和 EC2]]、[[RDS 3-2 用 IAM 短效憑證連資料庫，網站不用存密碼]]、[[RDS 5-2 交換資料庫名稱，網站接回救回來的資料]]
 
 #### Secrets Manager：密碼保險箱　✅ 做過
 
@@ -433,18 +479,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n0["RDS 主密碼"]:::o
-  n1["Secrets Manager 加密保存"]:::hl
-  n2["ECS 用 IAM 權限讀取"]:::o
-  n3["自動輪換"]:::o
+  n0["建 RDS 時"]:::o
+  n1["主密碼交給 Secrets Manager"]:::hl
   n0 --> n1
-  n1 --> n2
+  n2["Secrets Manager"]:::hl
+  n3["每 7 天自動輪換"]:::o
   n2 --> n3
+  n4["db.sh 只放 ARN"]:::o
+  n5["主機用 IAM 角色去拿"]:::o
+  n6["PGPASSWORD 只在這個終端機"]:::o
+  n4 --> n5
+  n5 --> n6
   classDef hl fill:#DD344C,stroke:#DD344C,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[RDS 2-1 管理密碼交給 Secrets Manager，不再到處傳]]
+實作或筆記：[[RDS 1-2 開一座外人連不進來的資料庫]]、[[RDS 2-1 管理密碼交給 Secrets Manager，不再到處傳]]
 
 ### 監控、管理和部署
 
@@ -454,20 +504,32 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n0["EC2、ECS 的指標和日誌"]:::o
-  n1["CloudWatch"]:::hl
-  n2["警報"]:::o
-  n3["SNS 寄信"]:::o
+  n0["EC2 的 CPU、狀態檢查"]:::o
+  n1["CloudWatch 警報"]:::hl
+  n2["SNS 寄信"]:::o
   n0 --> n1
   n1 --> n2
-  n2 --> n3
-  n4["Auto Scaling 加減主機"]:::o
-  n1 --> n4
+  n3["金絲雀每 5 分鐘"]:::o
+  n4["開一次網站"]:::o
+  n5["打不開就響"]:::o
+  n3 --> n4
+  n4 --> n5
+  n6["CloudWatch Agent"]:::hl
+  n7["nginx Log 和記憶體"]:::o
+  n8["Logs Insights 查錯誤次數"]:::o
+  n6 --> n7
+  n7 --> n8
+  n9["RDS 的 CPU、連線數、剩餘空間"]:::o
+  n10["看出是哪一種忙法"]:::o
+  n9 --> n10
+  n11["Database Insights"]:::o
+  n12["找出最花時間的查詢"]:::o
+  n11 --> n12
   classDef hl fill:#E7157B,stroke:#E7157B,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]、[[AWS 第 8 章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]、[[RDS 6-1 三種忙法看三個指標，CPU、連線數和剩餘空間]]
+實作或筆記：[[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]、[[AWS 第 8 章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]、[[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]、[[RDS 4-1 找出拖慢網頁的查詢，用索引和數字證明變快]]、[[RDS 6-1 三種忙法看三個指標，CPU、連線數和剩餘空間]]
 
 #### SNS：通知服務　✅ 做過
 
@@ -476,15 +538,17 @@ flowchart LR
 ```mermaid
 flowchart LR
   n0["CloudWatch 警報"]:::o
-  n1["SNS 主題"]:::hl
-  n2["Email 給開發者"]:::o
+  n1["SNS 主題 course-site-alarms"]:::hl
+  n2["Email 確認訂閱"]:::o
+  n3["收到警報信"]:::o
   n0 --> n1
   n1 --> n2
+  n2 --> n3
   classDef hl fill:#E7157B,stroke:#E7157B,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]
+實作或筆記：[[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]、[[AWS 第 10 章 收尾清理，把課程資源刪乾淨]]
 
 #### CloudTrail：操作紀錄　✅ 做過
 
@@ -492,16 +556,21 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n0["主控台、CLI、GitHub Actions 的操作"]:::o
-  n1["CloudTrail 記錄"]:::hl
-  n2["查誰、幾點、改了什麼"]:::o
+  n0["網站突然連不上"]:::o
+  n1["CloudTrail 事件紀錄"]:::hl
+  n2["查出誰、幾點、刪了哪條規則"]:::o
   n0 --> n1
   n1 --> n2
+  n3["遊戲主機的堆疊被刪"]:::o
+  n4["CloudTrail"]:::hl
+  n5["查出是誰刪的"]:::o
+  n3 --> n4
+  n4 --> n5
   classDef hl fill:#E7157B,stroke:#E7157B,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]
+實作或筆記：[[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]、[[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]
 
 #### AWS Config：設定紀錄和合規
 
@@ -520,24 +589,29 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
+實作或筆記：[[雲端 2 AWS 常用服務整理]]
+
 #### Systems Manager：不用 SSH 管主機　✅ 做過
 
 Session Manager 不開 22 埠也能進主機，Run Command 一次對很多台下指令。
 
 ```mermaid
 flowchart LR
-  n0["GitHub Actions"]:::o
-  n1["Systems Manager"]:::hl
-  n2["EC2 上的 SSM Agent"]:::o
-  n3["執行更新，不用開 22 埠"]:::o
+  n0["Session Manager"]:::o
+  n1["不用開 22 埠"]:::o
+  n2["進到主機下指令"]:::o
   n0 --> n1
   n1 --> n2
-  n2 --> n3
+  n3["RDS 的連線主機"]:::o
+  n4["Session Manager 連進去"]:::o
+  n5["再連 RDS"]:::o
+  n3 --> n4
+  n4 --> n5
   classDef hl fill:#E7157B,stroke:#E7157B,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]
+實作或筆記：[[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]、[[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]
 
 #### CloudFormation：用範本建資源　✅ 做過
 
@@ -545,21 +619,29 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n0["開發者寫 YAML"]:::o
-  n1["CloudFormation 堆疊"]:::hl
-  n2["建好 VPC、S3、EC2"]:::o
+  n0["上傳範本"]:::o
+  n1["建立堆疊"]:::o
+  n2["一次建好 S3 和 VPC"]:::o
   n0 --> n1
   n1 --> n2
-  n3["改範本"]:::o
-  n4["CloudFormation 變更集"]:::hl
-  n5["UPDATE_COMPLETE"]:::o
+  n3["變更集"]:::o
+  n4["先看會改到什麼"]:::o
+  n5["再執行"]:::o
   n3 --> n4
   n4 --> n5
+  n6["主控台手動改"]:::o
+  n7["漂移偵測"]:::o
+  n8["抓出 MODIFIED"]:::o
+  n6 --> n7
+  n7 --> n8
+  n9["範本加 IAM 角色和 EC2"]:::o
+  n10["原本的資源不動"]:::o
+  n9 --> n10
   classDef hl fill:#2E73B8,stroke:#2E73B8,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[CloudFormation 的五種用途]]、[[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]
+實作或筆記：[[CloudFormation 單元 1 第一次部署，用一份範本建出 S3 和 VPC]]、[[CloudFormation 單元 2 用變更集開版本控制，再用漂移偵測抓出手動修改]]、[[CloudFormation 單元 3 用變更集加上 IAM 角色和 EC2]]、[[CloudFormation 的五種用途]]、[[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]、[[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]
 
 #### AWS Budgets：預算和帳單警示　✅ 做過
 
@@ -567,18 +649,21 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  n0["每天的花費"]:::o
-  n1["Budgets 比對預算"]:::hl
-  n2["超過 80%"]:::o
-  n3["寄信給開發者"]:::o
+  n0["每月 5 美元預算"]:::o
+  n1["快超過"]:::o
+  n2["寄信通知"]:::o
   n0 --> n1
   n1 --> n2
-  n2 --> n3
+  n3["課程結束"]:::o
+  n4["收尾清理"]:::o
+  n5["確認沒有東西還在收費"]:::o
+  n3 --> n4
+  n4 --> n5
   classDef hl fill:#7AA116,stroke:#7AA116,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 1 章 建課程專案，設定每月 5 美元預算]]
+實作或筆記：[[AWS 第 1 章 建課程專案，設定每月 5 美元預算]]、[[AWS 第 10 章 收尾清理，把課程資源刪乾淨]]、[[RDS 8-1 留最終快照，把收費的資源清乾淨]]
 
 ## 本章重點
 
