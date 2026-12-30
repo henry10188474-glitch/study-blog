@@ -105,6 +105,12 @@ flowchart TB
 > [!note] Kubernetes 還吃 Docker 的映像檔嗎？
 > 吃。新版 Kubernetes 不再直接用 Docker 引擎開容器，改用 containerd 這類執行環境，但用 Docker 建出來的映像檔格式是共通的標準，一樣可以用。
 
+### 動畫：開 Pod 和自我修復
+
+三個情境：kubectl apply 開 3 個 Pod、一個 Pod 掛掉自己補回來、整台節點掛掉。
+
+<iframe src="../../static/animations/k8s-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="Kubernetes 開 Pod 和自我修復互動動畫"></iframe>
+
 ## 五、要怎麼開始練
 
 | 工具 | 說明 |

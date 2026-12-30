@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Docker 映像檔分層和建置快取｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+const LAY=[['FROM node:22-slim','基底映像檔'],['WORKDIR /usr/src/app','工作資料夾'],['RUN apt-get install git','裝 git'],['COPY package.json …','套件清單'],['RUN npm ci','裝套件（最慢）'],['COPY . .','文章和程式'],['RUN npx quartz build','做出網頁']];
+const nodes=LAY.map(([l,s],i)=>({id:'L'+i,x:220,y:72+i*46,w:310,h:38,tok:'right',label:l,sub:s,color:'blue',d:`第 ${i+1} 層：${l}。Dockerfile 每一行都會變成一層，Docker 從上往下一層一層比對。`}));
+nodes.push({id:'img',x:640,y:330,w:200,label:'study-blog:v1',sub:'1.53 GB',color:'purple',d:'單階段建出來的映像檔，Node.js、套件、Quartz 全部都在裡面。'},
+  {id:'n1',x:640,y:120,w:240,h:38,label:'FROM nginx:alpine',sub:'很小的網頁伺服器',color:'teal',d:'第二階段從 nginx:alpine 重新開始。'},
+  {id:'n2',x:640,y:170,w:240,h:38,label:'COPY --from=build public',sub:'只拿做好的網頁',color:'teal',d:'只從第一階段拿 public 資料夾，Node.js 和套件都不會跟過來。'},
+  {id:'fin',x:640,y:250,w:200,label:'study-blog:v2',sub:'105 MB',color:'green',d:'多階段建出來的正式版，只有 nginx 和網頁。'});
+const all=(o)=>Object.fromEntries(LAY.map((_,i)=>['L'+i,o]));
+const range=(a,b,o)=>Object.fromEntries(LAY.map((_,i)=>i).filter(i=>i>=a&&i<=b).map(i=>['L'+i,o]));
+const hideStage2={n1:{hidden:true},n2:{hidden:true},fin:{hidden:true}};
+runAnim({
+  title:'Docker 映像檔分層和建置快取', viewBox:[820,420],
+  areas:[{x:40,y:30,w:360,h:370,label:'第一階段 build',color:'blue',fade:.3},{x:500,y:70,w:290,h:220,label:'第二階段（多階段才有）',color:'teal',fade:.25,dash:true}],
+  nodes, lines:[{from:'L6',to:'n2',arrow:true,color:'teal',dash:true,showOn:['n2']}],
+  scenarios:[
+    {name:'① 第一次建置',base:{...all({hidden:true}),...hideStage2,img:{hidden:true}},steps:[
+      ...LAY.map((_,i)=>({at:'L'+i,tok:'建置',x:i===0?'docker build 從第一行開始，每一行做完就疊一層。':i===4?'npm ci 要下載、安裝所有套件，是最花時間的一層。':i===6?'最後一層把文章做成網頁。全部七層疊起來就是映像檔。':`第 ${i+1} 層：${LAY[i][0]}`,set:{['L'+i]:{hidden:false}}})),
+      {at:'img',tok:'完成',x:'第一次全部從頭做，映像檔有 1.53 GB，因為 Node.js 和套件都在裡面。',set:{img:{hidden:false}}}]},
+    {name:'② 只改一篇文章',intro:'改了一篇文章，再 docker build 一次，看哪幾層要重做。',base:{...hideStage2,...all({color:'gray',sub:''})},steps:[
+      {at:'L0',tok:'比對',x:'Docker 一層一層比對：前五層的指令和檔案都沒變。',hi:['L0','L1','L2','L3','L4'],set:range(0,4,{color:'green',sub:'CACHED 直接沿用'})},
+      {at:'L5',tok:'變了',x:'COPY . . 會複製文章，文章改了，這一層要重做。',set:{L5:{color:'orange',sub:'重做（文章變了）'}}},
+      {at:'L6',tok:'重做',x:'某一層變了，後面每一層都要重做。',set:{L6:{color:'orange',sub:'重做'}}},
+      {at:'img',tok:'完成',x:'裝套件那幾層都是 CACHED，只重做最後兩層，幾秒就好。',set:{img:{sub:'幾秒就建好'}}}]},
+    {name:'③ 改了 package.json',intro:'這次改的是套件清單，看看為什麼 Dockerfile 要先複製 package.json。',base:{...hideStage2,...all({color:'gray',sub:''})},steps:[
+      {at:'L0',tok:'比對',x:'前三層沒變，CACHED。',hi:['L0','L1','L2'],set:range(0,2,{color:'green',sub:'CACHED'})},
+      {at:'L3',tok:'變了',x:'套件清單變了，從這一層開始重做。',set:{L3:{color:'orange',sub:'重做（清單變了）'}}},
+      {at:'L4',tok:'重做',x:'npm ci 要整個重跑，最慢的一層逃不掉。',set:{L4:{color:'orange',sub:'重做（最慢）'}},hi:['L4']},
+      {at:'L6',tok:'重做',x:'後面全部跟著重做。所以順序很重要：很少變的（套件）放前面，常常變的（文章）放後面，平常改文章才不用重裝套件。',set:range(5,6,{color:'orange',sub:'重做'}),hi:['L5','L6']}]},
+    {name:'④ 多階段建置 v2',intro:'Node.js 只有建置時需要，網站做好之後都是靜態檔案，交給 nginx 送就好。',base:{...hideStage2,img:{hidden:true},...all({color:'blue'})},steps:[
+      {at:'L6',tok:'build',x:'第一階段一樣用 Node.js 做出網頁，取名叫 build（FROM node:22-slim AS build）。'},
+      {at:'n1',tok:'第二階段',x:'第二個 FROM 從 nginx:alpine 重新開始，第一階段的東西都不會自動帶過來。',set:{n1:{hidden:false}}},
+      {at:'n2',tok:'public',x:'COPY --from=build 只把做好的 public 拿過來。',set:{n2:{hidden:false}}},
+      {at:'fin',tok:'完成',x:'正式版只有 nginx 和網頁：1.53 GB 變成 105 MB。映像檔越小，推、拉、啟動都越快，也比較不容易有漏洞。',set:{fin:{hidden:false},...all({color:'gray'})}}]}
+  ]
+});
+</script></body></html>

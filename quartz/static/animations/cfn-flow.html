@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CloudFormation 變更集和漂移｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'CloudFormation 變更集和漂移偵測', viewBox:[820,400],
+  areas:[{x:20,y:40,w:200,h:240,label:'範本（YAML）',color:'blue',fade:.25},{x:430,y:40,w:370,h:240,label:'AWS',color:'orange',fade:.2}],
+  nodes:[
+    {id:'t1',x:120,y:110,w:160,label:'範本 v1',sub:'S3、VPC',color:'blue',d:'單元一用的範本 v1_s3_vpc.yaml。'},
+    {id:'t2',x:120,y:210,w:160,label:'範本 v2',sub:'加版本控制',color:'blue',d:'新範本 v1_versioning.yaml 只多兩行：VersioningConfiguration Status: Enabled。'},
+    {id:'cs',x:320,y:210,w:150,label:'變更集',sub:'cs-enable-versioning',color:'purple',d:'先預覽「套用新範本會改什麼」，確認了才執行。'},
+    {id:'st',x:520,y:150,w:150,label:'course-site-stack',sub:'CREATE_COMPLETE',color:'green',d:'堆疊：一份範本建出來的整組資源。'},
+    {id:'bk',x:710,y:150,w:150,label:'PhotoBucket',sub:'版本控制：關',color:'gray',d:'範本裡的 S3 桶子。'},
+    {id:'hu',x:710,y:340,w:150,label:'有人在主控台',sub:'直接手動改',color:'red',d:'沒有經過 CloudFormation，直接在 S3 主控台改設定。'},
+    {id:'dr',x:520,y:340,w:150,label:'偵測漂移',sub:'比對範本和實際',color:'purple',d:'比對「範本寫的」和「AWS 上實際的」有沒有不一樣。'}
+  ],
+  lines:[{from:'t1',to:'t2',arrow:true,dash:true},{from:'t2',to:'cs',arrow:true},{from:'cs',to:'st',arrow:true},{from:'st',to:'bk'},{from:'hu',to:'bk',arrow:true,dash:true,color:'red'},{from:'dr',to:'st',arrow:true,dash:true}],
+  scenarios:[
+    {name:'① 用變更集改設定',intro:'要幫 S3 打開版本控制。不直接改，先建變更集看會改什麼。',base:{t2:{hidden:true},cs:{hidden:true}},steps:[
+      {at:'t2',tok:'改範本',x:'範本加兩行：VersioningConfiguration Status: Enabled。',set:{t2:{hidden:false}}},
+      {at:'cs',tok:'預覽',t:'建立變更集',x:'變更集只有 1 筆：PhotoBucket 動作 Modify、Replacement False。桶子不會被砍掉重建，只是改設定。',set:{cs:{hidden:false}}},
+      {at:'st',tok:'執行',t:'執行變更集',x:'確認沒問題才執行。失敗行為維持「回復所有堆疊資源」，更新失敗會自動退回原本的樣子。',set:{st:{sub:'UPDATE_IN_PROGRESS',color:'orange'}}},
+      {at:'bk',tok:'完成',x:'大約 24 秒後堆疊變成 UPDATE_COMPLETE，桶子的版本控制打開了。',set:{st:{sub:'UPDATE_COMPLETE',color:'green'},bk:{sub:'版本控制：啟用',color:'green'}}}]},
+    {name:'② 手動改，被漂移偵測抓到',base:{st:{sub:'UPDATE_COMPLETE',color:'green'},bk:{sub:'版本控制：啟用',color:'green'}},steps:[
+      {at:'hu',tok:'手動暫停',x:'有人直接到 S3 主控台把版本控制改成「暫停」。範本寫的是 Enabled，實際變成 Suspended。',set:{bk:{sub:'版本控制：暫停',color:'red'}}},
+      {at:'dr',tok:'偵測',t:'偵測堆疊漂移',x:'回到堆疊按「偵測堆疊漂移」，CloudFormation 去比對範本和實際的設定。'},
+      {at:'st',tok:'DRIFTED',bad:true,x:'堆疊變成 DRIFTED，PhotoBucket 是 MODIFIED：VersioningConfiguration.Status 預期 Enabled、目前 Suspended。',set:{st:{sub:'DRIFTED',color:'red'},bk:{sub:'MODIFIED',color:'red'}}},
+      {at:'bk',tok:'改回來',x:'把版本控制改回「啟用」。',set:{bk:{sub:'版本控制：啟用',color:'green'}}},
+      {at:'st',tok:'IN_SYNC',x:'再偵測一次，回到 IN_SYNC。正確的做法是改範本、建變更集，不要直接在主控台改，不然範本和實際會對不上。',set:{st:{sub:'IN_SYNC',color:'green'}}}]}
+  ]
+});
+</script></body></html>

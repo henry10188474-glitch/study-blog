@@ -46,6 +46,12 @@ public
 ![[附件/實作/容器3-2/23-24-快取與dockerignore.jpg]]
 *圖 2　CACHED 的步驟，和 .dockerignore 的內容*
 
+### 動畫：哪幾層會 CACHED、哪幾層要重做
+
+四個情境：第一次建置、只改一篇文章、改了 package.json、多階段建置 v2。
+
+<iframe src="../../static/animations/docker-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="Docker 映像檔分層和建置快取互動動畫"></iframe>
+
 ## 三、建立正式版 Dockerfile.site（動作 25～26）
 
 想法是：Node.js 只有建置的時候需要，網站做好之後都是靜態檔案，用小小的 nginx 送出去就好。第一版長這樣：
@@ -116,6 +122,12 @@ docker run -d --name site -p 8081:80 study-blog:v2
 - 建置和執行分開，正式版只放真正需要的東西，映像檔小很多。
 
 上一節：[[容器 3-1 查看 Dockerfile 並建置映像檔]]｜下一節：[[容器 4-1 把映像檔推上 Docker Hub]]
+
+## 小遊戲：讓 docker build 快一點
+
+第一關排出最能利用快取的 Dockerfile，第二關判斷改了什麼會從哪一層開始重做。
+
+<iframe src="../../static/animations/docker-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Docker 分層和快取小遊戲"></iframe>
 
 %% AI 管理區：開始 %%
 ## 系列導覽

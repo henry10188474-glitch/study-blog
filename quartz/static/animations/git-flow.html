@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Git 分支和 PR｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'Git 分支、PR 和合併衝突', viewBox:[820,380],
+  areas:[{x:20,y:60,w:600,h:300,label:'本機的 Git 歷史',color:'gray',fade:.35},{x:640,y:60,w:160,h:300,label:'GitHub',color:'gray',fade:.35}],
+  nodes:[
+    {id:'c1',x:90,y:130,shape:'dot',label:'C1',sub:'main',color:'blue',d:'main 上原本就有的 commit。'},
+    {id:'c2',x:200,y:130,shape:'dot',label:'C2',sub:'main',color:'blue',d:'main 最新的 commit，開 branch 的起點。'},
+    {id:'b1',x:350,y:250,shape:'dot',label:'B1',sub:'update-about',color:'purple',d:'在 update-about 上寫「關於我」初稿存的 commit。'},
+    {id:'m',x:520,y:130,shape:'dot',label:'M',sub:'合併',color:'green',d:'PR 合併後 main 多出來的合併提交。'},
+    {id:'gh',x:720,y:140,w:130,label:'遠端儲存庫',sub:'main',color:'gray',d:'GitHub 上的儲存庫。push 之後 branch 才會出現在這裡。'},
+    {id:'pr',x:720,y:250,w:130,label:'PR #1',sub:'update-about → main',color:'orange',d:'Pull Request：申請把 branch 合進 main，合併前可以在 Files changed 看差異、留言審查。'},
+    // 衝突情境
+    {id:'s1',x:110,y:130,shape:'dot',label:'C1',sub:'名錄',color:'blue',d:'兩個人共同的起點。'},
+    {id:'pa',x:300,y:230,shape:'dot',label:'A',sub:'我的 PR#1',color:'purple',d:'我在名錄第 5 行加自己的資料。'},
+    {id:'pb',x:300,y:320,shape:'dot',label:'B',sub:'組員的 PR#2',color:'pink',d:'組員也在同一個位置加一行。'},
+    {id:'ma',x:450,y:130,shape:'dot',label:'M1',sub:'PR#1 合併',color:'green',d:'PR#1 先合併，main 往前走了。'},
+    {id:'mb',x:580,y:130,shape:'dot',label:'M2',sub:'PR#2 合併',color:'green',d:'解完衝突，PR#2 也合併。'}
+  ],
+  lines:[
+    {from:'c1',to:'c2',color:'blue',width:4},{from:'c2',to:'m',color:'blue',width:4},
+    {from:'c2',to:'b1',d:'M200,130 C260,130 290,250 350,250',color:'purple',width:3},
+    {from:'b1',to:'m',d:'M350,250 C430,250 450,130 520,130',color:'purple',width:3},
+    {from:'s1',to:'ma',color:'blue',width:4},{from:'ma',to:'mb',color:'blue',width:4},
+    {from:'s1',to:'pa',d:'M110,130 C200,130 220,230 300,230',color:'purple',width:3},
+    {from:'pa',to:'ma',d:'M300,230 C380,230 390,130 450,130',color:'purple',width:3},
+    {from:'s1',to:'pb',d:'M110,130 C200,130 220,320 300,320',color:'pink',width:3},
+    {from:'pb',to:'mb',d:'M300,320 C470,320 500,130 580,130',color:'pink',width:3}
+  ],
+  scenarios:[
+    {name:'① 用 branch 和 PR 改文章',intro:'實作 5-1 的流程：開一條 branch 改「關於我」，推上 GitHub 發 PR，審查後合併。',
+     base:{b1:{hidden:true},m:{hidden:true},pr:{hidden:true},s1:{hidden:true},pa:{hidden:true},pb:{hidden:true},ma:{hidden:true},mb:{hidden:true}},
+     steps:[
+      {at:'c2',tok:'HEAD',x:'main 上已經有幾筆 commit，HEAD 指在最新的 C2。直接在 main 上改，改壞了會影響正式的網站。'},
+      {at:'c2',tok:'update-about',t:'git switch -c update-about',x:'開一條新的 branch。不會複製任何檔案，只是多一個指標，從 C2 這裡出發。',set:{c2:{sub:'main・update-about'}}},
+      {at:'b1',tok:'update-about',t:'git add、git commit',x:'寫好「關於我」初稿存一筆 commit。只有 update-about 往前走，main 還停在 C2。',set:{b1:{hidden:false},c2:{sub:'main'}}},
+      {at:'c2',tok:'main',t:'git switch main',x:'切回 main，「關於我」的檔案不見了，因為 main 沒有這筆 commit。這就是 branch 保護 main 的地方。'},
+      {at:'b1',tok:'update-about',t:'git switch update-about',x:'切回來，檔案又出現了。'},
+      {at:'gh',tok:'push',t:'git push -u origin update-about',x:'把 branch 推上 GitHub，遠端也有了 update-about。-u 是設定追蹤，之後直接 git push 就好。',set:{gh:{sub:'main、update-about'}}},
+      {at:'pr',tok:'PR',t:'發 PR',x:'在 GitHub 發 Pull Request：申請把 update-about 合進 main。',set:{pr:{hidden:false}}},
+      {at:'pr',tok:'審查',t:'Files changed',x:'在 Files changed 看這次改了哪幾行，沒問題才合併。綠色是新增，紅色是刪掉。'},
+      {at:'m',tok:'main',t:'Merge pull request',x:'合併後 main 多了一筆合併提交 M，接著把遠端的 branch 刪掉。',set:{m:{hidden:false},pr:{sub:'Merged',color:'green'},gh:{sub:'main（已合併）'}}},
+      {at:'m',tok:'HEAD',t:'git switch main、git pull',x:'本機切回 main，把 GitHub 上合併好的版本拉下來。'},
+      {at:'m',tok:'HEAD',t:'git branch -d update-about',x:'刪掉用完的 branch。B1 這筆 commit 還在歷史裡，刪掉的只是指標。',set:{b1:{sub:'branch 刪了，commit 還在'}}}
+     ]},
+    {name:'② 兩個人改同一行：合併衝突',intro:'實作 6-2 的情況：兩個人從同一個起點出發，都在名錄同一個位置加一行。',
+     base:{c1:{hidden:true},c2:{hidden:true},b1:{hidden:true},m:{hidden:true},gh:{hidden:true},pr:{hidden:true},pa:{hidden:true},pb:{hidden:true},ma:{hidden:true},mb:{hidden:true}},
+     steps:[
+      {at:'s1',tok:'main',x:'名錄目前在 C1。兩個人都從這裡開自己的 branch。'},
+      {at:'pa',tok:'PR#1',x:'我在名錄第 5 行加自己的資料，發 PR#1。',set:{pa:{hidden:false}}},
+      {at:'pb',tok:'PR#2',x:'組員也在同一個位置加一行，發 PR#2。兩個人互相看不到對方改了什麼。',set:{pb:{hidden:false}}},
+      {at:'ma',tok:'main',t:'PR#1 先合併',x:'PR#1 先合併，main 往前走到 M1。PR#2 還停在舊的起點 C1。',set:{ma:{hidden:false}}},
+      {at:'pb',tok:'衝突',bad:true,t:'把最新的 main 合進 PR#2',x:'把最新的 main 合進 PR#2 的 branch，Git 發現兩邊改了同一行，不知道要留哪個，檔案裡出現 <<<<<<< ======= >>>>>>> 標記。',set:{pb:{color:'red',sub:'衝突！'}}},
+      {at:'pb',tok:'解衝突',t:'手動決定要留什麼',x:'打開檔案，兩個人的資料都要，就把兩行都留下，刪掉那三種標記，再 add、commit、push 到同一條 branch。',set:{pb:{color:'pink',sub:'兩行都留'}}},
+      {at:'mb',tok:'main',t:'PR#2 合併',x:'衝突解完，PR#2 也合併了。最後兩個人都 git pull，本機同步成最新的 main。',set:{mb:{hidden:false}}}
+     ]}
+  ]
+});
+</script></body></html>

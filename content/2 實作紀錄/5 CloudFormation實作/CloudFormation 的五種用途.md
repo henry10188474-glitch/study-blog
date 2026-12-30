@@ -92,6 +92,12 @@ flowchart TB
 
 - **練完要刪堆疊**：EC2、RDS 開著就一直計費。
 
+## 小遊戲：用範本管 AWS 資源
+
+第一關照順序用變更集改設定，第二關判斷狀態和情境。
+
+<iframe src="../../static/animations/cfn-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="CloudFormation 小遊戲"></iframe>
+
 %% AI 管理區：開始 %%
 ## 相關文章
 

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CloudFormation 小遊戲</title></head>
+<body><div id="game"></div><script src="game-engine.js"></script><script>
+runGame({
+  title:'CloudFormation 小遊戲', heading:'用範本管 AWS 資源',
+  rounds:[
+    {type:'order',name:'安全地改設定',desc:'照順序點出用變更集改設定的步驟',cols:2,items:[
+      {name:'幫 S3 打開版本控制',hint:'從改範本開始',path:['在範本加上 VersioningConfiguration','建立變更集','看變更內容（Modify、Replacement False）','執行變更集','確認 UPDATE_COMPLETE'],trap:['到 S3 主控台直接改','刪掉堆疊重建'],
+       why:'先改範本、建變更集預覽，確認不會重建資源才執行。直接在主控台改會造成漂移。'}]},
+    {type:'pick',name:'看狀態和情境',desc:'判斷狀態的意思，或該用哪一種做法（7 題）',count:7,label:'情境',ask:'選一個',cols:2,pool:[
+      {s:'變更集裡 PhotoBucket 的 Replacement 是 False，代表什麼？',o:['不會砍掉重建，只是改設定','桶子會被刪掉','變更集失敗了','要手動改'],a:0,w:'Replacement True 才會砍掉重建，有資料的資源要特別小心。'},
+      {s:'偵測漂移的結果是 DRIFTED，代表什麼？',o:['實際的設定跟範本不一樣，有人手動改過','堆疊建置失敗','範本有語法錯誤','正在更新中'],a:0,w:'漂移就是範本和實際對不上；改回來再偵測一次會變 IN_SYNC。'},
+      {s:'有人在主控台把 S3 版本控制改成暫停，要怎麼知道是哪個屬性不一樣？',o:['偵測堆疊漂移，點進去看預期值和目前值','看 CloudWatch 的 CPU','重新建立堆疊','看 S3 的檔案數量'],a:0,w:'漂移結果會列出屬性、預期值、目前值和變更類型（NOT_EQUAL）。'},
+      {s:'刪除堆疊時要特別注意什麼？',o:['堆疊裡的資源會一起被刪掉','只會刪範本','什麼都不會刪','只刪 IAM 角色'],a:0,w:'刪堆疊會把資源一起刪掉。有資料的 S3 或資料庫，要先確認或設定刪除時保留。'},
+      {s:'要讓 dev 和 prod 用同一份範本，只差在主機規格',o:['用 Parameters 傳不同的值','複製兩份範本各改各的','建好之後手動改','改用主控台建'],a:0,w:'同一份範本、不同參數，就能建出規格不同但結構一樣的環境。'},
+      {s:'資源被誤刪，想用範本重建，範本卻要從 GitHub 下載東西，結果沒辦法直接重建',o:['範本要能隨時拿來重建，平常就要真的重建一次測試','這是正常的，只能手動做','改用漂移偵測','把範本刪掉'],a:0,w:'這是暖身賽的教訓：範本要不依賴外部下載，平常就要測重建。'},
+      {s:'變更集執行失敗，失敗行為是「回復所有堆疊資源」，會怎樣？',o:['自動退回更新前的樣子','資源停在一半','整個堆疊被刪掉','什麼都不會發生'],a:0,w:'更新失敗會自動 rollback，不會停在一半壞掉的狀態。'},
+      {s:'範本裡 VpcId: !Ref AppVPC 的 !Ref 是做什麼？',o:['拿另一個資源的 ID，把資源接起來','註解','把 VPC 刪掉','輸出到外面'],a:0,w:'子網路要知道自己屬於哪個 VPC，就用 !Ref 指過去。'}
+    ]}
+  ]});
+</script></body></html>

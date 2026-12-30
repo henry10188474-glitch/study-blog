@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kubernetes 小遊戲</title></head>
+<body><div id="game"></div><script src="game-engine.js"></script><script>
+runGame({
+  title:'Kubernetes 小遊戲', heading:'Kubernetes 的元件和物件',
+  rounds:[
+    {type:'order',name:'kubectl apply 之後',desc:'照順序點出一個 Pod 被開起來的過程',cols:3,items:[
+      {name:'kubectl apply -f deploy.yaml 之後發生什麼事',hint:'從我下指令開始',path:['kubectl','kube-apiserver','etcd 存期望狀態','scheduler 選節點','kubelet 開容器','Pod 跑起來'],trap:['kube-proxy','Docker Hub'],
+       why:'所有請求都先到 apiserver，期望狀態存進 etcd，scheduler 決定放哪台，那台的 kubelet 開容器。'}]},
+    {type:'pick',name:'這是誰的工作',desc:'看描述選出是哪個元件或物件（10 題）',count:10,label:'描述',ask:'這是哪一個？',cols:2,pool:[
+      {s:'所有操作都要經過它，kubectl 也是在跟它講話',o:['kube-apiserver','kubelet','etcd','Service'],a:0,w:'apiserver 是叢集所有請求的入口。'},
+      {s:'存整個叢集的狀態和設定，壞了叢集就失憶',o:['etcd','kube-scheduler','ConfigMap','Namespace'],a:0,w:'etcd 是鍵值資料庫，一定要備份。'},
+      {s:'新的 Pod 要放哪一台節點，由它決定',o:['kube-scheduler','kube-controller-manager','kubelet','kube-proxy'],a:0,w:'scheduler 看哪台還有空間。'},
+      {s:'一直比對現在的狀態和期望的狀態，不一樣就修',o:['kube-controller-manager','etcd','kubectl','Ingress'],a:0,w:'這就是調和迴圈。'},
+      {s:'每台節點上的管家，接到指示就開容器、回報狀態',o:['kubelet','kube-apiserver','Deployment','Secret'],a:0,w:'kubelet 透過 containerd 這類執行環境開容器。'},
+      {s:'Kubernetes 最小的單位，裡面跑一個或幾個容器',o:['Pod','Node','Deployment','Service'],a:0,w:'Pod 會被重建，IP 也會變，所以不要直接記 Pod 的 IP。'},
+      {s:'管理「要有幾個 Pod」，掛了會補、更新時一個一個換',o:['Deployment','Service','ConfigMap','Namespace'],a:0,w:'Deployment 負責 replicas、滾動更新和回到上一版。'},
+      {s:'給一組 Pod 一個固定的名字和入口，自動分流',o:['Service','Deployment','PersistentVolume','kubelet'],a:0,w:'Pod 的 IP 會變，Service 的名字不會。'},
+      {s:'放一般的設定，例如網站的環境變數',o:['ConfigMap','Secret','etcd','Ingress'],a:0,w:'設定跟映像檔分開，改設定不用重建映像檔。'},
+      {s:'放密碼、金鑰這類敏感資料',o:['Secret','ConfigMap','Service','Label'],a:0,w:'Secret 預設只是 base64 編碼不是加密，權限還是要管好。'},
+      {s:'把叢集分成好幾區，例如 dev 和 prod 分開',o:['Namespace','Node','Pod','Volume'],a:0,w:'刪掉命名空間，裡面所有的資源也會一起刪掉，要小心。'},
+      {s:'Pod 跑起來了但還沒準備好，先不要把流量送過來',o:['readinessProbe（就緒探針）','livenessProbe（存活探針）','replicas','Label'],a:0,w:'就緒探針沒過，Service 不會把流量送給它；存活探針沒過才會重開。'}
+    ]}
+  ]});
+</script></body></html>

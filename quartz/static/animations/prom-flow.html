@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prometheus 告警的三種狀態｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'Prometheus 告警：INACTIVE → PENDING → FIRING', viewBox:[820,360],
+  nodes:[
+    {id:'web',x:100,y:120,w:130,label:'cxcxc-web',sub:'nginx 網站',color:'green',d:'被監控的 nginx 網站。'},
+    {id:'exp',x:300,y:120,w:150,label:'nginx-exporter',sub:'nginx_up = 1',color:'green',d:'去讀網站的狀態頁，把狀態變成 Prometheus 看得懂的數字。讀不到就回報 nginx_up = 0。'},
+    {id:'pr',x:510,y:120,w:140,label:'Prometheus',sub:'每 5 秒抓一次',color:'orange',d:'定時去 exporter 抓數字存起來，再拿告警規則來比對。'},
+    {id:'rule',x:710,y:120,w:150,label:'CxcxcWebDown',sub:'INACTIVE',color:'green',d:'告警規則：expr: nginx_up == 0，for: 30s。條件要持續 30 秒才正式告警。'},
+    {id:'tm',x:710,y:240,w:150,label:'for: 30s',sub:'計時中',color:'orange',d:'避免一閃就喊：條件要持續 30 秒。'},
+    {id:'you',x:510,y:300,w:150,label:'值班的人',sub:'收到告警',color:'purple',d:'告警喊了還是要有人處理，網站不會自己回來。'}
+  ],
+  lines:[{from:'web',to:'exp',arrow:true},{from:'exp',to:'pr',arrow:true},{from:'pr',to:'rule',arrow:true},{from:'rule',to:'tm',dash:true},{from:'rule',to:'you',arrow:true,dash:true,color:'red',showOn:['you']}],
+  stepMs:3600,
+  scenarios:[
+    {name:'網站掛掉到恢復',intro:'監控 3-1 的流程：故意把網站停掉，看告警怎麼從 INACTIVE 走到 FIRING。',base:{tm:{hidden:true},you:{hidden:true}},steps:[
+      {at:'pr',tok:'nginx_up=1',x:'平常網站正常，exporter 回報 nginx_up = 1，Prometheus 每 5 秒抓一次。規則條件沒成立：INACTIVE。'},
+      {at:'web',tok:'停掉',bad:true,t:'docker compose stop cxcxc-web',x:'故意把網站停掉。',set:{web:{color:'red',sub:'停掉了'}}},
+      {at:'exp',tok:'0',x:'exporter 讀不到狀態頁，nginx_up 變成 0。',set:{exp:{sub:'nginx_up = 0',color:'red'}}},
+      {at:'rule',tok:'PENDING',x:'條件 nginx_up == 0 成立了，但還要等滿 30 秒，先變成橘色的 PENDING。',set:{rule:{sub:'PENDING',color:'orange'},tm:{hidden:false,sub:'等滿 30 秒'}}},
+      {at:'rule',tok:'FIRING',bad:true,x:'持續 30 秒都沒好，變成紅色的 FIRING，正式告警。',set:{rule:{sub:'FIRING',color:'red'},tm:{sub:'滿 30 秒了',color:'red'}}},
+      {at:'you',tok:'告警',x:'告警送到人手上，summary 要寫清楚發生什麼事，收到的人才看得懂。',set:{you:{hidden:false}}},
+      {at:'web',tok:'救回來',t:'docker compose start cxcxc-web',x:'把網站開回來。',set:{web:{color:'green',sub:'恢復了'}}},
+      {at:'rule',tok:'INACTIVE',x:'nginx_up 回到 1，條件不成立，告警自己退回 INACTIVE。',set:{exp:{sub:'nginx_up = 1',color:'green'},rule:{sub:'INACTIVE',color:'green'},tm:{hidden:true}}}]},
+    {name:'流量暴增',intro:'監控 3-2：規則改成每秒請求數超過 5，持續 30 秒就告警。',base:{tm:{hidden:true},you:{hidden:true},rule:{label:'CxcxcTrafficSpike',sub:'INACTIVE',color:'green'},exp:{sub:'每秒 0.2 個請求'}},steps:[
+      {at:'pr',tok:'rate',x:'規則：rate(nginx_http_requests_total[1m]) > 5。rate 算的是最近 1 分鐘平均每秒幾個請求。'},
+      {at:'web',tok:'while 迴圈',t:'用 while 迴圈一直打網站',x:'用 while 迴圈製造大量請求。',set:{web:{color:'orange',sub:'被一直打'}}},
+      {at:'exp',tok:'87/秒',x:'每秒請求數衝到 87 個，超過 5。',set:{exp:{sub:'每秒 87 個請求',color:'red'}}},
+      {at:'rule',tok:'PENDING',x:'條件成立，先 PENDING，等 30 秒。',set:{rule:{sub:'PENDING',color:'orange'},tm:{hidden:false,sub:'等滿 30 秒'}}},
+      {at:'rule',tok:'FIRING',bad:true,x:'流量持續太高，FIRING。',set:{rule:{sub:'FIRING',color:'red'},tm:{sub:'滿 30 秒了',color:'red'}}},
+      {at:'rule',tok:'回落',x:'停掉迴圈，rate 慢慢降回來，告警退回 INACTIVE。rate 看的是 1 分鐘平均，所以不會瞬間歸零。',set:{web:{color:'green',sub:'恢復正常'},exp:{sub:'每秒 0.2 個請求',color:'green'},rule:{sub:'INACTIVE',color:'green'},tm:{hidden:true}}}]}
+  ]
+});
+</script></body></html>

@@ -13,6 +13,12 @@ draft: false
 > [!abstract] 這篇在做什麼
 > 堆疊建好之後要改設定，不能直接更新就算了，要先看清楚會改到什麼。這篇先用變更集幫 S3 開版本控制，再故意到 S3 主控台手動把版本控制關掉，看 CloudFormation 能不能發現實際設定跟範本不一樣，最後改回來讓它恢復一致。對照 CloudFormation 講義的單元二（動作 6～10）。
 
+## 先看動畫：變更集和漂移
+
+兩個情境：用變更集打開 S3 版本控制、有人手動改設定被漂移偵測抓到。
+
+<iframe src="../../static/animations/cfn-flow.html" width="100%" height="600" style="border:0;border-radius:8px" loading="lazy" title="CloudFormation 變更集和漂移互動動畫"></iframe>
+
 ## 一、範本改了哪裡
 
 新範本 `v1_versioning.yaml` 只比單元一多了 S3 的這兩行：

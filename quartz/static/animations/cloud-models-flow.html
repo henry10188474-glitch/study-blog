@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IaaS、PaaS、SaaS 誰管什麼｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+const ROWS=['應用程式','資料','執行環境','中介軟體','作業系統','虛擬化','伺服器','儲存','網路'];
+const COLS=[['自建機房','從麵團開始做披薩',9],['IaaS','買冷凍披薩回家烤',4],['PaaS','叫外送',7],['SaaS','去餐廳吃',9]]; // 第三個數字：從下往上有幾層是廠商管
+const nodes=[];
+COLS.forEach(([c,m,v],ci)=>{ const x=115+ci*197;
+  nodes.push({id:`h${ci}`,x,y:38,w:170,h:44,label:c,sub:m,color:'gray',d:`${c}：${m}`});
+  ROWS.forEach((r,ri)=>nodes.push({id:`c${ci}_${ri}`,x,y:86+ri*36,w:170,h:30,label:r,color:'gray',d:`${c} 的「${r}」`}));
+});
+const reveal=(ci)=>{ const v=COLS[ci][2], o={[`h${ci}`]:{hidden:false,color:'purple'}};
+  ROWS.forEach((r,ri)=>{ const vendor = ci===0 ? false : (ri >= ROWS.length-v) && !(ci===3 && r==='資料');
+    o[`c${ci}_${ri}`]={hidden:false,color:vendor?'gray':'blue',sub:''}; }); return o; };
+const hideAll=Object.fromEntries(nodes.map(n=>[n.id,{hidden:true}]));
+runAnim({
+  title:'自建、IaaS、PaaS、SaaS 誰管什麼', viewBox:[820,420], hint:'藍色是你自己要管的，灰色是雲端廠商幫你管的。按播放一欄一欄看。',
+  nodes,
+  scenarios:[{name:'四種服務模式',base:hideAll,steps:[
+    {at:'h0',tok:'全部自己來',x:'自建機房：從網路、硬體到程式，全部都是你自己的，壞了也是自己修。',set:reveal(0)},
+    {at:'h1',tok:'IaaS',x:'IaaS（例如 EC2）：廠商管機房、硬體、網路、虛擬化。作業系統以上還是你的，打修補、裝軟體都要自己來。',set:reveal(1)},
+    {at:'h2',tok:'PaaS',x:'PaaS（例如 Elastic Beanstalk）：作業系統和執行環境也交給廠商，你只要管程式和資料。',set:reveal(2)},
+    {at:'h3',tok:'SaaS',x:'SaaS（例如 Gmail）：幾乎全部交給廠商，你只管自己的帳號和資料。',set:reveal(3)},
+    {at:'h3',tok:'資料永遠是你的',x:'不管哪一種，「資料」都是你自己的責任：誰能看、有沒有備份、密碼設多強。這就是責任分擔模型。',hi:['c0_1','c1_1','c2_1','c3_1']}]}]
+});
+</script></body></html>

@@ -170,6 +170,12 @@ spec:
 | CrashLoopBackOff | 容器一開就掛，一直重開 | `kubectl logs` 看程式錯誤 |
 | ImagePullBackOff | 映像檔抓不下來 | 名稱或標籤打錯？私有倉庫沒給權限？ |
 
+## 小遊戲：Kubernetes 的元件和物件
+
+第一關排出 kubectl apply 之後的流程，第二關看描述選出是哪個元件或物件。
+
+<iframe src="../../static/animations/k8s-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Kubernetes 小遊戲"></iframe>
+
 ## 相關筆記
 
 - [[K8s 2 Kubernetes 入門，架構和為什麼需要它]]

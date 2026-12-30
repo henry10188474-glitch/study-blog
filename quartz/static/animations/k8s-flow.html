@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kubernetes 怎麼開 Pod、怎麼自我修復｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+const pod=(id,x,y,extra)=>Object.assign({id,x,y,w:96,h:36,label:'Pod',sub:'nginx',color:'teal',d:'Pod 是 Kubernetes 最小的單位，裡面跑一個（或幾個）容器。'},extra||{});
+runAnim({
+  title:'Kubernetes 叢集：開 Pod 和自我修復', viewBox:[820,450],
+  areas:[{x:160,y:20,w:640,h:150,label:'控制平面（大腦）',color:'purple',fade:.3},{x:160,y:200,w:310,h:235,label:'工作節點 1',color:'teal',fade:.25},{x:490,y:200,w:310,h:235,label:'工作節點 2',color:'teal',fade:.25}],
+  nodes:[
+    {id:'kc',x:75,y:95,w:110,label:'kubectl',sub:'我下指令',color:'gray',d:'我下指令的地方。kubectl 其實是在跟 kube-apiserver 講話。'},
+    {id:'api',x:255,y:105,w:150,label:'kube-apiserver',sub:'所有請求的入口',color:'purple',d:'所有操作都要經過它。'},
+    {id:'etcd',x:410,y:105,w:110,shape:'db',label:'etcd',sub:'存叢集狀態',color:'purple',d:'鍵值資料庫，存整個叢集的狀態和設定。壞了叢集就失憶，一定要備份。'},
+    {id:'sch',x:560,y:105,w:130,label:'scheduler',sub:'決定放哪台',color:'purple',d:'新的 Pod 要放哪一台節點，看哪台還有空間。'},
+    {id:'cm',x:710,y:105,w:150,label:'controller-manager',sub:'一直比對、修正',color:'purple',d:'跑調和迴圈：一直比對「現在的狀態」和「期望的狀態」，不一樣就修。'},
+    {id:'k1',x:315,y:250,w:120,label:'kubelet',sub:'節點 1 的管家',color:'teal',d:'每台節點上的管家，接到指示就開容器，並回報狀態。'},
+    {id:'k2',x:645,y:250,w:120,label:'kubelet',sub:'節點 2 的管家',color:'teal',d:'每台節點上的管家，接到指示就開容器，並回報狀態。'},
+    pod('p1',240,330),pod('p2',390,330),pod('p3',570,330),pod('p4',720,330,{sub:'新開的'}),pod('p5',315,395,{sub:'搬過來的'})
+  ],
+  lines:[{from:'kc',to:'api',arrow:true},{from:'api',to:'etcd'},{from:'etcd',to:'sch'},{from:'sch',to:'cm'},
+    {from:'api',to:'k1',d:'M255,128 C255,190 315,190 315,227',arrow:true,dash:true},{from:'api',to:'k2',d:'M300,128 C400,200 645,170 645,227',arrow:true,dash:true}],
+  scenarios:[
+    {name:'① 開 3 個 Pod',intro:'寫一份 YAML：replicas: 3，意思是「nginx 隨時要有 3 個在跑」。',base:{p1:{hidden:true},p2:{hidden:true},p3:{hidden:true},p4:{hidden:true},p5:{hidden:true}},steps:[
+      {at:'kc',tok:'apply',t:'kubectl apply -f deploy.yaml',x:'把 YAML 交出去。你講的是「我要的狀態」，不是「幫我開一個容器」。'},
+      {at:'api',tok:'YAML',x:'kubectl 把 YAML 送給 kube-apiserver，所有請求都從這裡進來。'},
+      {at:'etcd',tok:'存起來',x:'期望狀態（replicas: 3）存進 etcd。'},
+      {at:'sch',tok:'排位置',x:'scheduler 看哪台節點有空間：2 個放節點 1，1 個放節點 2。'},
+      {at:'k1',tok:'開 2 個',x:'節點 1 的 kubelet 接到指示，透過 containerd 開兩個 Pod。',set:{p1:{hidden:false},p2:{hidden:false}}},
+      {at:'k2',tok:'開 1 個',x:'節點 2 的 kubelet 開第三個。',set:{p3:{hidden:false}}},
+      {at:'cm',tok:'3 = 3',x:'controller 一直比對：期望 3 個，現在 3 個，不用動。這個一直檢查的動作叫調和迴圈。'}]},
+    {name:'② Pod 掛掉，自己補回來',base:{p4:{hidden:true},p5:{hidden:true}},steps:[
+      {at:'p2',tok:'當掉',bad:true,x:'節點 1 上的一個 Pod 當掉了。只用 Docker 的話，要有人發現、手動重開。',set:{p2:{color:'red',sub:'當掉'}}},
+      {at:'k1',tok:'回報',x:'kubelet 回報：這個 Pod 不在了。',set:{p2:{hidden:true}}},
+      {at:'cm',tok:'3 ≠ 2',x:'controller 發現：期望 3 個，現在只有 2 個，差 1 個。'},
+      {at:'sch',tok:'排位置',x:'scheduler 幫新的 Pod 找位置：這次放節點 2。'},
+      {at:'p4',tok:'新的',x:'節點 2 開了一個新的 Pod，又回到 3 個。整個過程沒有人動手，這就是自我修復。',set:{p4:{hidden:false,color:'green'}}}]},
+    {name:'③ 整台節點掛掉',base:{p4:{hidden:true},p5:{hidden:true}},steps:[
+      {at:'k2',tok:'沒回報',bad:true,x:'節點 2 整台當機，kubelet 一直沒有回報。',set:{k2:{color:'red',sub:'沒有回應'},p3:{color:'red',sub:'跟著不見'}}},
+      {at:'cm',tok:'3 ≠ 2',x:'controller 判斷節點 2 上的 Pod 都不能用了，現在只剩 2 個。'},
+      {at:'sch',tok:'排位置',x:'scheduler 只能選還活著的節點 1。'},
+      {at:'p5',tok:'搬過來',x:'節點 1 再開一個 Pod，又回到 3 個。所以正式環境至少要兩台以上的節點，一台掛了服務還在。',set:{p3:{hidden:true},p5:{hidden:false,color:'green'}}}]}
+  ]
+});
+</script></body></html>

@@ -25,6 +25,12 @@ draft: false
 > [!note] 說明
 > 這節的指令是在雲端的同一個儲存庫副本執行的，終端機截圖的提示字是 `henry@雲端 ~/network-notes`（儲存庫當時的名字，現在叫 study-blog），指令跟在自己電腦 PowerShell 打的一樣。網頁部分是在 GitHub 上操作的截圖。
 
+## 先看動畫：整個流程一次看完
+
+第一個情境是這篇的流程（開 branch → commit → push → PR → 合併），第二個情境是下一節 6-2 會遇到的合併衝突。
+
+<iframe src="../../static/animations/git-flow.html" width="100%" height="600" style="border:0;border-radius:8px" loading="lazy" title="Git 分支、PR 和合併衝突互動動畫"></iframe>
+
 ## 一、開一條自己的 branch（動作 61）
 
 ```powershell
@@ -210,6 +216,12 @@ git log --oneline --graph -5
 - PR 是合併前的檢查站：先看 Files changed，確認沒問題再合併。
 - 網頁合併會用帳號的 email 當作者，不想公開私人信箱要先設定 Keep my email addresses private。
 - branch 用完就刪：遠端在 PR 頁按 Delete branch，本機用 git branch -d 加 git fetch --prune。
+
+## 小遊戲：用 branch 安全地改文章
+
+第一關照順序走一次 PR 流程，第二關看情境選 Git 指令。
+
+<iframe src="../../static/animations/git-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Git 分支和 PR 小遊戲"></iframe>
 
 %% AI 管理區：開始 %%
 ## 系列導覽
