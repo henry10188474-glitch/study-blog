@@ -13,7 +13,7 @@
   button:hover{border-color:var(--accent)} button:active{transform:scale(.97)} button:disabled{opacity:.45;cursor:default}
   button.primary{background:var(--accent);color:#fff;border-color:var(--accent);padding:10px 22px;font-weight:700}
   .brief{display:flex;gap:14px;align-items:flex-start;background:var(--chip);border-radius:12px;padding:14px;margin:4px 0 12px}
-  .brief .ava{font-size:40px;line-height:1} .brief b{display:block;margin-bottom:4px} .brief p{margin:0;line-height:1.75}
+  .brief .ava{font-size:40px;line-height:1} .brief>div>b:first-child{display:block;margin-bottom:4px} .brief p{margin:0;line-height:1.75}
   .center{text-align:center} .muted{color:var(--sub);font-size:13px}
   .rule{background:var(--gold-bg);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;line-height:1.7;margin:8px 0}
   .fb{margin-top:10px;padding:10px 12px;border-radius:10px;line-height:1.7;display:none}

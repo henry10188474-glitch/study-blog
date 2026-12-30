@@ -18,7 +18,7 @@ draft: false
 
 最上面的「🧭 照課程看」可以選 AWS 實作、CloudFormation、RDS 實作或暖身賽，一章一章看每一章用到了哪些服務：橘色是這一章用到的，虛線框是前面已經用過的，也可以按自動播放。
 
-想用遊戲複習整個 AWS（猜服務、走請求的路、限時搶答、幫客戶挑架構），玩 [[雲端 2 AWS 常用服務整理|雲端 2]] 最後的「AWS 架構師之路」。
+想用遊戲複習整個 AWS，[[雲端 2 AWS 常用服務整理|雲端 2]] 最後有四個分開的遊戲：猜猜我是誰、請求的旅程、這件事交給誰、架構師接案。
 
 <iframe src="../../../static/animations/aws-map.html" width="100%" height="1000" style="border:0;border-radius:8px" loading="lazy" title="AWS 全景架構圖"></iframe>
 

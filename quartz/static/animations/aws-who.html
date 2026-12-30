@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AWS 小遊戲</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+const MODE='who';
+const DATA={"SV": [{"id": "route53", "name": "Route 53", "zh": "DNS 服務", "color": "#8C4FFF", "ic": "R53", "one": "把網址翻成 IP，也能依地區、延遲或健康狀態把人導到不同的地方。"}, {"id": "cloudfront", "name": "CloudFront", "zh": "CDN 內容傳遞", "color": "#8C4FFF", "ic": "CF", "one": "把網頁和圖片快取在全世界的節點，離使用者最近的節點直接回應。"}, {"id": "vpc", "name": "VPC", "zh": "自己的私有網路", "color": "#8C4FFF", "ic": "VPC", "one": "在 AWS 上圈出一塊自己的網路，切成公有和私有子網路，用路由表、NACL、Security Group 管流量。"}, {"id": "alb", "name": "ELB（ALB）", "zh": "負載平衡器", "color": "#8C4FFF", "ic": "ELB", "one": "放在公有子網路，把請求分給兩個可用區的主機，會做健康檢查，壞掉的就不送。"}, {"id": "nat", "name": "NAT Gateway", "zh": "私有主機連外", "color": "#8C4FFF", "ic": "NAT", "one": "放在公有子網路，讓私有子網路的主機能連出去（例如下載更新），外面連不進來。"}, {"id": "endpoint", "name": "VPC Endpoint", "zh": "不出 VPC 連 S3", "color": "#8C4FFF", "ic": "VPCE", "one": "讓 VPC 裡的主機走 AWS 內部連到 S3，不經過網際網路、也不用繞 NAT。"}, {"id": "sg", "name": "Security Group", "zh": "主機的防火牆", "color": "#DD344C", "ic": "SG", "one": "掛在主機網卡上的防火牆，有狀態、只能寫允許；NACL 管整個子網路，無狀態、可以寫拒絕。"}, {"id": "asg", "name": "Auto Scaling", "zh": "自動調整主機數量", "color": "#ED7100", "ic": "AS", "one": "照指標自動加開或關掉主機：流量大多開幾台，流量小關掉省錢，壞掉的也會換新的。"}, {"id": "ec2", "name": "EC2", "zh": "虛擬主機", "color": "#ED7100", "ic": "EC2", "one": "雲端上的一台電腦，由 AMI、執行個體類型、EBS 硬碟、網卡組成，開機可以跑 User Data。"}, {"id": "ebs", "name": "EBS", "zh": "主機的硬碟", "color": "#7AA116", "ic": "EBS", "one": "掛在 EC2 上的硬碟，跟主機在同一個可用區；主機刪掉，硬碟可以留下來接到新主機。"}, {"id": "ecs", "name": "ECS／EKS", "zh": "容器服務", "color": "#ED7100", "ic": "ECS", "one": "幫你排程、管理很多個容器；ECS 是 AWS 自己的，EKS 是代管的 Kubernetes。"}, {"id": "ecr", "name": "ECR", "zh": "映像檔倉庫", "color": "#ED7100", "ic": "ECR", "one": "AWS 的 Docker 映像檔倉庫，跟 Docker Hub 一樣 push、pull，權限用 IAM 管。"}, {"id": "lambda", "name": "Lambda", "zh": "不用管主機的函式", "color": "#ED7100", "ic": "λ", "one": "只寫一段程式，有事件才執行，照執行時間收費，不用開主機。"}, {"id": "s3", "name": "S3", "zh": "物件儲存", "color": "#7AA116", "ic": "S3", "one": "放檔案的地方，在 VPC 外面，靠 IAM 和桶子政策管誰能讀寫，可以開版本控制。"}, {"id": "rds", "name": "RDS", "zh": "代管的資料庫", "color": "#C925D1", "ic": "RDS", "one": "AWS 幫你顧的資料庫，備份、修補、Multi-AZ 交給 AWS，SQL 一樣自己寫。"}, {"id": "iam", "name": "IAM", "zh": "帳號和權限", "color": "#DD344C", "ic": "IAM", "one": "決定「誰可以對哪個資源做什麼」，使用者、群組、角色都靠政策給權限。"}, {"id": "secrets", "name": "Secrets Manager", "zh": "密碼保險箱", "color": "#DD344C", "ic": "SM", "one": "把資料庫密碼、金鑰加密存起來，程式用 IAM 權限去拿，可以自動輪換。"}, {"id": "cloudwatch", "name": "CloudWatch", "zh": "監控和警報", "color": "#E7157B", "ic": "CW", "one": "收集指標和日誌，超過門檻就響警報，也能叫 Auto Scaling 加減主機。"}, {"id": "sns", "name": "SNS", "zh": "通知服務", "color": "#E7157B", "ic": "SNS", "one": "建一個主題，有事發布到主題，訂閱的人（Email、簡訊、Lambda）都會收到。"}, {"id": "cloudtrail", "name": "CloudTrail", "zh": "操作紀錄", "color": "#E7157B", "ic": "CT", "one": "記錄每一次 API 操作：誰、幾點、從哪裡、對哪個資源做了什麼。"}, {"id": "config", "name": "AWS Config", "zh": "設定紀錄和合規", "color": "#E7157B", "ic": "CFG", "one": "記錄資源設定怎麼變化，用規則檢查合不合規定，不合規就通知。"}, {"id": "ssm", "name": "Systems Manager", "zh": "不用 SSH 管主機", "color": "#E7157B", "ic": "SSM", "one": "Session Manager 不開 22 埠也能進主機，Run Command 一次對很多台下指令。"}, {"id": "cfn", "name": "CloudFormation", "zh": "用範本建資源", "color": "#2E73B8", "ic": "CFN", "one": "把 VPC、S3、EC2 寫成 YAML 範本，一次建成堆疊；改設定用變更集。"}, {"id": "budgets", "name": "AWS Budgets", "zh": "預算和帳單警示", "color": "#7AA116", "ic": "$", "one": "設定每個月想花多少錢，快超過就寄信，免得忘了關機收到帳單。"}], "POS": [{"k": "route53", "id": "route53", "x": 300, "y": 62, "t": "Route 53", "small": false}, {"k": "cloudfront", "id": "cloudfront", "x": 470, "y": 62, "t": "CloudFront", "small": false}, {"k": "iam", "id": "iam", "x": 640, "y": 62, "t": "IAM", "small": false}, {"k": "budgets", "id": "budgets", "x": 810, "y": 62, "t": "Budgets", "small": false}, {"k": "igw", "id": "vpc", "x": 440, "y": 140, "t": "IGW", "small": true}, {"k": "vpcnode", "id": "vpc", "x": 262, "y": 152, "t": "VPC", "small": true}, {"k": "asg", "id": "asg", "x": 585, "y": 262, "t": "Auto Scaling", "small": true}, {"k": "alb", "id": "alb", "x": 440, "y": 222, "t": "ALB", "small": false}, {"k": "nat", "id": "nat", "x": 615, "y": 222, "t": "NAT Gateway", "small": false}, {"k": "ec2a", "id": "ec2", "x": 305, "y": 300, "t": "EC2", "small": false}, {"k": "ebs", "id": "ebs", "x": 404, "y": 300, "t": "EBS", "small": true}, {"k": "ec2b", "id": "ec2", "x": 560, "y": 300, "t": "EC2", "small": false}, {"k": "ecsa", "id": "ecs", "x": 305, "y": 415, "t": "ECS 容器", "small": false}, {"k": "ecsb", "id": "ecs", "x": 560, "y": 415, "t": "ECS 容器", "small": false}, {"k": "sgnode", "id": "sg", "x": 432, "y": 470, "t": "Security Group", "small": false}, {"k": "rdsa", "id": "rds", "x": 305, "y": 540, "t": "RDS 主要", "small": false}, {"k": "rdsb", "id": "rds", "x": 560, "y": 540, "t": "RDS 備用", "small": false}, {"k": "endpoint", "id": "endpoint", "x": 640, "y": 470, "t": "Endpoint", "small": false}, {"k": "s3", "id": "s3", "x": 790, "y": 190, "t": "S3", "small": false}, {"k": "ecr", "id": "ecr", "x": 790, "y": 255, "t": "ECR", "small": false}, {"k": "lambda", "id": "lambda", "x": 790, "y": 320, "t": "Lambda", "small": false}, {"k": "secrets", "id": "secrets", "x": 790, "y": 385, "t": "Secrets Mgr", "small": false}, {"k": "cfn", "id": "cfn", "x": 790, "y": 450, "t": "CloudFormation", "small": false}, {"k": "cloudwatch", "id": "cloudwatch", "x": 935, "y": 190, "t": "CloudWatch", "small": false}, {"k": "sns", "id": "sns", "x": 935, "y": 255, "t": "SNS", "small": false}, {"k": "cloudtrail", "id": "cloudtrail", "x": 935, "y": 320, "t": "CloudTrail", "small": false}, {"k": "config", "id": "config", "x": 935, "y": 385, "t": "Config", "small": false}, {"k": "ssm", "id": "ssm", "x": 935, "y": 450, "t": "Systems Mgr", "small": false}], "EXT": [{"k": "user", "x": 85, "y": 62, "t": "👤 使用者"}, {"k": "dev", "x": 85, "y": 470, "t": "🧑‍💻 開發者"}, {"k": "gha", "x": 85, "y": 560, "t": "GitHub Actions"}]};
+// AWS 架構師之路：四章四種玩法，複習 AWS 每個服務的作用、請求怎麼走、怎麼組架構
+const CSS=`
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:420px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{border:1.5px solid var(--line);border-radius:9px;padding:5px 4px;font-size:12px;cursor:pointer;background:var(--card);display:flex;align-items:center;gap:5px;min-height:38px;line-height:1.2;transition:transform .1s}
+.tile:hover{border-color:var(--accent)} .tile:active{transform:scale(.96)}
+.tile i{font-style:normal;color:#fff;font-weight:800;font-size:9.5px;border-radius:4px;padding:3px 3px;min-width:26px;text-align:center;flex-shrink:0}
+.tile.bad{background:var(--bad-bg);border-color:var(--bad);animation:ksh .35s}.tile.ok{background:var(--ok-bg);border-color:var(--ok)}.tile.off{opacity:.3;pointer-events:none}
+.clues{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.clue{background:var(--chip);border-radius:9px;padding:7px 12px;line-height:1.6;animation:cfade .4s}
+@keyframes cfade{from{opacity:0;transform:translateY(-4px)}}
+.clue b{color:var(--gold);margin-right:6px}
+.clue.hide{background:repeating-linear-gradient(45deg,var(--chip) 0 8px,var(--card) 8px 16px);color:var(--sub);text-align:center}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pot{font-weight:800;color:var(--gold)}
+.map{width:100%;height:auto;display:block;background:var(--chip);border-radius:12px;margin-top:6px}
+.map .nd{cursor:pointer}.map .nd rect.c{fill:var(--card);stroke:var(--line);stroke-width:1.5;transition:stroke .2s,fill .2s}
+.map .nd:hover rect.c{stroke:var(--accent);stroke-width:2.5}
+.map .nd.cur rect.c{stroke:#ED7100;stroke-width:3.5;fill:var(--gold-bg)}
+.map .nd.ok rect.c{stroke:var(--ok);stroke-width:3;fill:var(--ok-bg)}
+.map .nd.bad rect.c{stroke:var(--bad);stroke-width:3;fill:var(--bad-bg)}
+.map text{pointer-events:none}.map .lb{font-size:13px;font-weight:700;fill:var(--text)}.map .ic{font-size:10px;font-weight:800;fill:#fff}
+.map .gl{font-size:12px;font-weight:700}
+.map .trail{fill:none;stroke:#ED7100;stroke-width:4;stroke-dasharray:9 5;animation:flow 1s linear infinite}
+@keyframes flow{from{stroke-dashoffset:28}to{stroke-dashoffset:0}}
+.note{margin-top:6px;min-height:24px;font-size:14px;color:var(--sub);text-align:center}
+.stmt{font-size:19px;font-weight:700;text-align:center;line-height:1.6;min-height:64px;display:flex;align-items:center;justify-content:center;padding:6px}
+.tbar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--ok);transition:width .2s linear}
+.tbar i.warn{background:var(--gold)}.tbar i.hot{background:var(--bad)}
+.combo{color:var(--gold);font-weight:800}
+.req{background:var(--blue-bg);border-left:4px solid var(--blue);border-radius:8px;padding:9px 12px;line-height:1.75}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media (max-width:560px){.slots{grid-template-columns:1fr}}
+.slot{border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px}
+.slot h5{margin:0 0 6px;font-size:13.5px}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opt{font:inherit;font-size:12.5px;border:1.5px solid var(--line);border-radius:99px;padding:3px 10px;cursor:pointer;background:var(--card)}
+.opt.sel{border-color:#ED7100;background:var(--gold-bg);font-weight:700}
+.slot.ok{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}.slot.bad{border-style:solid;border-color:var(--bad);background:var(--bad-bg)}
+.slot .why{font-size:13px;margin-top:6px;line-height:1.6;display:none}.slot.ok .why,.slot.bad .why{display:block}
+.chap{display:inline-block;background:var(--purple-bg);color:var(--purple);font-weight:700;font-size:12.5px;border-radius:99px;padding:2px 10px;margin-bottom:6px}`;
+const MODES={
+ guess:{key:'aws-guess',title:'AWS 猜猜我是誰',avatar:'🔎',role:'正在認識 AWS 服務的新人',brief:'每一題是一個 AWS 服務，線索會從模糊到明顯一條一條打開。<b>越早猜中分數越高</b>，猜錯扣一顆愛心，也會告訴你點錯的那個服務是做什麼的。下面 24 個服務都可能是答案。',win:'24 個服務你都認得出來了！',lose:'有幾個服務還不熟……先到全景架構圖點一點，再回來猜。'},
+ journey:{key:'aws-journey',title:'AWS 請求的旅程',avatar:'🗺️',role:'跟著請求跑的 AWS 導遊',brief:'每一題是一個情境，橘色框是起點。在 AWS 架構圖上<b>依照順序點出經過的服務</b>，走過的路線會畫成橘色。點錯會告訴你那個服務是做什麼的，並扣一顆愛心。',win:'每一條路你都走對了，AWS 裡的請求怎麼流動你已經很清楚。',lose:'迷路了……先看一次全景架構圖上的灰色虛線（請求平常走的路），再回來。'},
+ who:{key:'aws-who',title:'AWS 這件事交給誰',avatar:'⚡',role:'被主管連珠炮追問的雲端工程師',brief:'需求一個一個跳出來，<b>每題 10 秒</b>，從下面 24 個服務裡點出負責的那一個。連續答對有加分，答錯或時間到扣一顆愛心。',win:'主管問什麼你都馬上答得出來！',lose:'被問倒了……回去看一次 AWS 常用服務整理，再回來搶答。'},
+ architect:{key:'aws-architect',title:'AWS 架構師接案',avatar:'📐',role:'剛開始接案的見習架構師',brief:'三位客戶各有需求。每一格從選項裡挑最適合的服務，<b>有時候答案是「不需要」</b>。全部選好按「交件」，選錯一格扣一顆愛心，每一格都會說明為什麼。',win:'三位客戶都很滿意，主管把下一個新專案的架構設計交給你。',lose:'客戶不太滿意……再看一次每格的說明，下次一定接得到案。'}};
+const M=MODES[MODE];
+const K=GameKit({key:M.key,title:M.title,hearts:3,css:CSS,story:{avatar:M.avatar,role:M.role,brief:M.brief,win:M.win,lose:M.lose}});
+const SV=Object.fromEntries(DATA.SV.map(s=>[s.id,s]));
+const tileHtml=s=>`<i style="background:${s.color}">${s.ic}</i><span>${s.name}</span>`;
+const CH=['一','二','三','四'];
+function chapterCard(i,title,desc,go){ return go(); K.stage(`第${CH[i]}關：${title}`);
+  K.main.innerHTML=`<div class="brief"><div class="ava">${['🔎','🗺️','⚡','📐'][i]}</div><div><b>第${CH[i]}關：${title}</b><p>${desc}</p></div></div><p class="center"><button class="primary" id="qGo">開始</button></p>`;
+  document.getElementById('qGo').onclick=go; }
+function nextBtn(label,fn){ const p=document.createElement('p'); p.className='center'; p.style.margin='12px 0 0'; p.innerHTML=`<button class="primary">${label}</button>`; p.firstChild.onclick=fn; K.main.appendChild(p); }
+function lose(){ setTimeout(()=>K.result(false,'',intro),900); }
+
+// ---------- 第一關：猜猜我是誰（線索一條一條打開） ----------
+const CLUES={route53:['跟「名字」有關','可以依地區或健康狀態，把人導到不同的伺服器','把網址翻成 IP'],cloudfront:['把東西放到離使用者很近的地方','全世界有很多節點，會先把網頁和圖片存起來','CDN 內容傳遞'],
+ vpc:['AWS 上幾乎所有東西的地基','可以切成公有子網路和私有子網路','在 AWS 上圈出一塊自己的私有網路'],alb:['放在公有子網路','會做健康檢查，壞掉的主機就不送過去','把請求分給好幾台主機'],
+ nat:['外面的人連不進來','放在公有子網路，私有子網路的主機靠它出門','讓私有主機能連網際網路'],endpoint:['不用經過網際網路，也不用繞 NAT','跟路由表合作','VPC 裡的主機走 AWS 內部連到 S3'],
+ sg:['有狀態，只能寫「允許」','掛在主機的網卡上','主機的防火牆'],asg:['常跟 CloudWatch 的指標一起用','流量大就多開，流量小就關掉','自動調整主機的數量'],
+ ec2:['可以自己選作業系統、CPU、記憶體','開機時可以跑 User Data','雲端上的一台虛擬主機'],ebs:['主機刪掉，它可以留下來接到新主機','跟主機在同一個可用區','掛在 EC2 上的硬碟'],
+ ecs:['幫你排程、管理很多個東西','有一種是代管的 Kubernetes','跑容器的服務'],ecr:['跟 Docker Hub 很像','push、pull 的權限用 IAM 管','放映像檔的倉庫'],
+ lambda:['照執行的時間收費','有事件發生才執行','不用開主機，只寫一段函式'],s3:['在 VPC 外面','可以開版本控制','放檔案的物件儲存'],
+ rds:['可以開唯讀複本、做時間點還原','備份、修補、故障切換交給 AWS','代管的關聯式資料庫'],iam:['有使用者、群組、角色','靠政策給權限','決定誰可以對哪個資源做什麼'],
+ secrets:['可以自動輪換','程式用 IAM 權限去拿','把密碼、金鑰加密存起來'],cloudwatch:['可以叫 Auto Scaling 加減主機','收集指標和日誌','監控和警報'],
+ sns:['Email、簡訊、Lambda 都能訂閱','發布到「主題」，訂閱的人都會收到','通知服務'],cloudtrail:['查事故的時候一定會用到','記下誰、幾點、從哪裡','記錄每一次 API 操作'],
+ config:['可以寫規則自動檢查','記錄資源的設定怎麼變化','設定紀錄和合規檢查'],ssm:['一次對很多台主機下指令','不用開 22 埠也能進主機','裡面有 Session Manager'],
+ cfn:['改設定可以先看變更集','一次建出一整個堆疊','把資源寫成 YAML 範本'],budgets:['跟錢有關','快超過就寄信提醒','設定每個月想花多少']};
+function ch1(){ chapterCard(0,'猜猜我是誰','每一題是一個 AWS 服務，線索會從模糊到明顯一條一條打開。<b>越早猜中分數越高</b>，猜錯扣一顆愛心。下面 24 個服務都可能是答案。',()=>{
+  const ids=K.prioritize(K.shuffle(Object.keys(CLUES)),id=>'c1:'+id).slice(0,7); let qi=0;
+  (function q(){ const id=ids[qi], cl=CLUES[id]; let open=1, done=false; K.stage(`${M.title}（${qi+1}/${ids.length}）`);
+    K.main.innerHTML=`<div class="qtop"><b>我是哪一個服務？</b><span>這題 <span class="pot" id="qPot"></span> 分</span></div><div class="clues" id="qClues"></div>
+      <p class="center" style="margin:8px 0 0"><button id="qMore">🔓 再給一條線索</button></p><div class="tiles" id="qTiles"></div><div class="fb" id="qFb"></div>`;
+    const draw=()=>{ document.getElementById('qClues').innerHTML=cl.map((c,i)=>i<open?`<div class="clue"><b>線索 ${i+1}</b>${c}</div>`:`<div class="clue hide">線索 ${i+1}（還沒打開）</div>`).join('');
+      document.getElementById('qPot').textContent=[150,100,60][open-1]; const m=document.getElementById('qMore'); m.disabled=open>=3||done; };
+    document.getElementById('qMore').onclick=()=>{ if(open<3){ open++; draw(); } };
+    DATA.SV.forEach(s=>{ const t=document.createElement('div'); t.className='tile'; t.innerHTML=tileHtml(s); t.onclick=()=>{ if(done) return;
+      const fb=document.getElementById('qFb');
+      if(s.id===id){ done=true; t.classList.add('ok'); K.good([150,100,60][open-1],t); K.cleared('c1:'+id); open=3; draw();
+        fb.className='fb ok'; fb.innerHTML=`<b>答對了，是 ${s.name}（${s.zh}）。</b>${s.one}`; nextBtn(qi+1<ids.length?'下一題':'看結算 ▶',()=>{ qi++; qi<ids.length?q():K.result(true,'',intro); }); }
+      else{ t.classList.add('bad'); setTimeout(()=>t.classList.add('off'),400); fb.className='fb bad'; fb.innerHTML=`不是 ${s.name}，它是「${s.zh}」：${s.one}`;
+        if(K.miss({id:'c1:'+id,s:`線索「${cl[0]}」`,a:SV[id].name,w:SV[id].one})) lose(); else if(open<3){ open++; draw(); } } };
+      document.getElementById('qTiles').appendChild(t); });
+    draw(); })(); }); }
+
+// ---------- 第二關：請求的旅程（在架構圖上一站一站點） ----------
+const JOURNEYS=[
+ {id:'web',s:'👤 使用者打開課程網站，看課程列表（要查資料庫）',from:'user',path:[['route53'],['cloudfront'],['igw'],['alb'],['ec2a','ec2b'],['ecsa','ecsb'],['rdsa','rdsb']],
+  notes:['Route 53 把網址翻成位址','CloudFront 沒有快取這一頁，往回原點拿','從 Internet Gateway 進到 VPC','ALB 挑一台健康的主機','送到 EC2','主機上的容器跑網站程式','容器去 RDS 查課程資料']},
+ {id:'deploy',s:'🧑‍💻 開發者把程式推上 GitHub，自動部署成新版容器',from:'dev',path:[['gha'],['ecr'],['ecsa','ecsb']],notes:['GitHub Actions 建置映像檔','推到 ECR 放好','ECS 拉新的映像檔換上新版']},
+ {id:'alarm',s:'🔥 主機 CPU 衝到 90%，要通知開發者',from:'ec2a',path:[['cloudwatch'],['sns'],['dev']],notes:['CloudWatch 收到 CPU 指標，超過門檻變警示','警報發布到 SNS 主題','訂閱的開發者收到信']},
+ {id:'scale',s:'📈 流量一直很大，要自動多開一台主機',from:'ec2a',path:[['cloudwatch'],['asg'],['ec2b']],notes:['CloudWatch 看到 CPU 一直很高','觸發 Auto Scaling 的政策','在另一個可用區多開一台 EC2']},
+ {id:'nat',s:'📦 私有子網路的容器要下載套件更新',from:'ecsb',path:[['nat'],['igw']],notes:['私有子網路的路由表把 0.0.0.0/0 交給 NAT Gateway','NAT 再從 Internet Gateway 出去，外面連不進來']},
+ {id:'s3',s:'🖼️ 容器要讀 S3 的照片，不想出網際網路',from:'ecsa',path:[['endpoint'],['s3']],notes:['路由表把 S3 的網段交給 VPC Endpoint','走 AWS 內部直接到 S3']},
+ {id:'secret',s:'🔑 容器連資料庫之前，先拿密碼',from:'ecsa',path:[['secrets'],['rdsa']],notes:['用 IAM 角色向 Secrets Manager 拿密碼','拿到密碼再連 RDS']},
+ {id:'iac',s:'📐 開發者用一份範本，一次建好整套環境',from:'dev',path:[['cfn'],['vpcnode']],notes:['上傳範本給 CloudFormation','CloudFormation 照範本建出 VPC 和裡面的資源']}];
+function drawMap(svg){ const NS='http://www.w3.org/2000/svg'; const mk=(n,a,p,t)=>{const e=document.createElementNS(NS,n);for(const k in a) if(a[k]!==''&&a[k]!==undefined) e.setAttribute(k,a[k]);p.appendChild(e);if(t!==undefined)e.textContent=t;return e;};
+  const g=mk('g',{},svg); const box=(x,y,w,h,label,c,o={})=>{ mk('rect',{x,y,width:w,height:h,rx:4,fill:o.fill||'none','fill-opacity':.08,stroke:c,'stroke-width':1.6,'stroke-dasharray':o.dash?'7 4':''},g); if(label){ mk('rect',{x,y,width:o.tw||64,height:20,fill:c},g); mk('text',{x:x+6,y:y+14,class:'gl',fill:'#fff'},g,label); } };
+  box(175,18,815,612,'AWS Cloud','#232f3e',{tw:82}); box(190,100,795,522,'區域','#00A4A6',{dash:true,tw:44}); box(200,128,490,486,'','#8C4FFF');
+  box(216,184,460,150,'公有子網路','#7AA116',{fill:'#7AA116',tw:78}); box(216,348,460,236,'私有子網路','#00A4A6',{fill:'#00A4A6',tw:78});
+  const P={};
+  DATA.EXT.forEach(e=>{ P[e.k]=e; const n=mk('g',{class:'nd','data-k':e.k},svg); mk('rect',{x:e.x-62,y:e.y-20,width:124,height:40,rx:20,class:'c'},n); mk('text',{x:e.x,y:e.y+5,'text-anchor':'middle',class:'lb'},n,e.t); });
+  DATA.POS.forEach(p=>{ P[p.k]=p; const s=SV[p.id], w=p.small?(p.t.length>4?96:70):130, h=p.small?28:40; const n=mk('g',{class:'nd','data-k':p.k},svg);
+    mk('rect',{x:p.x-w/2,y:p.y-h/2,width:w,height:h,rx:6,class:'c'},n);
+    if(!p.small){ mk('rect',{x:p.x-w/2+5,y:p.y-15,width:30,height:30,rx:4,fill:s.color},n); mk('text',{x:p.x-w/2+20,y:p.y+4,'text-anchor':'middle',class:'ic'},n,s.ic); mk('text',{x:p.x-w/2+41,y:p.y+5,class:'lb'},n,p.t); }
+    else { mk('rect',{x:p.x-w/2,y:p.y-h/2,width:5,height:h,rx:2,fill:s.color},n); mk('text',{x:p.x-w/2+9,y:p.y+5,class:'lb'},n,p.t); } });
+  return P; }
+function ch2(){ chapterCard(1,'請求的旅程','每一題是一個情境，橘色框是起點。在 AWS 架構圖上<b>依照順序點出經過的服務</b>，點錯會告訴你那個服務是做什麼的，並扣一顆愛心。',()=>{
+  const js=K.prioritize(K.shuffle(JOURNEYS),j=>'c2:'+j.id).slice(0,5); let ji=0;
+  (function one(){ const J=js[ji]; let n=0, cur=J.from, done=false; K.stage(`${M.title}（${ji+1}/${js.length}）`);
+    K.main.innerHTML=`<div class="req">${J.s}　<span class="muted">（${J.path.length} 站）</span></div><svg class="map" viewBox="0 0 1000 640" id="qMap"></svg><div class="note" id="qNote">從橘色框出發，點下一站</div><div class="fb" id="qFb"></div>`;
+    const svg=document.getElementById('qMap'); const P=drawMap(svg); const trail=document.createElementNS('http://www.w3.org/2000/svg','path'); trail.setAttribute('class','trail'); svg.insertBefore(trail,svg.children[1]); let d='';
+    const mark=()=>svg.querySelectorAll('.nd').forEach(g=>g.classList.toggle('cur',g.dataset.k===cur));
+    const line=(a,b)=>{ d+=(d?'':`M${P[a].x},${P[a].y}`)+` L${P[b].x},${P[b].y}`; trail.setAttribute('d',d); };
+    mark();
+    svg.querySelectorAll('.nd').forEach(g=>g.addEventListener('click',()=>{ if(done) return; const k=g.dataset.k; if(k===cur) return; const fb=document.getElementById('qFb');
+      if(J.path[n].includes(k)){ line(cur,k); cur=k; g.classList.add('ok'); document.getElementById('qNote').textContent=`✔ ${J.notes[n]}`; n++; K.add(30,null); mark(); fb.className='fb';
+        if(n===J.path.length){ done=true; K.good(80,null); K.cleared('c2:'+J.id); fb.className='fb ok'; fb.innerHTML=`<b>送達！</b>整條路：${[J.from].concat(J.path.map(x=>x[0])).map(x=>{ const p=P[x]; return p.t; }).join(' → ')}`;
+          nextBtn(ji+1<js.length?'下一個情境':'看結算 ▶',()=>{ ji++; ji<js.length?one():K.result(true,'',intro); }); } }
+      else{ g.classList.add('bad'); setTimeout(()=>g.classList.remove('bad'),600); const p=P[k]; const s=p.id?SV[p.id]:null;
+        fb.className='fb bad'; fb.innerHTML=`不是「${p.t}」。${s?`${s.name} 是${s.zh}：${s.one}`:''}`;
+        const ans=J.path.map(x=>P[x[0]].t).join(' → ');
+        if(K.miss({id:'c2:'+J.id,s:J.s,a:ans,w:J.notes.join('；')})) lose(); } })); })(); }); }
+
+// ---------- 第三關：這件事交給誰（限時搶答） ----------
+const TASKS=[['把 www 網址翻成 IP，還能把壞掉地區的流量導走','route53'],['世界各地的人看圖片都很快，因為圖片存在附近的節點','cloudfront'],['把請求平均分給兩個可用區的主機','alb'],
+ ['半夜流量少，自動把多開的主機關掉省錢','asg'],['私有子網路的主機要 apt update，但不想讓外面連進來','nat'],['主機讀 S3 不經過網際網路、也不付 NAT 的錢','endpoint'],
+ ['只讓 80 埠進來，其他全部擋掉的主機防火牆','sg'],['主機刪了，存檔的硬碟還想留著接到新主機','ebs'],['把 Docker 映像檔放在 AWS 裡，權限用 IAM 管','ecr'],
+ ['使用者上傳照片才執行一段縮圖程式，平常不用開主機','lambda'],['放網站的照片和備份，可以開版本控制','s3'],['資料庫的備份、修補、故障切換交給 AWS','rds'],
+ ['讓 EC2 讀 S3，不用在主機上放金鑰','iam'],['資料庫密碼不寫在程式裡，還會自動輪換','secrets'],['CPU 超過 80% 就變警示','cloudwatch'],['警報發生時寄信給所有訂閱的人','sns'],
+ ['查出誰在幾點刪了安全群組的規則','cloudtrail'],['自動檢查有沒有 S3 被設成公開，不合規就通知','config'],['不開 22 埠，從瀏覽器進主機下指令','ssm'],
+ ['用一份 YAML 一次建好 VPC、S3 和 EC2','cfn'],['這個月快花超過 5 美元就寄信提醒','budgets'],['自己選作業系統，開機自動跑一段安裝腳本','ec2'],['一次跑很多個容器，壞了自動補上','ecs'],['切出公有子網路和私有子網路','vpc']];
+function ch3(){ chapterCard(2,'這件事交給誰','需求一個一個跳出來，<b>每題 10 秒</b>，從下面 24 個服務裡點出負責的那一個。連續答對有加分，答錯或時間到扣一顆愛心。',()=>{
+  const qs=K.prioritize(K.shuffle(TASKS),t=>'c3:'+t[1]).slice(0,10); let qi=0, combo=0, tm=null;
+  K.main.innerHTML=`<div class="qtop"><span id="qNum"></span><span class="combo" id="qCombo"></span></div><div class="stmt" id="qStmt"></div><div class="tbar"><i id="qT"></i></div><div class="tiles" id="qTiles"></div><div class="fb" id="qFb"></div>`;
+  const tiles={}; DATA.SV.forEach(s=>{ const t=document.createElement('div'); t.className='tile'; t.innerHTML=tileHtml(s); t.onclick=()=>pick(s.id,t); tiles[s.id]=t; document.getElementById('qTiles').appendChild(t); });
+  let t0, locked;
+  const ask=()=>{ if(qi>=qs.length){ clearInterval(tm); const fb=document.getElementById('qFb'); fb.className='fb ok'; fb.innerHTML='全部答完了！'; nextBtn('看結算 ▶',()=>K.result(true,'',intro)); return; }
+    locked=false; Object.values(tiles).forEach(t=>t.classList.remove('ok','bad'));
+    document.getElementById('qNum').textContent=`第 ${qi+1} / ${qs.length} 題`; document.getElementById('qStmt').textContent=qs[qi][0]; t0=Date.now();
+    clearInterval(tm); tm=setInterval(()=>{ const left=10-(Date.now()-t0)/1000, el=document.getElementById('qT'); if(!el) return clearInterval(tm); el.style.width=Math.max(0,left*10)+'%'; el.className=left<3?'hot':left<6?'warn':''; if(left<=0) pick(null,null); },150); };
+  const pick=(id,t)=>{ if(locked) return; locked=true; clearInterval(tm); const [txt,ans]=qs[qi]; const fb=document.getElementById('qFb'); const s=SV[ans];
+    if(id===ans){ combo++; const left=Math.max(0,10-(Date.now()-t0)/1000); t.classList.add('ok'); K.good(40+Math.round(left*6)+Math.min(combo-1,5)*10,t); K.cleared('c3:'+ans); fb.className='fb ok'; fb.innerHTML=`✔ ${s.name}：${s.one}`; }
+    else{ combo=0; if(t) t.classList.add('bad'); tiles[ans].classList.add('ok'); fb.className='fb bad'; fb.innerHTML=`${t?'':'⏰ 時間到！'}答案是 ${s.name}：${s.one}`;
+      if(K.miss({id:'c3:'+ans,s:txt,a:s.name,w:s.one})){ clearInterval(tm); return lose(); } }
+    document.getElementById('qCombo').textContent=combo>1?`🔥 連對 ${combo}`:''; qi++; setTimeout(ask,1600); };
+  ask(); }); }
+
+// ---------- 第四關：架構師接案（幫客戶挑服務） ----------
+const N='（不需要）';
+const CLIENTS=[
+ {id:'course',who:'🎓 課程事業部',req:'全台灣的學生會來看課程頁和照片，<b>開賣時流量很大</b>，一台主機壞了網站也不能停；資料庫要穩；網站出事要馬上通知；資料庫密碼不能寫在程式裡。',
+  slots:[{n:'網址怎麼找到網站',o:['route53','cloudfront','sns'],a:['route53'],w:'Route 53 負責 DNS，把網址翻成位址。'},
+   {n:'照片和網頁讓各地都很快',o:['cloudfront','alb','ebs',N],a:['cloudfront'],w:'CloudFront 把內容快取在離使用者近的節點。'},
+   {n:'把請求分給多台主機',o:['alb','nat','route53',N],a:['alb'],w:'ALB 放在公有子網路，做健康檢查並分流。'},
+   {n:'開賣時自動多開主機',o:['asg','lambda','cloudformation',N].map(x=>x==='cloudformation'?'cfn':x),a:['asg'],w:'Auto Scaling 照 CloudWatch 指標自動加減主機。'},
+   {n:'放課程資料（要穩、要備份）',o:['rds','s3','ebs'],a:['rds'],w:'RDS 是代管的關聯式資料庫，備份、Multi-AZ 交給 AWS。'},
+   {n:'放課程照片',o:['s3','rds','ecr'],a:['s3'],w:'照片這種檔案放 S3 物件儲存。'},
+   {n:'資料庫密碼放哪',o:['secrets','iam','s3'],a:['secrets'],w:'Secrets Manager 加密保存，程式用 IAM 角色去拿，還能自動輪換。'},
+   {n:'出事寄信通知',o:['sns','cloudtrail','config'],a:['sns'],w:'CloudWatch 警報發到 SNS 主題，訂閱的人收到信。'}]},
+ {id:'thumb',who:'🖼️ 小型攝影社',req:'會員上傳照片後要<b>自動產生縮圖</b>。一天只有幾十張，<b>不想開一台整天開著的主機</b>，越省錢越好。',
+  slots:[{n:'原圖和縮圖放哪',o:['s3','ebs','rds'],a:['s3'],w:'檔案放 S3，上傳時還能觸發事件。'},
+   {n:'誰來做縮圖',o:['lambda','ec2','ecs'],a:['lambda'],w:'Lambda 有上傳事件才執行，照執行時間收費，不用一直開主機。'},
+   {n:'要不要負載平衡',o:['alb',N],a:[N],w:'一天幾十張，沒有主機要分流，不需要 ALB。'},
+   {n:'要不要資料庫',o:['rds',N],a:[N],w:'只是存圖片和縮圖，S3 就夠了，開 RDS 只會一直花錢。'},
+   {n:'程式出錯想看紀錄',o:['cloudwatch','cloudtrail','config'],a:['cloudwatch'],w:'Lambda 的日誌和錯誤次數會送到 CloudWatch。'}]},
+ {id:'api',who:'🛠️ 新創團隊',req:'API 已經包成容器，<b>推上 GitHub 就要自動部署</b>；整套環境要能<b>一鍵重建</b>；要查得到<b>誰改了設定</b>；維運人員進主機<b>不能開 22 埠</b>。',
+  slots:[{n:'映像檔放哪',o:['ecr','s3','ebs'],a:['ecr'],w:'ECR 是 AWS 的映像檔倉庫，ECS 直接從這裡拉。'},
+   {n:'容器在哪裡跑',o:['ecs','lambda','rds'],a:['ecs'],w:'ECS 幫你排程、管理很多個容器。'},
+   {n:'整套環境一鍵重建',o:['cfn','config','ssm'],a:['cfn'],w:'CloudFormation 把資源寫成範本，一次建成堆疊，刪掉也能重建。'},
+   {n:'查誰改了設定',o:['cloudtrail','cloudwatch','config'],a:['cloudtrail','config'],w:'CloudTrail 記下誰、幾點做了什麼操作；Config 記下設定怎麼變，兩個都說得通。'},
+   {n:'不開 22 埠進主機',o:['ssm','sg','iam'],a:['ssm'],w:'Systems Manager 的 Session Manager 不用開 22 埠也能進主機。'},
+   {n:'把 API 請求分給多個容器',o:['alb','nat','cloudfront'],a:['alb'],w:'ALB 把請求分給多個容器，還會做健康檢查。'}]}];
+function ch4(){ chapterCard(3,'架構師接案','三位客戶各有需求。每一格從選項裡挑最適合的服務（有時候答案是「不需要」），全部選好按「交件」。<b>選錯一格扣一顆愛心</b>，每一格都會告訴你為什麼。',()=>{
+  const cs=K.prioritize(CLIENTS,c=>'c4:'+c.id); let ci=0;
+  (function one(){ const C=cs[ci]; const pick={}; K.stage(`${M.title}（${ci+1}/${cs.length}）`);
+    K.main.innerHTML=`<div class="req"><b>${C.who}</b>：${C.req}</div><div class="slots" id="qSlots"></div><p class="center" style="margin:10px 0 0"><button class="primary" id="qSend" disabled>📨 交件（還有 ${C.slots.length} 格沒選）</button></p><div class="fb" id="qFb"></div>`;
+    const box=document.getElementById('qSlots');
+    C.slots.forEach((sl,i)=>{ const d=document.createElement('div'); d.className='slot'; d.innerHTML=`<h5>${i+1}. ${sl.n}</h5><div class="opts"></div><div class="why"></div>`;
+      K.shuffle(sl.o).forEach(o=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o===N?N:SV[o].name; b.onclick=()=>{ if(d.dataset.done) return; pick[i]=o; d.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b)); const left=C.slots.length-Object.keys(pick).length; const s=document.getElementById('qSend'); s.disabled=left>0; s.textContent=left?`📨 交件（還有 ${left} 格沒選）`:'📨 交件'; };
+        d.querySelector('.opts').appendChild(b); }); box.appendChild(d); });
+    document.getElementById('qSend').onclick=()=>{ const send=document.getElementById('qSend'); send.disabled=true; let wrong=0, dead=false;
+      C.slots.forEach((sl,i)=>{ const d=box.children[i]; d.dataset.done=1; const ok=sl.a.includes(pick[i]); d.classList.add(ok?'ok':'bad');
+        d.querySelector('.why').innerHTML=(ok?'✔ ':`✘ 你選「${pick[i]===N?N:SV[pick[i]].name}」，應該是「${sl.a.map(x=>x===N?N:SV[x].name).join('」或「')}」。`)+sl.w;
+        if(ok) K.add(40,null); else { wrong++; if(!dead && K.miss({id:'c4:'+C.id,s:`${C.who}：${sl.n}`,a:sl.a.map(x=>x===N?N:SV[x].name).join('／'),w:sl.w})) dead=true; } });
+      if(dead) return lose();
+      const fb=document.getElementById('qFb'); if(!wrong){ K.good(150,send); K.cleared('c4:'+C.id); fb.className='fb ok'; fb.innerHTML='🎉 客戶很滿意，整份架構都對！'; } else { K.total++; fb.className='fb bad'; fb.innerHTML=`有 ${wrong} 格要再想想，看一下每格下面的說明。`; }
+      nextBtn(ci+1<cs.length?'下一位客戶':'看結算 ▶',()=>{ ci++; ci<cs.length?one():K.result(true,'<p>三位客戶的架構都交件了。</p>',intro); }); }; })(); }); }
+
+function intro(){ K.intro('',{guess:ch1,journey:ch2,who:()=>{ch3();K.stage(M.title);},architect:ch4}[MODE]); }
+intro();
+
+</script></body></html>
