@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPC 怎麼運作｜互動動畫</title>
+<style>
+  :root{
+    --bg:#faf8f8; --card:#fff; --text:#2b2b2b; --sub:#5b5b5b; --line:#d6d3d1; --accent:#284b63;
+    --vpc:#2563eb; --vpc-bg:#eff6ff; --pub:#16a34a; --pub-bg:#f0fdf4; --priv:#7c3aed; --priv-bg:#f5f3ff;
+    --gate:#d97706; --gate-bg:#fef3c7; --bad:#dc2626; --bad-bg:#fee2e2; --node:#ffffff;
+  }
+  html.dark{
+    --bg:#161618; --card:#1f1f22; --text:#ebebec; --sub:#a8a8ad; --line:#3a3a3f; --accent:#7b97aa;
+    --vpc:#60a5fa; --vpc-bg:#111a2c; --pub:#4ade80; --pub-bg:#0f2117; --priv:#a78bfa; --priv-bg:#1b1530;
+    --gate:#fbbf24; --gate-bg:#2f2408; --bad:#f87171; --bad-bg:#3b1212; --node:#26262a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
+  .wrap{max-width:840px;margin:0 auto;padding:10px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 11px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  svg{width:100%;height:auto;display:block}
+  .cmp{cursor:pointer}
+  .cmp rect,.cmp circle,.cmp path.shape{transition:filter .3s,stroke-width .3s}
+  .cmp.hi rect,.cmp.hi circle,.cmp.hi path.shape{stroke-width:3.5;filter:url(#glow)}
+  .t{font-size:13px;fill:var(--text);font-weight:700;pointer-events:none}
+  .ts{font-size:11px;fill:var(--sub);pointer-events:none}
+  .area-label{font-size:12.5px;font-weight:700}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-top:8px;min-height:96px}
+  .panel h3{margin:0 0 5px;font-size:16px}
+  .panel p{margin:0;line-height:1.7}
+  .ctrl{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+  .steps{flex:1;display:flex;gap:4px;min-width:120px}
+  .steps i{flex:1;height:7px;border-radius:99px;background:var(--line);cursor:pointer}
+  .steps i.done{background:var(--accent)}
+  .hint{color:var(--sub);font-size:12.5px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <svg id="svg" viewBox="0 0 820 470" role="img" aria-label="VPC 架構圖：網際網路、Internet Gateway、公有子網路、私有子網路、NAT Gateway、VPC Endpoint 和 S3">
+    <defs>
+      <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <!-- VPC 和子網路 -->
+    <g class="cmp" data-id="vpc"><rect x="160" y="14" width="650" height="442" rx="14" fill="var(--vpc-bg)" stroke="var(--vpc)" stroke-width="2" stroke-dasharray="7 4"/></g>
+    <text x="178" y="36" class="area-label" fill="var(--vpc)">VPC　10.0.0.0/16</text>
+    <g class="cmp" data-id="pub"><rect x="205" y="48" width="590" height="178" rx="10" fill="var(--pub-bg)" stroke="var(--pub)" stroke-width="1.6"/></g>
+    <text x="218" y="68" class="area-label" fill="var(--pub)">公有子網路　10.0.1.0/24</text>
+    <g class="cmp" data-id="priv"><rect x="205" y="252" width="590" height="190" rx="10" fill="var(--priv-bg)" stroke="var(--priv)" stroke-width="1.6"/></g>
+    <text x="218" y="272" class="area-label" fill="var(--priv)">私有子網路　10.0.2.0/24</text>
+    <g id="nodes"></g>
+    <g id="pkt" opacity="0">
+      <rect x="-22" y="-11" width="44" height="22" rx="11" fill="var(--accent)" filter="url(#glow)"/>
+      <text id="pktText" text-anchor="middle" dy="4" font-size="11.5" fill="#fff" font-weight="700">請求</text>
+    </g>
+    <g id="xmark" opacity="0"><circle r="15" fill="var(--bad)"/><path d="M-6,-6 L6,6 M6,-6 L-6,6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>
+
+  <div class="panel" aria-live="polite"><h3 id="pTitle"></h3><p id="pText"></p></div>
+  <div class="ctrl">
+    <button id="prev">⏮ 上一步</button>
+    <button id="play" class="primary">▶ 播放</button>
+    <button id="next">下一步 ⏭</button>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="hint">上面切換四種情境；點圖上任何一個元件，可以看它是什麼。</div>
+</div>
+<script>
+(function(){
+  try{ if((localStorage.getItem('theme')||'')==='dark' || (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); }catch(e){}
+  const NS='http://www.w3.org/2000/svg', G=document.getElementById('nodes');
+  const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||G).appendChild(e);return e;};
+
+  // 元件：位置、樣式、說明
+  const C={
+    internet:{x:72,y:150,label:'網際網路',sub:'使用者',kind:'cloud',
+      d:'VPC 外面的世界。使用者的瀏覽器、要下載的套件來源都在這裡。'},
+    igw:{x:160,y:150,label:'IGW',sub:'VPC 大門',kind:'gate',
+      d:'Internet Gateway，VPC 對外的大門。一個 VPC 只掛一個；公有子網路的路由表要有「0.0.0.0/0 → IGW」才算公有。'},
+    rtpub:{x:270,y:150,label:'路由表',sub:'0.0.0.0/0→IGW',kind:'rt',
+      d:'公有子網路的路由表有兩條：10.0.0.0/16 → local（VPC 裡自己互通），0.0.0.0/0 → IGW（其他都往外送）。有第二條，這個子網路才叫公有。'},
+    naclpub:{x:360,y:150,label:'NACL',sub:'子網路門禁',kind:'nacl',
+      d:'NACL 是子網路層級的防火牆，無狀態：進來和出去各檢查一次，回應用的 1024～65535 埠也要放行。可以寫「拒絕」規則，規則照編號由小到大比對。'},
+    sgweb:{x:470,y:150,label:'SG',sub:'開 80',kind:'sg',
+      d:'Security Group 掛在主機的網卡上，有狀態：進來時放行的連線，回應會自動放出去。只能寫「允許」，例如 HTTP 80 來源 0.0.0.0/0。'},
+    web:{x:570,y:150,label:'EC2 網站',sub:'有公有 IP',kind:'ec2',
+      d:'放在公有子網路的網站主機。要從外面連到，除了路由表，主機本身還要有公有 IP 或 Elastic IP。'},
+    nat:{x:715,y:150,label:'NAT GW',sub:'放在公有子網路',kind:'gate',
+      d:'NAT Gateway 讓私有子網路的主機可以「主動連出去」（例如下載更新），但外面沒辦法主動連進來。它自己要放在公有子網路、配一個 Elastic IP；按小時和流量收費。'},
+    rtpriv:{x:270,y:350,label:'路由表',sub:'0.0.0.0/0→NAT',kind:'rt',
+      d:'私有子網路的路由表沒有往 IGW 的路。要連外就加「0.0.0.0/0 → NAT Gateway」；要連 S3 就讓 Gateway Endpoint 在這裡加一條「S3 的網段清單 → vpce」。'},
+    naclpriv:{x:360,y:350,label:'NACL',sub:'子網路門禁',kind:'nacl',
+      d:'私有子網路也有自己的 NACL。預設的 NACL 全部允許；自己新建的 NACL 一開始全部拒絕，要自己加規則。'},
+    sgapp:{x:455,y:350,label:'SG',sub:'app-sg',kind:'sg',
+      d:'後端主機的安全群組，通常不對 0.0.0.0/0 開，只讓前面網站主機的安全群組連進來。'},
+    app:{x:545,y:350,label:'EC2 後端',sub:'沒有公有 IP',kind:'ec2',
+      d:'放在私有子網路的後端主機。外面連不到它，它要連外只能透過 NAT Gateway。'},
+    sgrds:{x:650,y:350,label:'SG',sub:'只給 app-sg',kind:'sg',
+      d:'資料庫的安全群組：5432 埠的來源不是填 IP，而是選後端主機的安全群組，這樣只有那幾台主機連得到。'},
+    rds:{x:735,y:350,label:'RDS',sub:'PostgreSQL',kind:'db',
+      d:'放在私有子網路的資料庫。RDS 要用「子網路群組」，至少要兩個不同可用區的子網路；公開存取設為「否」。'},
+    vpce:{x:160,y:400,label:'Endpoint',sub:'S3 閘道端點',kind:'gate',
+      d:'VPC Endpoint（Gateway 型）讓 VPC 裡的主機不經過網際網路、直接走 AWS 內部連到 S3。不用錢，也不用繞 NAT Gateway。'},
+    s3:{x:72,y:400,label:'S3',sub:'在 VPC 外面',kind:'cloud',
+      d:'S3 是區域層級的服務，不在任何 VPC 裡面。從 VPC 連過去，可以走 IGW、走 NAT，或走 VPC Endpoint。'}
+  };
+  const AREA={vpc:['VPC','Virtual Private Cloud，在 AWS 上圈出一塊自己的私有網路，就像一棟大樓。10.0.0.0/16 是這棟大樓能用的 IP 範圍，大約 6 萬 5 千個。'],
+    pub:['公有子網路','路由表裡有「0.0.0.0/0 → Internet Gateway」的子網路。放要給外面連的東西：網站主機、NAT Gateway、負載平衡器。'],
+    priv:['私有子網路','路由表裡沒有往 Internet Gateway 的路，外面連不進來。放後端主機和資料庫。']};
+  const STY={cloud:['--line','--node'],gate:['--gate','--gate-bg'],rt:['--vpc','--node'],nacl:['--pub','--node'],sg:['--bad','--node'],ec2:['--accent','--node'],db:['--priv','--node']};
+
+  const nodeEl={};
+  for(const id in C){
+    const c=C[id], [st,fill]=STY[c.kind];
+    const g=mk('g',{class:'cmp',tabindex:0,role:'button','data-id':id,'aria-label':c.label});
+    const w= c.kind==='sg'?72 : c.kind==='nacl'?72 : 84, h= c.kind==='cloud'?50:46;
+    if(c.kind==='cloud') mk('rect',{x:c.x-42,y:c.y-25,width:84,height:50,rx:25,fill:`var(${fill})`,stroke:`var(${st})`,'stroke-width':2},g);
+    else if(c.kind==='db') mk('rect',{x:c.x-38,y:c.y-24,width:76,height:48,rx:16,fill:`var(${fill})`,stroke:`var(${st})`,'stroke-width':2},g);
+    else mk('rect',{x:c.x-w/2,y:c.y-h/2,width:w,height:h,rx:8,fill:`var(${fill})`,stroke:`var(${st})`,'stroke-width':2,'stroke-dasharray':c.kind==='sg'?'5 3':''},g);
+    mk('text',{x:c.x,y:c.y-2,'text-anchor':'middle',class:'t'},g).textContent=c.label;
+    mk('text',{x:c.x,y:c.y+14,'text-anchor':'middle',class:'ts'},g).textContent=c.sub;
+    nodeEl[id]=g;
+  }
+  document.querySelectorAll('.cmp').forEach(g=>{
+    const show=()=>{ pause(); const id=g.dataset.id; const c=C[id]; const a=AREA[id];
+      $('pTitle').textContent= c ? c.label+(c.sub?'　'+c.sub:'') : a[0]; $('pText').textContent= c ? c.d : a[1]; hi([id]); };
+    g.addEventListener('click',e=>{e.stopPropagation();show();});
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});
+  });
+
+  // 四種情境：每一步 = 封包移到哪個元件 + 說明
+  const SC=[
+    {name:'① 使用者連網站',steps:[
+      ['internet','請求','使用者在瀏覽器打網站的公有 IP，請求從網際網路出發。'],
+      ['igw','請求','先到 Internet Gateway，這是 VPC 對外的大門。'],
+      ['rtpub','請求','路由表把要給 10.0.1.x 的封包送進公有子網路。公有子網路有「0.0.0.0/0 → IGW」，回應才出得去。'],
+      ['naclpub','請求','進子網路前過 NACL。規則照編號比對，允許 80 才放行。'],
+      ['sgweb','請求','到主機網卡前過 Security Group：HTTP 80 來源 0.0.0.0/0，允許。'],
+      ['web','請求','網站主機收到請求，準備回傳網頁。'],
+      ['sgweb','回應','回應出去：Security Group 有狀態，記得剛才放行過，自動放出去。'],
+      ['naclpub','回應','NACL 無狀態，出去要再檢查一次：出站規則要允許 1024～65535，回應才出得去。'],
+      ['igw','回應','經過 Internet Gateway 回到網際網路。'],
+      ['internet','回應','使用者看到網頁了。中間任何一關沒開，就會連線逾時。']]},
+    {name:'② 私有主機下載更新',steps:[
+      ['app','請求','後端主機跑 apt update，要連到外面的套件來源。它在私有子網路，沒有公有 IP。'],
+      ['rtpriv','請求','私有路由表：不是 10.0.0.0/16 的，照「0.0.0.0/0 → NAT Gateway」送給 NAT。'],
+      ['nat','請求','NAT Gateway 在公有子網路，把來源換成自己的 Elastic IP 再送出去。'],
+      ['igw','請求','NAT 所在的公有子網路有往 IGW 的路，從大門出去。'],
+      ['internet','請求','套件來源收到請求，回傳的檔案送回 NAT 的公有 IP。'],
+      ['nat','回應','NAT 記得是誰發出的連線，把回應轉回給後端主機。'],
+      ['app','回應','下載完成。外面的人沒辦法用同樣的路主動連進來，這就是 NAT 只出不進。']]},
+    {name:'③ 私有主機讀 S3',steps:[
+      ['app','請求','後端主機要讀 S3 上的照片。'],
+      ['rtpriv','請求','私有路由表裡有一條「S3 的網段清單 → vpce」，比 0.0.0.0/0 更精準，所以優先走這條。'],
+      ['vpce','請求','進到 S3 Gateway Endpoint，走 AWS 內部網路，不經過網際網路，也不經過 NAT。'],
+      ['s3','請求','到達 S3。S3 不在 VPC 裡，但用 Endpoint 就不用繞外面。'],
+      ['app','回應','照片回到主機。用 Endpoint 不收費，也省下 NAT 的流量費。']]},
+    {name:'④ 外人想直接連資料庫',steps:[
+      ['internet','攻擊','有人想從外面直接連資料庫的 5432 埠。'],
+      ['igw','攻擊','RDS 在私有子網路，沒有公有 IP，私有路由表也沒有往 IGW 的路。外面根本找不到它。',true],
+      ['app','查詢','正確的路：只有 VPC 裡面的後端主機會連資料庫。'],
+      ['sgrds','查詢','RDS 的安全群組：5432 的來源是 app-sg，後端主機符合，放行。'],
+      ['rds','查詢','連上資料庫。就算有人拿到別台 VPC 裡的主機，不是 app-sg 也一樣進不來。']]}
+  ];
+
+  const $=id=>document.getElementById(id);
+  const pkt=$('pkt'), xm=$('xmark');
+  let sc=0, step=-1, playing=false, timer=null, anim=null, pos=null;
+
+  function hi(ids){ for(const k in nodeEl) nodeEl[k].classList.toggle('hi',ids.includes(k));
+    document.querySelectorAll('[data-id=vpc],[data-id=pub],[data-id=priv]').forEach(g=>g.classList.toggle('hi',ids.includes(g.dataset.id))); }
+  function moveTo(id,label,blocked){
+    const c=C[id]; const to=[c.x, c.y-34]; const from=pos||to; pos=to;
+    $('pktText').textContent=label; pkt.setAttribute('opacity',1);
+    const red=/攻擊/.test(label); pkt.querySelector('rect').setAttribute('fill', red?'var(--bad)':'var(--accent)');
+    cancelAnimationFrame(anim); const t0=performance.now(), D=matchMedia('(prefers-reduced-motion: reduce)').matches?1:750;
+    xm.setAttribute('opacity',0);
+    const tick=now=>{ const p=Math.min(1,(now-t0)/D), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      pkt.setAttribute('transform',`translate(${from[0]+(to[0]-from[0])*e},${from[1]+(to[1]-from[1])*e})`);
+      if(p<1) anim=requestAnimationFrame(tick); else if(blocked){ xm.setAttribute('transform',`translate(${c.x+46},${c.y})`); xm.setAttribute('opacity',1);} };
+    anim=requestAnimationFrame(tick);
+  }
+  function render(){
+    const S=SC[sc];
+    [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===sc));
+    $('steps').innerHTML=S.steps.map((_,i)=>`<i class="${i<=step?'done':''}" data-i="${i}" title="第 ${i+1} 步"></i>`).join('');
+    [...$('steps').children].forEach(el=>el.onclick=()=>{pause();go(+el.dataset.i);});
+    if(step<0){ $('pTitle').textContent=S.name; $('pText').textContent='按播放看封包怎麼走，或按「下一步」一步一步看。'; pkt.setAttribute('opacity',0); xm.setAttribute('opacity',0); hi([]); pos=null; return; }
+    const [id,label,txt,blocked]=S.steps[step];
+    $('pTitle').textContent=`${S.name}　第 ${step+1} / ${S.steps.length} 步`; $('pText').textContent=txt;
+    hi([id]); moveTo(id,label,blocked);
+  }
+  function go(i){ step=Math.max(-1,Math.min(SC[sc].steps.length-1,i)); render(); }
+  function tickPlay(){ if(step>=SC[sc].steps.length-1){ pause(); $('play').textContent='↺ 重播'; return; } go(step+1); timer=setTimeout(tickPlay,3000); }
+  function play(){ if(step>=SC[sc].steps.length-1){ pos=null; step=-1; } playing=true; $('play').textContent='⏸ 暫停'; tickPlay(); }
+  function pause(){ playing=false; clearTimeout(timer); $('play').textContent='▶ 播放'; }
+  SC.forEach((s,i)=>{ const b=document.createElement('button'); b.textContent=s.name; b.onclick=()=>{pause(); sc=i; pos=null; go(-1);}; $('tabs').appendChild(b); });
+  $('play').onclick=()=>playing?pause():play();
+  $('next').onclick=()=>{pause(); go(step+1);};
+  $('prev').onclick=()=>{pause(); pos=null; go(step-1);};
+  go(-1);
+  try{ const fe=window.frameElement; if(fe){ const fit=()=>fe.style.height=(document.documentElement.scrollHeight+4)+'px'; new ResizeObserver(fit).observe(document.body); fit(); } }catch(e){}
+})();
+</script>
+</body>
+</html>

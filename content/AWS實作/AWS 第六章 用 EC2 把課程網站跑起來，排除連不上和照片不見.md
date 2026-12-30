@@ -193,4 +193,5 @@ ls -lh /srv/course-site-photos/aws-saa/class-{01,02}.jpg
 - [[AWS 第三章 在 Codespaces 檢查工程師交來的課程網站]]：git log 早就提到斷行的問題
 - [[AWS 常用服務整理]]：EC2、IAM 那段
 - [[AWS 第七章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]：下一章
+- [[建 VPC 要做什麼，從規劃網段到連不上時怎麼查]]：連不上時一關一關查的完整順序
 %% AI 管理區：結束 %%

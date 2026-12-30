@@ -296,3 +296,8 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 還原暖身賽兩篇文章、warmup 圖片和其他文章裡的連結
 - 兩篇搬進 AWS實作/，不再單獨一個分類；舊網址 暖身賽/… 轉到新位置
 - 首頁移除暖身賽分類和段落，改列在 AWS 實作段落最後，AWS 實作篇數 11→13
+
+## 2026-12-30 新增 VPC 網路分類
+- 新增 content/VPC/：index、VPC 怎麼運作，封包從網際網路走到 EC2（嵌 vpc-flow 動畫）、建 VPC 要做什麼，從規劃網段到連不上時怎麼查（嵌 vpc-game 小遊戲）
+- 新增 quartz/static/animations/vpc-flow.html、vpc-game.html
+- 首頁加分類列和段落；AWS 第五、六章、RDS 1-2、CF 單元一、AWS 課堂白板圖解、全流程圖、3-1 加反向連結
