@@ -1,5 +1,5 @@
 ---
-title: 雲端 9 Git、Docker 和 GitHub Actions 指令速查
+title: 雲端 8 Git、Docker 和 GitHub Actions 指令速查
 date: 2026-12-27
 tags:
   - Git
@@ -7,6 +7,8 @@ tags:
   - 虛擬化/Docker
 description: "DevOps 課堂白板圖解每一張對應的指令：Git、GitHub Actions、Docker、Docker Compose 和部落格發布"
 aliases:
+  - "1 觀念筆記/3 雲端/3 指令速查/雲端 9 Git、Docker 和 GitHub Actions 指令速查"
+  - "雲端 9 Git、Docker 和 GitHub Actions 指令速查"
   - "1 觀念筆記/3 雲端/雲端 9 Git、Docker 和 GitHub Actions 指令速查"
   - "指令速查/Git、Docker 和 GitHub Actions 指令速查"
 draft: false
@@ -15,7 +17,7 @@ draft: false
 > [!abstract] 這篇在整理什麼
 > DevOps 課堂白板圖解每一張對應的指令：Git、GitHub Actions、Docker、Docker Compose 和部落格發布。
 
-從 [[雲端 5 DevOps 課堂白板圖解]] 拆出來的指令和設定範例。白板圖解只留看懂觀念需要的東西，要動手做的時候來這裡查。
+從 [[雲端 4 DevOps 課堂白板圖解]] 拆出來的指令和設定範例。白板圖解只留看懂觀念需要的東西，要動手做的時候來這裡查。
 
 > [!note] 怎麼用這篇
 > - 每一段標題對應白板圖解的第幾張，觀念看不懂就回白板圖解那一篇看。
@@ -25,7 +27,7 @@ draft: false
 
 ## 一、DevOps 白板
 
-觀念在 [[雲端 5 DevOps 課堂白板圖解]]。
+觀念在 [[雲端 4 DevOps 課堂白板圖解]]。
 
 ### 01　從寫程式到上線
 
@@ -160,10 +162,10 @@ volumes:
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
-- 上一篇：[[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]
+- 上一篇：[[雲端 7 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]
 - 回到目錄：[[1 觀念筆記/3 雲端/3 指令速查/index|指令速查]]
 
 ## 相關筆記
 
-- [[雲端 5 DevOps 課堂白板圖解]]
+- [[雲端 4 DevOps 課堂白板圖解]]
 %% AI 管理區：結束 %%

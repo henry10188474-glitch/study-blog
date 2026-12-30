@@ -6,6 +6,7 @@ tags:
   - 網路
 description: "VPC、子網路、Internet Gateway、路由表、NACL、Security Group、NAT Gateway、VPC Endpoint 各管什麼，用互動動畫看使用者連網站、私有主機連外、讀 S3、外人連資料庫四種情境"
 aliases:
+  - "1 觀念筆記/4 VPC/VPC 1 怎麼運作，封包從網際網路走到 EC2"
   - "VPC/VPC 怎麼運作，封包從網際網路走到 EC2"
   - "VPC/VPC 1 怎麼運作，封包從網際網路走到 EC2"
 draft: false
@@ -36,7 +37,7 @@ VPC（Virtual Private Cloud）就是在 AWS 上圈出一塊**自己的私有網�
 
 上面可以切換四種情境，按播放看封包怎麼走，或按「下一步」慢慢看。點圖上的任何一個元件，下面會出現它的說明。
 
-<iframe src="../../static/animations/vpc-flow.html" width="100%" height="700" style="border:0;border-radius:8px" loading="lazy" title="VPC 怎麼運作互動動畫"></iframe>
+<iframe src="../../../static/animations/vpc-flow.html" width="100%" height="700" style="border:0;border-radius:8px" loading="lazy" title="VPC 怎麼運作互動動畫"></iframe>
 
 ## 三、使用者連網站，封包經過的五關
 
@@ -123,13 +124,13 @@ flowchart LR
 ## 系列導覽
 
 - 下一篇：[[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]
-- 回到目錄：[[1 觀念筆記/4 VPC/index|VPC 網路]]
+- 回到目錄：[[1 觀念筆記/4 AWS/1 VPC/index|VPC 網路]]
 
 ## 相關筆記
 
-- [[1 觀念筆記/4 VPC/index|回到 VPC 網路目錄]]
+- [[1 觀念筆記/4 AWS/1 VPC/index|回到 VPC 網路目錄]]
 - [[3-1 VLAN 與子網路切割]]：CIDR 和子網路切割的算法
-- [[雲端 6 AWS 課堂白板圖解]]：第一部分 03「一個請求怎麼走進 VPC」、第二部分 01「VPC 用大樓來比喻」
+- [[雲端 5 AWS 課堂白板圖解]]：第一部分 03「一個請求怎麼走進 VPC」、第二部分 01「VPC 用大樓來比喻」
 - [[AWS 第 5 章 核對網站要用的 VPC 和安全群組]]：一張一張核對公有、私有路由表和安全群組
-- [[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：VPC 在整條流程裡是第 ④ 段
+- [[雲端 6 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：VPC 在整條流程裡是第 ④ 段
 %% AI 管理區：結束 %%

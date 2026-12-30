@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>rds6-flow｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'RDS 建好之後要顧的事', viewBox:[820,420],
+  nodes:[
+    {id:'ap',x:100,y:110,w:140,label:'網站 AP',sub:'',color:'purple',d:'要讀寫資料庫的網站。'},
+    {id:'sm',x:100,y:250,w:150,label:'Secrets Manager',sub:'放帳密',color:'orange',d:'帳號密碼放這裡，網站要用時來拿。'},
+    {id:'main',x:360,y:110,w:150,label:'RDS 主',sub:'讀＋寫',color:'green',shape:'db',d:'放在私有子網路的 Subnet group 裡。'},
+    {id:'rep',x:600,y:110,w:150,label:'唯讀副本',sub:'',color:'gray',hidden:true,shape:'db',d:'主資料庫的變動同步過來，只能讀。'},
+    {id:'cw',x:360,y:250,w:170,label:'CloudWatch',sub:'四種忙法',color:'blue',d:'CPU、連線數、硬碟讀寫、剩餘空間。'},
+    {id:'bk',x:600,y:250,w:170,label:'自動備份',sub:'保留 7 天',color:'teal',d:'備份週期內可以 Point In Time 還原到任一秒。'},
+    {id:'new',x:600,y:360,w:170,label:'還原出的新 RDS',sub:'新端點',color:'gray',hidden:true,shape:'db',d:'還原一定是開一座新的。'}
+  ],
+  lines:[{from:'ap',to:'main',arrow:true},{from:'ap',to:'sm',dash:true},{from:'main',to:'rep',arrow:true,dash:true},{from:'main',to:'cw',dash:true},{from:'main',to:'bk',dash:true},{from:'bk',to:'new',arrow:true}],
+  scenarios:[
+    {name:'① 連線和帳號權限',intro:'網站要連資料庫，帳密不寫死在程式裡。',steps:[
+      {at:'sm',tok:'拿帳密',x:'網站先去 Secrets Manager 拿帳號密碼（或用 IAM 角色拿短效憑證）。'},
+      {at:'main',tok:'5432',x:'資料庫在私有子網路，安全群組只開給網站那台。'}]},
+    {name:'② 讀太多：監控到讀寫分離',steps:[
+      {at:'cw',tok:'CPU 高',bad:true,t:'系統監控',x:'CloudWatch 看到 CPU 和連線數一直很高，DB Insight 查出大多是看評論的查詢。',set:{main:{color:'red',sub:'很忙'}}},
+      {at:'rep',tok:'同步',t:'開唯讀副本',x:'開一座唯讀副本，主資料庫的變動會同步過去。',set:{rep:{hidden:false,color:'green',sub:'只能讀'}}},
+      {at:'ap',tok:'讀寫分開',t:'讀寫分離',x:'網站寫入還是連主的，讀取改連副本。',set:{main:{color:'green',sub:'只剩寫入'}}}]},
+    {name:'③ 誤刪：還原和域名切換',steps:[
+      {at:'main',tok:'DROP',bad:true,x:'整張表被誤刪。',set:{main:{color:'red',sub:'表不見了'}}},
+      {at:'bk',tok:'選時間',t:'Point In Time',x:'在備份週期內，選刪除前一分鐘還原。'},
+      {at:'new',tok:'新的一座',x:'還原出來的是一座新的 RDS，端點不一樣。',set:{new:{hidden:false,color:'green',sub:'資料在'}}},
+      {at:'ap',tok:'切換',t:'域名切換',x:'交換兩座資料庫的名稱，網站不用改設定就接回救回來的資料。',set:{new:{label:'RDS 主（新）'},main:{hidden:true}}}]}
+  ]
+});
+</script></body></html>

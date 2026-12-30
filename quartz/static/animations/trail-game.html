@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>事件紀錄調查員</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 用篩選縮小 CloudTrail 事件，指出造成問題的那一筆，再指認是誰
+const CSS=`
+.case{background:var(--bad-bg);border:1px solid var(--bad);border-radius:10px;padding:9px 12px;line-height:1.7;margin-bottom:8px}
+.flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px;margin-bottom:6px}
+.flt select{font:inherit;font-size:13px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);max-width:100%}
+.flt label{display:flex;gap:4px;align-items:center}
+.cred{font-weight:700;color:var(--gold)}
+.tbl{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{position:sticky;top:0;background:var(--chip);text-align:left;padding:5px 6px;font-weight:700}
+td{padding:5px 6px;border-top:1px solid var(--line);white-space:nowrap}
+td.en{font-family:ui-monospace,Consolas,monospace}
+tr.r{cursor:pointer} tr.r:hover{background:var(--blue-bg)} tr.sel{background:var(--gold-bg)!important}
+tr.hit{background:var(--ok-bg)!important} tr.wrong{background:var(--bad-bg)!important}
+.detail{background:var(--chip);border-radius:10px;padding:8px 12px;margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7;white-space:pre-wrap;display:none}
+.who{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:560px){td,th{font-size:11.5px;padding:4px}}`;
+const K=GameKit({key:'trail-inv',title:'事件紀錄調查員',hearts:3,css:CSS,
+ story:{avatar:'🕵️',role:'資安組的事件調查員',
+  brief:'每個案子會給你一段出事描述，和一大串 CloudTrail 事件。用上面的篩選縮小範圍（每按一次「套用篩選」用掉一次調查次數），點一筆事件看細節，認為是它就按「就是這筆」，最後指認是誰。',
+  win:'每個案子都在第一時間抓到兇手，資安主管說你看 CloudTrail 的速度比他還快。',lose:'抓錯人了……回去看一次 CloudTrail 動畫，記得先篩「寫入」的事件。'}});
+const U={chen:'小陳',ming:'阿明',hua:'小華',me:'我',lin:'林組長'};
+const E=(t,en,on,ip,res,extra)=>({t,en,on,ip,res,ro:/^(Describe|Get|List|Lookup)/.test(en),...extra});
+const CASES=[
+ {id:'sg',title:'案一：網站 14:05 開始逾時',desc:'金絲雀警報在 14:05 響了，網站一直逾時。主機的 CPU、狀態檢查都正常。網站主機用的是安全群組 <b>sg-web</b>。',
+  ev:[E('13:58','DescribeSecurityGroups','ming','203.0.113.7','sg-web'),E('10:12','RevokeSecurityGroupIngress','hua','198.51.100.4','sg-db',{d:'刪掉 sg-db 的 5432 規則（資料庫安全群組，跟網站無關）'}),E('14:02','RevokeSecurityGroupIngress','chen','203.0.113.25','sg-web',{d:'刪掉 sg-web 的入站規則：TCP 80 0.0.0.0/0',ans:1}),E('14:01','DescribeInstances','chen','203.0.113.25','i-0abc'),E('11:30','AuthorizeSecurityGroupIngress','me','203.0.113.9','sg-web',{d:'在 sg-web 加入 TCP 22（Instance Connect）'}),E('14:06','DescribeSecurityGroups','me','203.0.113.9','sg-web'),E('13:40','GetMetricData','lin','198.51.100.20','CPUUtilization'),E('14:03','DescribeAlarms','ming','203.0.113.7','canary-alarm'),E('09:15','RunInstances','me','203.0.113.9','i-0abc',{d:'開了網站主機'}),E('12:44','PutObject','ming','203.0.113.7','course-site-photos',{d:'上傳照片'})],
+  who:'chen',why:'網站逾時先想到防火牆。篩寫入類的事件、資源篩 sg-web，14:02 那筆 RevokeSecurityGroupIngress 刪了 80 埠，就在出事前 3 分鐘。10:12 那筆刪的是資料庫的安全群組。'},
+ {id:'s3',title:'案二：照片全部不見了',desc:'早上 10 點之後網站的照片全部破圖。主機和角色都沒問題，打開 S3 發現 <b>course-site-photos</b> 裡 photos/ 底下是空的。',
+  ev:[E('09:40','DeleteObjects','ming','203.0.113.7','course-site-photos',{d:'一次刪掉 12 個物件：photos/aws-saa/*.jpg',ans:1}),E('09:55','GetObject','me','10.0.1.15','course-site-photos'),E('09:20','DeleteObjects','hua','198.51.100.4','course-site-logs',{d:'刪掉 course-site-logs 裡的舊 Log'}),E('09:41','ListObjectsV2','ming','203.0.113.7','course-site-photos'),E('08:30','PutBucketTagging','me','203.0.113.9','course-site-photos',{d:'加上 Project 標籤'}),E('10:02','GetObject','me','10.0.1.15','course-site-photos'),E('09:10','PutObject','chen','203.0.113.25','course-site-photos',{d:'上傳一張新照片'}),E('10:20','ListBuckets','lin','198.51.100.20','—')],
+  who:'ming',why:'GetObject、ListObjects 是讀取，不會讓照片消失。要找的是刪除類的事件，而且資源要是 course-site-photos，不是 logs 那個。'},
+ {id:'stack',title:'案三：遊戲主機被刪了',desc:'暖身賽演練時，遊戲主機突然消失。CloudTrail 裡可以看到主機被 TerminateInstances，可是那筆事件是 <b>cloudformation.amazonaws.com</b> 代為呼叫的。找出真正的源頭。',
+  ev:[E('15:31','TerminateInstances','—','cloudformation.amazonaws.com','i-0game',{d:'invokedBy: cloudformation.amazonaws.com（CloudFormation 在刪堆疊時代為終止）'}),E('15:30','DeleteStack','hua','198.51.100.4','luanti-stack',{d:'刪除堆疊 luanti-stack，堆疊裡的主機、安全群組一起刪',ans:1}),E('15:20','DescribeStacks','hua','198.51.100.4','luanti-stack'),E('14:50','UpdateStack','me','203.0.113.9','luanti-stack',{d:'更新堆疊參數（換機型）'}),E('15:32','DeleteSecurityGroup','—','cloudformation.amazonaws.com','sg-game',{d:'invokedBy: cloudformation.amazonaws.com'}),E('15:10','StopInstances','chen','203.0.113.25','i-0web',{d:'停掉網站主機（別台）'}),E('15:35','DescribeInstances','me','203.0.113.9','i-0game')],
+  who:'hua',why:'TerminateInstances 是 CloudFormation 代做的，只是結果。往前找動到這個堆疊的人：15:30 有人 DeleteStack，主機才跟著被刪。'},
+ {id:'alarm',title:'案四：警報響了卻沒人收到信',desc:'昨晚 CPU 跑滿，主控台看 <b>cpu-alarm</b> 確實進了 ALARM，可是沒有任何人收到信。訂閱都是已確認的。',
+  ev:[E('20:15','DisableAlarmActions','chen','203.0.113.25','cpu-alarm',{d:'停用 cpu-alarm 的動作：警報照樣會響，但不會發到 SNS',ans:1}),E('09:00','PutMetricAlarm','me','203.0.113.9','cpu-alarm',{d:'建立 cpu-alarm，動作：發到 course-site-alerts'}),E('20:16','DescribeAlarms','chen','203.0.113.25','cpu-alarm'),E('18:00','Subscribe','lin','198.51.100.20','course-site-alerts',{d:'林組長用 Email 訂閱主題'}),E('21:40','DescribeAlarmHistory','me','203.0.113.9','cpu-alarm'),E('19:30','PutMetricAlarm','hua','198.51.100.4','disk-alarm',{d:'建立另一個警報 disk-alarm'}),E('22:10','ListSubscriptions','me','203.0.113.9','—')],
+  who:'chen',why:'警報有響、訂閱也確認了，問題在中間：有人把警報的「動作」停用了，警報就不會發到 SNS。'}];
+const ALLWHO=Object.keys(U).filter(k=>k!=='me');
+let order=CASES, ci=0;
+function intro(){ K.intro(`<div class="rule">怎麼玩：每個案子 <b>3 次調查次數</b>，每按一次「套用篩選」用掉一次（一開始的完整清單不算）。點事件看細節，按「就是這筆」再指認是誰。抓錯事件或指錯人都會扣愛心。剩下的調查次數越多，分數越高。</div>`,()=>{ order=K.prioritize(CASES.slice(),c=>c.id); ci=0; next(); }); }
+function next(){ if(ci>=order.length) return K.result(true,'',intro); const C=order[ci]; let cred=3, sel=null, done=false;
+  K.stage(C.title);
+  const ens=[...new Set(C.ev.map(e=>e.en))].sort(), ress=[...new Set(C.ev.map(e=>e.res))].sort();
+  K.main.innerHTML=`<div class="case">🚨 ${C.desc}</div>
+   <div class="flt"><label>事件名稱 <select id="fe"><option value="">（全部）</option>${ens.map(x=>`<option>${x}</option>`).join('')}</select></label>
+   <label>資源 <select id="fr"><option value="">（全部）</option>${ress.map(x=>`<option>${x}</option>`).join('')}</select></label>
+   <label><input type="checkbox" id="fw"> 只看寫入</label><button id="ap">套用篩選</button><span>調查次數 <span class="cred" id="cr">🔎🔎🔎</span></span></div>
+   <div class="tbl"><table><thead><tr><th>時間</th><th>事件名稱</th><th>誰（onBehalfOf）</th><th>來源</th><th>資源</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <div class="detail" id="dt"></div><p class="center" style="margin:8px 0 0"><button class="primary" id="pk" disabled>🎯 就是這筆</button></p><div id="wh"></div><div class="fb" id="fb"></div>`;
+  const rows=list=>{ K.$('tb').innerHTML=list.sort((a,b)=>b.t.localeCompare(a.t)).map(e=>`<tr class="r" data-i="${C.ev.indexOf(e)}"><td>${e.t}</td><td class="en">${e.en}</td><td>${U[e.on]||e.on}</td><td>${e.ip}</td><td>${e.res}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">沒有符合的事件</td></tr>';
+    K.$('tb').querySelectorAll('tr.r').forEach(tr=>tr.onclick=()=>{ if(done) return; K.$('tb').querySelectorAll('tr').forEach(x=>x.classList.remove('sel')); tr.classList.add('sel'); sel=C.ev[+tr.dataset.i];
+      const dt=K.$('dt'); dt.style.display='block'; dt.textContent=`eventTime: ${sel.t}\neventName: ${sel.en}\nuserIdentity: 專案共用角色${sel.on in U?`\n  onBehalfOf: ${U[sel.on]}`:''}\nsourceIPAddress: ${sel.ip}\nresource: ${sel.res}${sel.d?`\n說明: ${sel.d}`:''}`; K.$('pk').disabled=false; }); };
+  rows(C.ev.slice());
+  K.$('ap').onclick=()=>{ if(cred<=0||done) return; cred--; K.$('cr').textContent='🔎'.repeat(cred)+'▫️'.repeat(3-cred); if(!cred) K.$('ap').disabled=true;
+    const fe=K.$('fe').value, fr=K.$('fr').value, fw=K.$('fw').checked; rows(C.ev.filter(e=>(!fe||e.en===fe)&&(!fr||e.res===fr)&&(!fw||!e.ro))); K.$('dt').style.display='none'; K.$('pk').disabled=true; };
+  K.$('pk').onclick=()=>{ if(!sel||done) return; const tr=K.$('tb').querySelector('tr.sel');
+    if(!sel.ans){ tr.classList.add('wrong'); const over=K.miss({id:C.id,s:C.title,a:C.ev.find(e=>e.ans).en,w:C.why}); K.$('pk').disabled=true; sel=null;
+      const fb=K.$('fb'); fb.className='fb bad'; fb.innerHTML=over?`✘ 不是這筆。${C.why}<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">看結算</button></p>`:'✘ 不是這筆，它不會造成這個問題。再找找看。';
+      if(over){ done=true; K.$('nx').onclick=()=>K.result(false,'',intro); } return; }
+    done=true; tr.classList.add('hit'); K.$('pk').style.display='none';
+    K.$('wh').innerHTML=`<p style="margin:10px 0 4px"><b>👤 是誰做的？</b></p><div class="who">${K.shuffle(ALLWHO).map(k=>`<button data-k="${k}">${U[k]}</button>`).join('')}</div>`;
+    K.$('wh').querySelectorAll('button').forEach(b=>b.onclick=()=>{ K.$('wh').querySelectorAll('button').forEach(x=>x.disabled=true); const fb=K.$('fb'); let over=false;
+      if(b.dataset.k===C.who){ b.style.borderColor='var(--ok)'; K.good(80+cred*30,b); K.cleared(C.id); fb.className='fb ok'; fb.innerHTML=`✔ 破案！是 ${U[C.who]}。${C.why}`; }
+      else{ b.style.borderColor='var(--bad)'; over=K.miss({id:C.id,s:C.title+'（指認）',a:U[C.who],w:'看事件細節裡的 onBehalfOf，大家共用同一個角色時只有它分得出是誰。'}); fb.className='fb bad'; fb.innerHTML=`✘ 指錯人了，事件細節的 onBehalfOf 寫的是 ${U[C.who]}。${C.why}`; }
+      fb.insertAdjacentHTML('beforeend',`<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">${over?'看結算':ci+1<order.length?'下一個案子 ▶':'看結算 ▶'}</button></p>`);
+      K.$('nx').onclick=()=>{ if(over) return K.result(false,'',intro); ci++; next(); }; }); };
+}
+intro();
+</script></body></html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>值班分流台</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 狀況卡從上面掉下來，在掉到底之前丟進白板上六條分支裡對的那一格
+const CSS=`
+.sky{position:relative;height:250px;background:linear-gradient(var(--chip),var(--card));border:1px dashed var(--line);border-radius:12px;overflow:hidden}
+.cardf{position:absolute;left:50%;transform:translateX(-50%);width:min(92%,460px);background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:9px 12px;line-height:1.6;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.12);transition-property:top;transition-timing-function:linear}
+.cardf.ok{border-color:var(--ok);background:var(--ok-bg)} .cardf.bad{border-color:var(--bad);background:var(--bad-bg)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--bad);opacity:.5}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.bin{border:2px solid var(--blue);border-radius:12px;padding:10px 6px;text-align:center;font-weight:700;background:var(--blue-bg);cursor:pointer;line-height:1.3;font-size:14px}
+.bin small{display:block;font-weight:400;font-size:11.5px;color:var(--sub)} .bin:hover{transform:translateY(-2px)}
+.bin.flash{animation:kpop .4s}
+.top2{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;margin-bottom:6px}
+.log{min-height:40px;margin-top:8px;font-size:13.5px;line-height:1.6;padding:6px 10px;border-radius:8px;background:var(--chip)}`;
+const K=GameKit({key:'rds-triage',title:'值班分流台',hearts:3,css:CSS,extraStat:'<span>連對 <b id="kCombo">0</b></span>',
+ story:{avatar:'🚑',role:'RDS 值班台的分流員',
+  brief:'老師白板上 RDS 有六條分支。狀況卡會從上面一張一張掉下來，在它掉到底之前，點下面六格裡<b>該去處理它的那條分支</b>。越後面掉越快。',
+  win:'每一張狀況卡都丟對了分支，值班主管說你已經把整面白板記在腦袋裡。',lose:'丟錯太多張了……回去看一次 RDS 白板的六條分支。'}});
+const BINS=[['build','🏗️ 搭建','選資料庫引擎'],['net','🔌 連線','VPC、Subnet group'],['auth','🔑 帳號權限','Secrets Manager、IAM'],['mon','📈 系統監控','CloudWatch、DB Insight'],['opt','⚡ 資料庫優化','索引、讀寫分離'],['bak','💾 備份還原','快照、Point In Time']];
+const CARDS=[
+ ['c1','團隊比較熟 PostgreSQL，新專案要決定 RDS 跑哪一套','build','選引擎是「搭建」的第一步。'],
+ ['c2','要不要用 Aurora 還是一般的 MySQL？','build','Aurora 也是一種引擎，屬於搭建時的選擇。'],
+ ['c3','資料庫要放在哪幾個子網路，不能讓外面連進來','net','Subnet group 選私有子網路，是「連線」的網路結構。'],
+ ['c4','網站連不到資料庫，一直逾時，懷疑安全群組沒開 5432','net','連不連得到是網路結構和安全群組的事。'],
+ ['c5','Subnet group 建立失敗，說至少要兩個可用區','net','Subnet group 要跨兩個可用區，屬於連線。'],
+ ['c6','密碼寫死在程式裡被推上 GitHub 了','auth','帳密要交給 Secrets Manager 或改用 IAM 驗證。'],
+ ['c7','網站帳號竟然可以 DROP TABLE','auth','權限給太多，屬於帳號權限（最小權限）。'],
+ ['c8','想讓網站不存密碼，改用短效憑證登入','auth','IAM 資料庫驗證，白板上的 Role、RDS_IAM。'],
+ ['c9','半夜 CPU 突然衝到 95%，想知道是哪一句 SQL 在拖','mon','CloudWatch 看出很忙，DB Insight 找出哪一句 SQL。'],
+ ['c10','連線數一直往上爬，快到上限了','mon','大量連線佔用是四種忙法之一。'],
+ ['c11','剩餘空間一直往下掉，想在爆掉前收到通知','mon','對剩餘空間設 CloudWatch 警報。'],
+ ['c12','查一筆評論要掃整張 100 萬筆的表，網頁好慢','opt','加索引，查詢就不用整張表翻。'],
+ ['c13','看評論的人超多，寫入的人很少，主資料庫快撐不住','opt','讀寫分離：讀取改連唯讀副本。'],
+ ['c14','要開一座唯讀副本分擔讀取','opt','唯讀副本是讀寫分離的做法。'],
+ ['c15','有人把整張評論表誤刪了，要回到刪除前一分鐘','bak','Point In Time 還原到某一秒。'],
+ ['c16','還原出來的新資料庫端點不一樣，網站要接過去','bak','還原後的域名切換，屬於備份還原。'],
+ ['c17','課程結束要刪資料庫，但想留一份以後還能救','bak','刪除前留最終快照。'],
+ ['c18','自動備份要保留幾天？','bak','備份週期（保留天數）。']];
+const LVS=[{n:'早班',speed:9,count:6},{n:'午班',speed:7,count:6},{n:'夜班',speed:5.5,count:6}];
+let combo=0,tm=[],over=false;
+const clr=()=>{tm.forEach(t=>clearTimeout(t));tm=[];};
+function intro(){ clr(); over=false; combo=0; K.intro(`<div class="rule">怎麼玩：三個班次、每班 6 張卡。卡片掉到底還沒分、或分錯都會扣愛心。答越快分數越高，連對有加分。</div>`,()=>{ deck=K.prioritize(K.shuffle(CARDS),c=>c[0]); di=0; shift(0); }); }
+let deck=[],di=0;
+function shift(s){ const S=LVS[s]; let n=0; K.stage(`${S.n}（${s+1} / 3）`);
+  K.main.innerHTML=`<div class="top2"><span>🕘 ${S.n}：這班還有 <b id="left">${S.count}</b> 張</span><span id="cb" style="color:var(--gold);font-weight:800"></span></div><div class="sky" id="sky"><div class="floor"></div></div>
+   <div class="bins">${BINS.map(b=>`<div class="bin" data-k="${b[0]}">${b[1]}<small>${b[2]}</small></div>`).join('')}</div><div class="log" id="log">卡片要來了……</div>`;
+  let cur=null;
+  K.main.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{ if(!cur||over) return; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); judge(b.dataset.k); });
+  const drop=()=>{ if(over) return; if(n>=S.count){ K.$('log').innerHTML=`<b>${S.n}結束！</b>`; const p=document.createElement('p'); p.className='center'; p.innerHTML=`<button class="primary">${s<2?'下一班 ▶':'看結算 ▶'}</button>`; p.firstChild.onclick=()=>s<2?shift(s+1):K.result(true,'',intro); K.main.appendChild(p); return; }
+    const c=deck[di%deck.length]; di++; n++; K.$('left').textContent=S.count-n;
+    const el=document.createElement('div'); el.className='cardf'; el.style.top='-60px'; el.innerHTML='📟 '+c[1]; K.$('sky').appendChild(el);
+    cur={c,el,t0:Date.now()}; el.style.transitionDuration=S.speed+'s'; requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.top=(K.$('sky').clientHeight-el.offsetHeight-8)+'px'));
+    tm.push(setTimeout(()=>{ if(cur&&cur.el===el) judge(null); },S.speed*1000+80)); };
+  const judge=k=>{ const {c,el,t0}=cur; cur=null; clr(); el.style.top=getComputedStyle(el).top; el.style.transitionDuration='0s';
+    const right=BINS.find(b=>b[0]===c[2]); const log=K.$('log');
+    if(k===c[2]){ combo++; const left=Math.max(0,1-(Date.now()-t0)/(S.speed*1000)); K.good(50+Math.round(left*40)+Math.min(combo-1,5)*10,el); K.cleared(c[0]); el.classList.add('ok'); log.innerHTML=`✔ ${right[1]}：${c[3]}`; }
+    else{ combo=0; el.classList.add('bad','shake'); log.innerHTML=`✘ ${k===null?'⏰ 掉到底了！':''}應該丟到 <b>${right[1]}</b>：${c[3]}`;
+      if(K.miss({id:c[0],s:c[1],a:right[1].replace(/^\S+ /,''),w:c[3]})){ over=true; setTimeout(()=>K.result(false,'',intro),1100); return; } }
+    K.$('cb').textContent=combo>1?`🔥 連對 ${combo}`:''; K.$('kCombo').textContent=combo;
+    tm.push(setTimeout(()=>{ el.remove(); drop(); },900)); };
+  tm.push(setTimeout(drop,700)); }
+intro();
+</script></body></html>

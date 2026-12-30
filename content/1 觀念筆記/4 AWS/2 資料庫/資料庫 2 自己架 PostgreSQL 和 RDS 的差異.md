@@ -6,6 +6,7 @@ tags:
   - 雲端/RDS
 description: "SQL 是語言、RDS 是服務；比較用 Docker 自己架 PostgreSQL 和交給 AWS RDS 代管，哪些一樣、哪些不一樣，誰要負責什麼"
 aliases:
+  - "1 觀念筆記/8 資料庫/資料庫 2 自己架 PostgreSQL 和 RDS 的差異"
   - "2 實作紀錄/6 資料庫/自己架 PostgreSQL 和 RDS 的差異"
   - "自己架 PostgreSQL 和 RDS 的差異"
   - "2 實作紀錄/6 資料庫/資料庫 2 自己架 PostgreSQL 和 RDS 的差異"
@@ -112,7 +113,7 @@ flowchart LR
 
 你同時顧一座自己架的 PostgreSQL 和一座 RDS：先在拓樸圖上走一次兩邊的連線路線，再分清楚哪些事只有一邊做得到、兩邊的做法怎麼對照，最後回答主管的問題、破解大家對 RDS 的誤會。
 
-<iframe src="../../static/animations/dbdiff-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="兩座資料庫的管理員小遊戲"></iframe>
+<iframe src="../../../static/animations/dbdiff-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="兩座資料庫的管理員小遊戲"></iframe>
 
 ## 本章重點
 
@@ -126,8 +127,7 @@ flowchart LR
 
 - 上一篇：[[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]
 - 下一篇：[[資料庫 3 RDS 課堂白板圖解，建好之後要顧的六件事]]
-- 回到目錄：[[1 觀念筆記/8 資料庫/index|資料庫]]
-- 動手做：[[2 實作紀錄/6 資料庫/index|實作紀錄的資料庫]]
+- 回到目錄：[[1 觀念筆記/4 AWS/2 資料庫/index|資料庫]]
 
 ## 相關筆記
 

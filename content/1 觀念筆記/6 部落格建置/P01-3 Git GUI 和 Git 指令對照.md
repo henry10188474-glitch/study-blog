@@ -209,7 +209,7 @@ deploy.yml 是在 GitHub 網頁上加的，GitHub 比電腦多一個版本，直
 
 ## 相關筆記
 
-- [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
+- [[雲端 8 Git、Docker 和 GitHub Actions 指令速查]]
 - [[實作 1-1 用 Git 開始第一個部落格版控資料夾]]
 - [[實作 1-2 用 Git 追蹤一篇讀後筆記的每一次修改]]
 %% AI 管理區：結束 %%

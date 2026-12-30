@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>警報調校師</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 調整警報條件（比較方式、門檻、連續幾次），重播一天，看警報有沒有剛好在出事時響
+const CSS=`
+.inc{background:var(--chip);border-radius:10px;padding:8px 12px;line-height:1.7;margin-bottom:8px}
+svg.ch{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:10px;font-size:14px}
+.ctl select,.ctl input[type=number]{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.ctl input[type=range]{width:100%}
+.cond{font-family:ui-monospace,Consolas,monospace;background:var(--purple-bg);border:1px solid var(--purple);border-radius:8px;padding:6px 10px;margin-top:8px;font-size:13.5px}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.tries{color:var(--sub);font-size:13px;text-align:center;margin-top:4px}`;
+const K=GameKit({key:'cw-tuner',title:'警報調校師',hearts:3,css:CSS,
+ story:{avatar:'📈',role:'維運組的警報調校師',
+  brief:'每一關有一張指標圖和一段事故描述。紅色區塊是真的出事的時段。你要設定警報的<b>比較方式、門檻、連續幾個資料點</b>，按「▶ 重播一天」：警報要在紅色區塊裡響，平常不能亂響。',
+  win:'這一個月沒有漏掉一次事故，半夜也沒被假警報吵醒過，大家都睡得很好。',lose:'不是漏響就是一直亂響……回去看一次 CloudWatch 動畫，想想指標可能出現哪些值。'}});
+// 每關 48 個資料點（每 30 分鐘一個）
+const R=(n,a,b,seed)=>{let s=seed;return Array.from({length:n},()=>{s=(s*9301+49297)%233280;return a+(b-a)*s/233280;});};
+function mk(base,patch){ const a=base.slice(); Object.entries(patch).forEach(([i,v])=>a[+i]=v); return a; }
+const LV=[
+ {id:'cpu',name:'第一關：CPU 使用率',unit:'%',min:0,max:100,step:5,ops:['>','>=','<','<='],def:{op:'>',th:50,n:1},
+  inc:'下午 2 點到 4 點有人跑了失控的程式，CPU 一直卡在 95% 以上。早上 9 點有一次備份，CPU 衝到 88% 一下子就下來了，那不算事故。',
+  data:mk(R(48,8,38,7),{18:88,28:96,29:97,30:95,31:98,32:96}),win:[28,32],
+  why:'門檻要高過 9 點備份那一下（88），或是設「連續 2 個以上」讓一下子的尖峰不算，不然備份就會吵醒大家。'},
+ {id:'status',name:'第二關：StatusCheckFailed',unit:'',min:0,max:2,step:0.5,ops:['>','>=','<','<='],def:{op:'>',th:1,n:1},
+  inc:'晚上 9 點主機卡死，狀態檢查一直失敗。這個指標<b>只會是 0 或 1</b>。',
+  data:mk(Array(48).fill(0),{42:1,43:1,44:1,45:1}),win:[42,45],
+  why:'StatusCheckFailed 只有 0 和 1，設「> 1」永遠不會響。要用「>= 1」（或「> 0.5」）。第 7 章就是踩到這個。'},
+ {id:'disk',name:'第三關：剩餘空間（GB）',unit:'GB',min:0,max:20,step:1,ops:['>','>=','<','<='],def:{op:'>',th:10,n:1},
+  inc:'資料庫的剩餘空間一整天慢慢往下掉，晚上 9 點之後剩不到 3 GB，就有爆掉的危險（紅色區塊）。',
+  data:Array.from({length:48},(_,i)=>+(18-i*0.36).toFixed(2)),win:[42,47],
+  why:'剩餘空間是「越少越危險」，比較方式要用「<」或「<=」，門檻大約 3。RDS 6-1 看的就是這個。'},
+ {id:'err',name:'第四關：錯誤次數（篩選條件）',unit:'次',min:0,max:60,step:2,ops:['>','>=','<','<='],def:{op:'>',th:40,n:3},
+  inc:'Log 篩選條件把狀態碼 400 以上變成指標。中午 11 點到 12 點新版本壞掉，每 30 分鐘噴出 30 幾次錯誤。平常偶爾有幾次 404，下午 3 點有爬蟲掃了一次，衝到 14 次就停了。',
+  data:mk(R(48,0,4,3).map(Math.round),{22:34,23:38,24:31,30:14}),win:[22,24],
+  why:'門檻要在 14 和 31 之間（例如 20）。預設的「> 40」太高、連續 3 次太嚴，事故會整個漏掉。'}];
+const ev=(v,op,th)=>op==='>'?v>th:op==='>='?v>=th:op==='<'?v<th:v<=th;
+function sim(d,op,th,n){ let c=0; return d.map(v=>{ c=ev(v,op,th)?c+1:0; return c>=n; }); }
+let li=0;
+function intro(){ K.intro(`<div class="rule">怎麼玩：調好條件按「▶ 重播一天」。警報在紅色區塊裡響、其他時間都沒響就過關。每關有 3 次機會，重播失敗一次扣一顆愛心，第一次就成功分數最高。</div>`,()=>{ li=0; next(); }); }
+function next(){ if(li>=LV.length) return K.result(true,'',intro); const L=LV[li]; let tries=0; const c={...L.def};
+  K.stage(L.name);
+  K.main.innerHTML=`<div class="inc">🧾 ${L.inc}</div><svg class="ch" id="ch" viewBox="0 0 640 230"></svg>
+   <div class="ctl"><span>比較方式</span><select id="op">${L.ops.map(o=>`<option ${o===c.op?'selected':''}>${o}</option>`).join('')}</select>
+   <span>門檻</span><span style="display:flex;gap:8px;align-items:center"><input type="range" id="th" min="${L.min}" max="${L.max}" step="${L.step}" value="${c.th}"><b id="thv" style="min-width:56px">${c.th}</b></span>
+   <span>連續幾個資料點</span><select id="n">${[1,2,3,4].map(x=>`<option ${x===c.n?'selected':''}>${x}</option>`).join('')}</select></div>
+   <div class="cond" id="cond"></div><div class="bar"><button class="primary" id="go">▶ 重播一天</button></div><div class="tries" id="tr">還有 3 次機會</div><div class="fb" id="fb"></div>`;
+  const W=640,H=230,PL=40,PR=10,PT=12,PB=26, X=i=>PL+i*(W-PL-PR)/(L.data.length-1), Y=v=>PT+(1-(v-L.min)/(L.max-L.min))*(H-PT-PB);
+  const draw=(fired,upto)=>{ const svg=K.$('ch'); let s='';
+    s+=`<rect x="${X(L.win[0])-5}" y="${PT}" width="${X(L.win[1])-X(L.win[0])+10}" height="${H-PT-PB}" fill="var(--bad-bg)" />`;
+    for(let k=0;k<=4;k++){ const v=L.min+(L.max-L.min)*k/4; s+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${PL-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--sub)">${+v.toFixed(1)}</text>`; }
+    [0,12,24,36,47].forEach(i=>s+=`<text x="${X(i)}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--sub)">${String(Math.floor(i/2)).padStart(2,'0')}:${i%2?'30':'00'}</text>`);
+    s+=`<polyline fill="none" stroke="var(--blue)" stroke-width="2.2" points="${L.data.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+    s+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(c.th)}" y2="${Y(c.th)}" stroke="var(--purple)" stroke-width="2"/><text x="${W-PR-4}" y="${Y(c.th)-5}" font-size="11.5" text-anchor="end" fill="var(--purple)" font-weight="700">門檻 ${c.th}</text>`;
+    if(fired) fired.forEach((f,i)=>{ if(i>upto) return; s+=`<circle cx="${X(i)}" cy="${Y(L.data[i])}" r="${f?5.5:2.5}" fill="${f?'var(--bad)':'var(--blue)'}"/>`; if(f&&(i===0||!fired[i-1])) s+=`<text x="${X(i)}" y="${Y(L.data[i])-10}" font-size="15" text-anchor="middle">🔔</text>`; });
+    if(upto!==undefined&&upto<L.data.length-1) s+=`<line x1="${X(upto)}" x2="${X(upto)}" y1="${PT}" y2="${H-PB}" stroke="var(--gold)" stroke-width="2"/>`;
+    svg.innerHTML=s; };
+  const cond=()=>{ K.$('cond').textContent=`當 ${L.name.split('：')[1]} ${c.op} ${c.th}${L.unit?' '+L.unit:''}，連續 ${c.n} 個資料點 → ALARM → 發到 SNS`; };
+  ['op','th','n'].forEach(k=>K.$(k).oninput=()=>{ c[k]=k==='op'?K.$(k).value:+K.$(k).value; if(k==='th') K.$('thv').textContent=c.th; cond(); draw(); });
+  cond(); draw();
+  K.$('go').onclick=()=>{ K.$('go').disabled=true; ['op','th','n'].forEach(k=>K.$(k).disabled=true); const f=sim(L.data,c.op,+c.th,+c.n); let i=0;
+    const tm=setInterval(()=>{ draw(f,i); i++; if(i>=L.data.length){ clearInterval(tm); judge(f); } },40); };
+  const judge=f=>{ tries++; const inWin=f.some((x,i)=>x&&i>=L.win[0]&&i<=L.win[1]), outWin=f.filter((x,i)=>x&&(i<L.win[0]||i>L.win[1])).length;
+    const fb=K.$('fb');
+    if(inWin&&!outWin){ const pts=[160,110,70][tries-1]; K.good(pts,K.$('go')); K.cleared(L.id); fb.className='fb ok'; fb.innerHTML=`✔ 警報剛好在出事時響，平常都安安靜靜。${L.why}<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">${li+1<LV.length?'下一關 ▶':'看結算 ▶'}</button></p>`; K.$('nx').onclick=()=>{ li++; next(); }; return; }
+    const msg=!inWin&&!outWin?'🔕 一整天都沒響，事故整個漏掉了。':!inWin?`事故沒抓到，還亂響了 ${outWin} 次。`:`有抓到事故，但平常也亂響了 ${outWin} 次，大家會開始忽略警報。`;
+    const over=K.miss({id:L.id,s:L.name,a:'正確設法',w:L.why}); fb.className='fb bad';
+    if(over||tries>=3){ fb.innerHTML=`✘ ${msg}<br>${L.why}<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">${over?'看結算':li+1<LV.length?'下一關 ▶':'看結算 ▶'}</button></p>`; K.$('nx').onclick=()=>{ if(over) return K.result(false,'',intro); li++; next(); }; return; }
+    fb.innerHTML=`✘ ${msg} 調整一下再重播。`; K.$('tr').textContent=`還有 ${3-tries} 次機會`; K.$('go').disabled=false; ['op','th','n'].forEach(k=>K.$(k).disabled=false); };
+}
+intro();
+</script></body></html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>s3-flow｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'S3 存取和版本控制', viewBox:[820,400],
+  areas:[{x:300,y:40,w:300,h:330,label:'儲存貯體 course-site-photos（雪梨）',color:'green',fade:.18}],
+  nodes:[
+    {id:'me',x:110,y:90,w:140,label:'我（主控台）',sub:'上傳',color:'purple',d:'在主控台上傳照片。'},
+    {id:'out',x:110,y:210,w:140,label:'外面的人',sub:'直接開網址',color:'red',d:'沒有任何權限的人，直接打開物件網址。'},
+    {id:'ec2',x:110,y:320,w:140,label:'EC2',sub:'掛 IAM 角色',color:'blue',d:'有 course-site-role，可以讀這個儲存貯體。'},
+    {id:'bpa',x:450,y:100,w:220,label:'封鎖公開存取',sub:'預設全開',color:'orange',d:'擋掉所有公開的存取，外人看不到。'},
+    {id:'obj',x:450,y:200,w:240,label:'photos/aws-saa/a.jpg',sub:'版本 v1',color:'green',d:'物件的 key 就是完整路徑，資料夾只是 key 的一部分。'},
+    {id:'old',x:450,y:300,w:240,label:'舊版本',sub:'v1 還留著',color:'gray',hidden:true,d:'開了版本控制，覆蓋或刪除都會留下舊版本。'},
+    {id:'ver',x:700,y:200,w:150,label:'版本控制',sub:'關',color:'gray',d:'CloudFormation 單元 2 用變更集打開。'}
+  ],
+  lines:[{from:'me',to:'obj',arrow:true},{from:'out',to:'bpa',arrow:true,dash:true,color:'red'},{from:'ec2',to:'obj',arrow:true},{from:'ver',to:'obj',dash:true},{from:'obj',to:'old',dash:true}],
+  scenarios:[
+    {name:'① 上傳和存取',intro:'照片上傳之後，三個人來拿，結果不一樣。',steps:[
+      {at:'me',tok:'上傳',x:'在 photos/aws-saa/ 底下上傳照片。路徑要跟網站程式寫的一樣，差一個字就找不到。'},
+      {at:'obj',tok:'存好',x:'物件存進去了，key 是 photos/aws-saa/a.jpg。',set:{obj:{color:'green'}}},
+      {at:'bpa',tok:'403',bad:true,t:'外人直接開網址',x:'封鎖公開存取擋下來，看到 Access Denied。第 4 章確認過，這是正確的。'},
+      {at:'obj',tok:'GetObject',t:'EC2 用角色來讀',x:'EC2 的角色有讀這個儲存貯體的權限，拿得到照片。'}]},
+    {name:'② 刪錯了，用版本救回來',base:{ver:{sub:'啟用',color:'green'}},steps:[
+      {at:'ver',tok:'啟用',x:'版本控制打開之後，每次覆蓋都會留下舊版本。'},
+      {at:'obj',tok:'覆蓋',x:'上傳同名的新照片，變成 v2，v1 變成舊版本。',set:{obj:{sub:'版本 v2'},old:{hidden:false}}},
+      {at:'obj',tok:'刪除',bad:true,t:'不小心刪掉',x:'按刪除只是蓋上一個「刪除標記」，畫面上看起來不見了。',set:{obj:{sub:'刪除標記',color:'red'}}},
+      {at:'old',tok:'還在',x:'打開「顯示版本」，v2 和 v1 都還在。',set:{old:{sub:'v2、v1 都在',color:'orange'}}},
+      {at:'obj',tok:'救回',x:'把刪除標記刪掉，照片回來了。沒開版本控制的話，這一步就救不回來。',set:{obj:{sub:'版本 v2',color:'green'}}}]}
+  ]
+});
+</script></body></html>

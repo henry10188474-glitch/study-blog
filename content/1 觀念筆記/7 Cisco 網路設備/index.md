@@ -56,4 +56,4 @@ flowchart TB
 |---|---|
 | MAC、ARP、乙太網路訊框 | [[2-1 乙太網路]] |
 | VLAN 基本觀念、子網路切割 | [[3-1 VLAN 與子網路切割]] |
-| 雲端上的路由表、NACL、NAT Gateway | [[1 觀念筆記/4 VPC/index\|VPC 網路]] |
+| 雲端上的路由表、NACL、NAT Gateway | [[1 觀念筆記/4 AWS/1 VPC/index\|VPC 網路]] |

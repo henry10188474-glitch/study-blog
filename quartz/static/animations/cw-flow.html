@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>cw-flow｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'CloudWatch 指標、Log 和警報', viewBox:[820,420],
+  areas:[{x:20,y:40,w:200,h:350,label:'EC2 主機',color:'blue',fade:.15},{x:260,y:40,w:540,h:350,label:'CloudWatch',color:'orange',fade:.12}],
+  nodes:[
+    {id:'cpu',x:120,y:100,w:160,label:'CPU、狀態檢查',sub:'內建就有',color:'blue',d:'從主機外面就看得到的指標，在 AWS/EC2 命名空間。'},
+    {id:'ag',x:120,y:220,w:160,label:'CloudWatch Agent',sub:'要自己裝',color:'blue',d:'裝在主機裡，送記憶體指標和 nginx Log。角色要有 CloudWatch 權限。'},
+    {id:'met',x:380,y:100,w:170,label:'指標 Metrics',sub:'一串數字',color:'orange',d:'隨時間變化的數字。'},
+    {id:'log',x:380,y:250,w:170,label:'Log 群組',sub:'nginx access log',color:'orange',d:'nginx 的紀錄一行一行送上來。'},
+    {id:'flt',x:600,y:250,w:170,label:'指標篩選條件',sub:'狀態碼 ≥ 400',color:'purple',d:'把符合條件的 Log 筆數變成一個指標。'},
+    {id:'ins',x:380,y:350,w:170,label:'Logs Insights',sub:'查詢統計',color:'gray',d:'用查詢語法統計各種狀態碼有幾筆。'},
+    {id:'al',x:600,y:100,w:170,label:'警報 Alarm',sub:'OK',color:'green',d:'指標超過門檻，連續幾次就進 ALARM。'},
+    {id:'sns',x:740,y:350,w:110,label:'SNS',sub:'寄信',color:'pink',d:'警報的動作：發到 SNS 主題，主題寄信。'},
+    {id:'can',x:120,y:340,w:160,label:'金絲雀',sub:'每 5 分鐘開網站',color:'teal',d:'從外面模擬使用者開網站，安全群組被改也抓得到。'}
+  ],
+  lines:[{from:'cpu',to:'met',arrow:true},{from:'ag',to:'met',arrow:true,dash:true},{from:'ag',to:'log',arrow:true},{from:'log',to:'flt',arrow:true},{from:'flt',to:'met',arrow:true,dash:true},{from:'log',to:'ins',dash:true},{from:'met',to:'al',arrow:true},{from:'al',to:'sns',arrow:true},{from:'can',to:'met',arrow:true,dash:true}],
+  scenarios:[
+    {name:'① CPU 跑滿，收到警報信',intro:'第 7 章故意把 CPU 跑滿，看警報怎麼一路響到信箱。',steps:[
+      {at:'cpu',tok:'CPU 100%',x:'用壓力測試把 CPU 跑滿。',set:{cpu:{color:'red',sub:'CPU 100%'}}},
+      {at:'met',tok:'記錄',x:'CPUUtilization 的數字送進 CloudWatch。'},
+      {at:'al',tok:'ALARM',bad:true,t:'超過門檻',x:'連續超過門檻，警報從 OK 變 ALARM。',set:{al:{color:'red',sub:'ALARM'}}},
+      {at:'sns',tok:'寄信',x:'警報發到 SNS 主題，信箱收到警報信。'}]},
+    {name:'② Log 錯誤太多',steps:[
+      {at:'ag',tok:'裝 Agent',x:'第 8 章先幫角色加 CloudWatch 權限，再裝 Agent。'},
+      {at:'log',tok:'送 Log',x:'nginx 的 access log 送進 Log 群組。'},
+      {at:'ins',tok:'統計',x:'用 Logs Insights 統計狀態碼，看 200、404、500 各幾筆。'},
+      {at:'flt',tok:'變數字',t:'指標篩選條件',x:'條件設狀態碼 400 以上，每一筆就加 1，變成一個指標。'},
+      {at:'al',tok:'ALARM',bad:true,x:'錯誤次數超過門檻就響，一樣發到 SNS。',set:{al:{color:'red',sub:'錯誤太多'}}}]},
+    {name:'③ 主機正常，網站卻掛了',steps:[
+      {at:'cpu',tok:'正常',x:'第 9 章安全群組的 80 被刪，CPU、狀態檢查全部正常。',set:{cpu:{color:'green',sub:'一切正常'}}},
+      {at:'can',tok:'逾時',bad:true,t:'金絲雀',x:'金絲雀從外面開網站，開不起來。',set:{can:{color:'red',sub:'開不到網站'}}},
+      {at:'al',tok:'ALARM',bad:true,x:'金絲雀的警報響了。只看主機的指標，這次會完全沒發現。',set:{al:{color:'red',sub:'ALARM'}}}]}
+  ]
+});
+</script></body></html>

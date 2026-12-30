@@ -81,6 +81,6 @@ flowchart TB
 | 想看什麼 | 去哪裡 |
 |---|---|
 | 虛擬機和容器、Kubernetes 的觀念 | [[1 觀念筆記/5 容器與 Kubernetes/index\|容器與 Kubernetes]] |
-| Docker 的白板圖解 | [[雲端 5 DevOps 課堂白板圖解]] |
-| Docker 指令速查 | [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]] |
+| Docker 的白板圖解 | [[雲端 4 DevOps 課堂白板圖解]] |
+| Docker 指令速查 | [[雲端 8 Git、Docker 和 GitHub Actions 指令速查]] |
 | 用 compose 架資料庫 | [[2 實作紀錄/6 資料庫/index\|資料庫]] |

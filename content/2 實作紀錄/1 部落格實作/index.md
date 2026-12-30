@@ -69,5 +69,5 @@ flowchart TB
 | 想看什麼 | 去哪裡 |
 |---|---|
 | 部落格為什麼這樣設計 | [[1 觀念筆記/6 部落格建置/index\|部落格建置]] |
-| Git 和 GitHub Actions 的白板圖解 | [[雲端 5 DevOps 課堂白板圖解]] |
-| Git 指令速查 | [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]] |
+| Git 和 GitHub Actions 的白板圖解 | [[雲端 4 DevOps 課堂白板圖解]] |
+| Git 指令速查 | [[雲端 8 Git、Docker 和 GitHub Actions 指令速查]] |

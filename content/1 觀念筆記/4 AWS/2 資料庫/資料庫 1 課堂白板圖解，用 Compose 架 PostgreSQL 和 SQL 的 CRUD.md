@@ -7,6 +7,7 @@ tags:
   - 虛擬化/Docker
 description: "把資料庫課的 6 張白板整理成 4 個主題：用 Docker Compose 和 .env 架 PostgreSQL、用 pgAdmin 透過 5432 連進資料庫，SQL 的建表、CRUD 和交易（BEGIN、COMMIT、ROLLBACK），以及 RDS 和自己架資料庫的差異"
 aliases:
+  - "1 觀念筆記/8 資料庫/資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "1 觀念筆記/3 雲端/2 白板圖解/雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "1 觀念筆記/3 雲端/雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
@@ -208,13 +209,13 @@ flowchart TB
 
 上面切換五種情境：CRUD、交易、索引、權限、鎖定。按播放，或按「下一步」慢慢看。
 
-<iframe src="../../static/animations/sql-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="SQL 怎麼動資料互動動畫"></iframe>
+<iframe src="../../../static/animations/sql-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="SQL 怎麼動資料互動動畫"></iframe>
 
 ### 玩小遊戲：資料庫管理員的一天
 
 拼 SQL、指令配對、快問快答、看錯誤訊息找原因。
 
-<iframe src="../../static/animations/sql-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="SQL 小遊戲"></iframe>
+<iframe src="../../../static/animations/sql-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="SQL 小遊戲"></iframe>
 
 ---
 
@@ -277,7 +278,7 @@ SQL 是語言、RDS 是服務，兩個不是同一層。
 ## 系列導覽
 
 - 下一篇：[[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]
-- 回到目錄：[[1 觀念筆記/8 資料庫/index|資料庫]]
+- 回到目錄：[[1 觀念筆記/4 AWS/2 資料庫/index|資料庫]]
 
 ## 相關筆記
 
@@ -286,5 +287,5 @@ SQL 是語言、RDS 是服務，兩個不是同一層。
 - [[容器 2-2 重建容器與掛載主機資料夾]]：為什麼資料要放 volume
 - [[容器 6-2 Trivy 上線前資安檢查（下），軟體專案層和封裝層]]：.env 金鑰被推上 GitHub 的例子
 - [[RDS 實作總覽，從建立到清理的完整流程]]：RDS 實作 1-1 到 8-1 的流程，有動畫和小遊戲
-- [[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：所有白板圖解串成的大流程圖
+- [[雲端 6 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：所有白板圖解串成的大流程圖
 %% AI 管理區：結束 %%

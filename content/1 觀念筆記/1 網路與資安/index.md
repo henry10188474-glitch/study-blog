@@ -57,6 +57,6 @@ flowchart TB
 | 想看什麼 | 去哪裡 |
 |---|---|
 | 交換器、VLAN、路由的實際做法 | [[1 觀念筆記/7 Cisco 網路設備/index\|Cisco 網路設備]] |
-| 雲端上的網路（子網路、路由表、防火牆） | [[1 觀念筆記/4 VPC/index\|VPC 網路]] |
+| 雲端上的網路（子網路、路由表、防火牆） | [[1 觀念筆記/4 AWS/1 VPC/index\|VPC 網路]] |
 | Linux 上的網路服務（DHCP、DNS、防火牆） | [[Linux 4 網路服務整合，防火牆到監控和備份]] |
 | VPN 和 IPSec（原理和 Cisco 建隧道） | [[Cisco 8 IPSec VPN，原理和建隧道五步驟]] |

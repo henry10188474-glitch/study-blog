@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ec2-flow｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'EC2 開機和連線', viewBox:[820,420],
+  areas:[{x:170,y:30,w:630,h:370,label:'VPC',color:'orange',fade:.15},{x:330,y:60,w:220,h:150,label:'公有子網路',color:'green',fade:.25},{x:330,y:235,w:220,h:150,label:'私有子網路',color:'gray',fade:.25,dash:true}],
+  nodes:[
+    {id:'u',x:70,y:135,w:110,label:'使用者',sub:'開網站',color:'purple',d:'從瀏覽器打開課程網站。'},
+    {id:'igw',x:240,y:135,w:110,label:'網際網路閘道',sub:'IGW',color:'blue',d:'VPC 通往網際網路的大門。公有子網路的路由表有一條 0.0.0.0/0 指到這裡。'},
+    {id:'sg',x:440,y:110,w:150,label:'安全群組',sub:'開 80、22',color:'orange',d:'掛在主機外面的防火牆，沒開的埠一律擋掉（對方會等到逾時）。'},
+    {id:'ec2',x:440,y:175,w:150,label:'EC2',sub:'t3.micro',color:'gray',d:'Amazon Linux 2023、t3.micro。'},
+    {id:'priv',x:440,y:310,w:150,label:'EC2（放錯）',sub:'沒有往 IGW 的路',color:'gray',hidden:true,d:'私有子網路的路由表沒有往網際網路閘道的路，外面連不進來。'},
+    {id:'role',x:680,y:110,w:150,label:'IAM 角色',sub:'course-site-role',color:'purple',d:'掛在 EC2 上，讓它可以讀 S3，機器上不用放金鑰。'},
+    {id:'s3',x:680,y:230,w:150,label:'S3',sub:'課程照片',color:'green',shape:'db',d:'照片放在 S3，預設不公開。'},
+    {id:'ud',x:680,y:340,w:150,label:'User Data',sub:'開機腳本',color:'blue',d:'第一次開機自動執行：裝 Docker、Git，下載網站，從 S3 同步照片。'}
+  ],
+  lines:[{from:'u',to:'igw',arrow:true},{from:'igw',to:'sg',arrow:true},{from:'sg',to:'ec2',arrow:true},{from:'ec2',to:'role',dash:true},{from:'role',to:'s3',arrow:true,dash:true},{from:'ud',to:'ec2',arrow:true,dash:true},{from:'igw',to:'priv',arrow:true,dash:true,color:'red'}],
+  scenarios:[
+    {name:'① 開機自動裝好網站',intro:'開一台 EC2，讓它開機自己把網站裝好、照片抓下來。',steps:[
+      {at:'ec2',tok:'開機',t:'選好 AMI 和機型',x:'AMI 選 Amazon Linux 2023（x86），機型 t3.micro，放在公有子網路、自動給公有 IP。',set:{ec2:{color:'orange',sub:'pending'}}},
+      {at:'ud',tok:'跑腳本',t:'User Data',x:'第一次開機會自動跑 User Data：裝 Docker 和 Git、下載課程網站。',set:{ec2:{color:'green',sub:'running'}}},
+      {at:'role',tok:'拿權限',t:'扮演 IAM 角色',x:'要從 S3 同步照片，EC2 扮演 course-site-role，拿到短效憑證。機器上沒有任何金鑰。'},
+      {at:'s3',tok:'同步',t:'aws s3 sync',x:'用角色的權限把 photos/aws-saa/ 底下的照片同步到主機。'},
+      {at:'ec2',tok:'上線',x:'Docker 把網站跑起來，照片也有了。',set:{ec2:{sub:'網站 + 照片'}}}]},
+    {name:'② 使用者連進來',base:{ec2:{color:'green',sub:'running'}},steps:[
+      {at:'u',tok:'HTTP',x:'使用者打開公有 IP。'},
+      {at:'igw',tok:'進 VPC',t:'網際網路閘道',x:'公有子網路的路由表有 0.0.0.0/0 → IGW，封包進得來也回得去。'},
+      {at:'sg',tok:'80',t:'安全群組',x:'安全群組有開 HTTP 80，放行。'},
+      {at:'ec2',tok:'200 OK',x:'nginx 回傳網頁，使用者看到課程網站。'}]},
+    {name:'③ 三種連不上',base:{ec2:{color:'green',sub:'running'}},steps:[
+      {at:'priv',tok:'逾時',bad:true,t:'放到私有子網路',x:'第 6 章第一次就選錯：主機在私有子網路，路由表沒有往 IGW 的路，外面怎麼連都逾時。',set:{priv:{hidden:false,color:'red'}}},
+      {at:'sg',tok:'逾時',bad:true,t:'安全群組沒開 80',x:'第 9 章有人刪掉 80 埠規則：主機一切正常，但封包在門口被擋，一樣是逾時。',set:{priv:{hidden:true},sg:{color:'red',sub:'80 被刪'}}},
+      {at:'s3',tok:'照片不見',bad:true,t:'腳本沒跑完',x:'網站開得起來但沒有照片：從系統日誌看到同步指令被斷行，User Data 沒跑完。',set:{sg:{color:'orange',sub:'開 80、22'},ec2:{sub:'少了照片',color:'orange'}}},
+      {at:'ec2',tok:'修好',x:'查的順序：子網路和路由表 → 安全群組 → 主機裡的服務和日誌。',set:{ec2:{color:'green',sub:'網站 + 照片'}}}]}
+  ]
+});
+</script></body></html>

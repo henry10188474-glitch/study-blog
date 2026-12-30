@@ -232,5 +232,5 @@ course-site-status-check 和 course-site-cpu-high 都在清單上，動作都已
 - [[AWS 實作紀錄總覽]]
 - [[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]：上一章
 - [[AWS 第 8 章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]：下一章
-- [[雲端 6 AWS 課堂白板圖解]]：04 CloudWatch 從資料到警報
+- [[雲端 5 AWS 課堂白板圖解]]：04 CloudWatch 從資料到警報
 %% AI 管理區：結束 %%

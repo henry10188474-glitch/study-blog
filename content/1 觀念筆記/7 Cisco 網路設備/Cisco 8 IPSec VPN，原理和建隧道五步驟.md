@@ -150,6 +150,6 @@ flowchart LR
 ## 相關筆記
 
 - [[Cisco 7 NAT 和 PAT 位址轉換]]（NAT 和 VPN 不相容）
-- [[雲端 2 AWS 全景架構圖和常用服務]]（AWS 上的 Site-to-Site VPN）
+- [[AWS 1 全景架構圖和常用服務]]（AWS 上的 Site-to-Site VPN）
 - [[資訊安全，從資訊蒐集到個人防護]]（加密和中間人攻擊）
 %% AI 管理區：結束 %%

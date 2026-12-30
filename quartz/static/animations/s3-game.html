@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>倉庫管理員</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 模擬主控台：左邊是儲存貯體的樣子，右邊是主管的工單；按對的按鈕完成工單
+const CSS=`
+.con{display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+@media(max-width:620px){.con{grid-template-columns:1fr}}
+.bk{background:var(--chip);border-radius:10px;padding:10px;font-size:13.5px;line-height:1.7}
+.bk h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;border:1px solid var(--line);background:var(--card)}
+.tag.on{border-color:var(--ok);color:var(--ok)} .tag.off{color:var(--sub)}
+.tree{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.tree .o{padding:2px 4px;border-radius:4px} .tree .o.new{animation:kpop .6s;background:var(--ok-bg)}
+.tree .v{color:var(--sub);padding-left:16px} .tree .dm{color:var(--bad)}
+.ticket{background:var(--gold-bg);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;line-height:1.7}
+.ticket .no{font-size:12px;color:var(--sub)}
+.acts{display:grid;gap:6px;margin-top:8px} .acts button{text-align:left;line-height:1.45}
+.acts .lab{font-size:12px;color:var(--sub);margin-top:4px}`;
+const K=GameKit({key:'s3-keeper',title:'倉庫管理員',hearts:3,css:CSS,
+ story:{avatar:'📦',role:'course-site-photos 倉庫的管理員',
+  brief:'左邊是你管的儲存貯體，右邊會一張一張出現主管的工單。照工單按下主控台上的按鈕，有些按鈕看起來能用，但會留下資安問題或根本沒效。',
+  win:'工單全部處理完，照片一張都沒弄丟，主管把倉庫鑰匙正式交給你。',lose:'倉庫被你搞得有點亂……回去看一次 S3 動畫再來。'}});
+let st;
+const T=[
+ {id:'up',no:'工單 1',t:'網站程式會去 <code>photos/aws-saa/</code> 底下找照片。把 <b>a.jpg</b> 上傳到對的位置。',lab:'上傳到哪個 key？',
+  acts:[['photos/aws-saa/a.jpg',1],['photo/aws-saa/a.jpg',0],['aws-saa/photos/a.jpg',0],['photos/aws_saa/a.jpg',0]],
+  ok:s=>{s.objs.push({k:'photos/aws-saa/a.jpg',v:['v1']});},why:'S3 沒有真的資料夾，路徑就是 key 的一部分，跟程式差一個字就找不到。'},
+ {id:'out',no:'工單 2',t:'同學把照片網址直接貼到瀏覽器開，會看到什麼？',lab:'選一個結果',
+  acts:[['403 Access Denied，因為封鎖公開存取',1],['看得到照片，因為上傳成功了',0],['404 Not Found，因為還沒同步',0]],why:'儲存貯體預設封鎖公開存取，直接開網址被拒絕是正確的，第 4 章確認過。'},
+ {id:'web',no:'工單 3',t:'讓 EC2 上的網站拿得到照片，又不要讓外人看到。',lab:'要怎麼做？',
+  acts:[['給 EC2 掛一個能讀這個儲存貯體的 IAM 角色',1],['關掉封鎖公開存取，把照片設成公開',0],['把我的存取金鑰寫進 EC2 的 User Data',0]],why:'用 IAM 角色讓主機拿權限，照片保持不公開，機器上也不放金鑰。'},
+ {id:'ver',no:'工單 4',t:'主管：「上次有人刪錯照片救不回來。以後刪錯或覆蓋錯都要救得回來。」',lab:'打開哪個設定？',
+  acts:[['版本控制',1],['關掉封鎖公開存取',0],['加一個 Project 標籤',0],['換到東京區',0]],ok:s=>{s.ver=true;},why:'版本控制會把每次覆蓋或刪除前的舊版本留下來。'},
+ {id:'over',no:'工單 5',t:'工程師上傳了一張新的 a.jpg 把舊的蓋掉，接著又不小心把 a.jpg 刪了。畫面上看不到它了。先確認舊版本還在不在。',lab:'要按哪個？',pre:s=>{s.objs[0].v=['v1','v2'];s.objs[0].dm=true;},
+  acts:[['打開「顯示版本」',1],['重新整理頁面',0],['去 CloudTrail 查',0]],ok:s=>{s.show=true;},why:'刪除之後畫面上預設看不到，要打開「顯示版本」才看得到舊版本和刪除標記。'},
+ {id:'rest',no:'工單 6',t:'舊版本都在。把 a.jpg 救回來，而且要是最新的 v2。',lab:'刪掉哪一個？',
+  acts:[['刪掉「刪除標記」',1],['刪掉 v2',0],['刪掉 v1',0],['關掉版本控制',0]],ok:s=>{s.objs[0].dm=false;},why:'開了版本控制，刪除只是蓋上刪除標記；把標記刪掉，最新的 v2 就回來了。'},
+ {id:'name',no:'工單 7',t:'另一個專案要建一個叫 <b>photos</b> 的儲存貯體，主控台說「名稱已經存在」，可是你的帳號裡明明沒有。',lab:'為什麼？',
+  acts:[['儲存貯體名稱全世界所有帳號都不能重複，換一個名字',1],['要先刪掉 course-site-photos',0],['要換到別的區域就能用',0]],why:'儲存貯體名稱是全球唯一的，別人用過你就不能用。'},
+ {id:'del',no:'工單 8',t:'課程結束要收尾。按刪除儲存貯體，結果失敗了。',lab:'要先做什麼？',
+  acts:[['先清空儲存貯體，連舊版本一起刪掉',1],['先把版本控制關掉就能刪',0],['先拿掉 Project 標籤',0]],ok:s=>{s.objs=[];s.gone=true;},why:'儲存貯體裡還有物件（包括舊版本）就刪不掉，第 10 章要先清空。'}];
+function draw(){ const o=st.objs.map(x=>`<div class="o ${x.fresh?'new':''}">📄 ${x.dm&&!st.show?'<span class="dm">（看不到了）</span>':x.k}</div>${st.show?x.v.slice().reverse().map((v,i)=>`<div class="v">↳ ${v}${i===0&&!x.dm?'（最新）':''}</div>`).join('')+(x.dm?'<div class="v dm">↳ 刪除標記（最新）</div>':''):''}`).join('');
+  K.$('bk').innerHTML=`<h4><span>🪣 ${st.gone?'<s>course-site-photos</s>（已刪除）':'course-site-photos'}</span><span><span class="tag on">🔒 封鎖公開存取</span> <span class="tag ${st.ver?'on':'off'}">🕘 版本控制：${st.ver?'啟用':'關'}</span></span></h4><div class="tree">${o||'<span class="muted">（空的）</span>'}</div><div class="muted" style="margin-top:4px">雪梨區 · Project = course-site${st.show?' · 正在顯示版本':''}</div>`; st.objs.forEach(x=>x.fresh=false); }
+function intro(){ K.intro(`<div class="rule">怎麼玩：照右邊工單按一個按鈕。按對了左邊的儲存貯體會跟著變；按錯會扣愛心，然後告訴你為什麼。</div>`,()=>{ st={objs:[],ver:false,show:false,gone:false}; ti=0; next(); }); }
+let ti=0;
+function next(){ if(ti>=T.length) return K.result(true,'',intro); const t=T[ti]; if(t.pre) t.pre(st); K.stage(`${t.no} / ${T.length}`);
+  K.main.innerHTML=`<div class="con"><div class="bk" id="bk"></div><div><div class="ticket"><div class="no">📋 ${t.no}</div>${t.t}</div><div class="acts"><div class="lab">${t.lab}</div>${K.shuffle(t.acts).map(a=>`<button data-ok="${a[1]}">${a[0]}</button>`).join('')}</div><div class="fb" id="fb"></div></div></div>`; draw();
+  K.main.querySelectorAll('.acts button').forEach(b=>b.onclick=()=>{ K.main.querySelectorAll('.acts button').forEach(x=>x.disabled=true); const fb=K.$('fb'); let over=false;
+    if(b.dataset.ok==='1'){ b.style.borderColor='var(--ok)'; K.good(100,b); K.cleared(t.id); if(t.ok){ t.ok(st); if(st.objs[0]) st.objs[0].fresh=true; draw(); } fb.className='fb ok'; fb.innerHTML='✔ '+t.why; }
+    else{ b.style.borderColor='var(--bad)'; K.main.querySelector('.ticket').classList.add('shake'); over=K.miss({id:t.id,s:t.t.replace(/<[^>]+>/g,'').slice(0,40)+'…',a:t.acts.find(a=>a[1])[0],w:t.why}); if(t.ok){ t.ok(st); draw(); } fb.className='fb bad'; fb.innerHTML=`✘ 應該是「${t.acts.find(a=>a[1])[0]}」。${t.why}`; }
+    fb.insertAdjacentHTML('beforeend',`<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">${over?'看結算':ti+1<T.length?'下一張工單 ▶':'看結算 ▶'}</button></p>`);
+    K.$('nx').onclick=()=>{ if(over) return K.result(false,'',intro); ti++; next(); }; }); }
+intro();
+</script></body></html>

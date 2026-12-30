@@ -1,5 +1,5 @@
 ---
-title: 雲端 6 AWS 課堂白板圖解
+title: 雲端 5 AWS 課堂白板圖解
 date: 2026-12-22
 tags:
   - 雲端
@@ -8,6 +8,8 @@ tags:
   - 資安/Trivy
 description: "AWS 相關的圖解全部放這一篇，照上課順序分五部分：AWS 課堂白板（EC2、VPC、CloudWatch、部署權限）、白板（二）（VPC 大樓比喻、S3 儲存架構）、課程回顧（上雲五件事、CloudFormation、DevSecOps、Trivy、團隊協作），以及自己畫的 AWS 架構和工作環境架構圖"
 aliases:
+  - "1 觀念筆記/3 雲端/2 白板圖解/雲端 6 AWS 課堂白板圖解"
+  - "雲端 6 AWS 課堂白板圖解"
   - "1 觀念筆記/3 雲端/雲端 6 AWS 課堂白板圖解"
   - "雲端/AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構"
   - "雲端/AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps"
@@ -20,7 +22,7 @@ draft: false
 > [!abstract] 這篇在整理什麼
 > AWS 相關的圖解全部放這一篇，照上課順序分五部分：AWS 課堂白板（EC2、VPC、CloudWatch、部署權限）、白板（二）（VPC 大樓比喻、S3 儲存架構）、課程回顧（上雲五件事、CloudFormation、DevSecOps、Trivy、團隊協作），以及自己畫的 AWS 架構和工作環境架構圖。
 
-AWS 課的白板和我自己畫的架構圖原本分成 5 篇，現在全部合在這一篇，照上課順序排。服務的介紹在 [[雲端 2 AWS 全景架構圖和常用服務]]，實際操作在 [[AWS 實作紀錄總覽]]，指令在 [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]。
+AWS 課的白板和我自己畫的架構圖原本分成 5 篇，現在全部合在這一篇，照上課順序排。服務的介紹在 [[AWS 1 全景架構圖和常用服務]]，實際操作在 [[AWS 實作紀錄總覽]]，指令在 [[雲端 7 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]。
 
 > [!info] 怎麼看這篇
 > - 每個主題都照同一個順序：老師白板原圖 → 流程圖 → 流程步驟解說 → 容易搞混的地方。只放看懂觀念需要的東西。
@@ -545,7 +547,7 @@ flowchart LR
 > 2. 往上看 **Parameters**，找出哪些值可以換。往下看 **Outputs**，確認部署完成後會顯示哪些結果。
 > 3. 範本寫的是預期配置。要清點真正建好的資源，可以到 CloudFormation 的堆疊裡查看資源清單。變更前怎麼確認影響，接著看 03。
 >
-> 以建立 EC2 為例，Parameters 讓你選主機規格，Resources 描述要開的主機，Outputs 顯示主機 ID。完整 YAML 和 S3 範例放在 [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation#三、課程回顧白板|指令速查的課程回顧第 02 節]]。
+> 以建立 EC2 為例，Parameters 讓你選主機規格，Resources 描述要開的主機，Outputs 顯示主機 ID。完整 YAML 和 S3 範例放在 [[雲端 7 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation#三、課程回顧白板|指令速查的課程回顧第 02 節]]。
 
 #### 容易搞混的地方
 
@@ -1303,18 +1305,18 @@ flowchart LR
 
 ## 系列導覽
 
-- 上一篇：[[雲端 5 DevOps 課堂白板圖解]]
-- 下一篇：[[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]
+- 上一篇：[[雲端 4 DevOps 課堂白板圖解]]
+- 下一篇：[[雲端 6 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]
 - 回到目錄：[[1 觀念筆記/3 雲端/2 白板圖解/index|白板圖解]]
 
 ## 相關筆記
 
-- [[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：把這篇和其他白板圖解串成一張大流程圖
-- [[雲端 5 DevOps 課堂白板圖解]]：DevOps 課的白板，Git、Actions、Docker 可以跟第一部分 05、第三部分 04 對照
+- [[雲端 6 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：把這篇和其他白板圖解串成一張大流程圖
+- [[雲端 4 DevOps 課堂白板圖解]]：DevOps 課的白板，Git、Actions、Docker 可以跟第一部分 05、第三部分 04 對照
 - [[CloudFormation 的五種用途]]：第三部分 02、03 的 CloudFormation 對照做過的實作
-- [[雲端 2 AWS 全景架構圖和常用服務]]
+- [[AWS 1 全景架構圖和常用服務]]
 - [[AWS 實作紀錄總覽]]
-- [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]
+- [[雲端 7 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]
 - [[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]：第四部分 03 用的就是這台主機
 - [[VPC 1 怎麼運作，封包從網際網路走到 EC2]]：第一部分 03 和第二部分 01 的 VPC，整理成互動動畫
 %% AI 管理區：結束 %%

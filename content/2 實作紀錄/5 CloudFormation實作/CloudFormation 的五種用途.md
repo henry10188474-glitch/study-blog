@@ -36,7 +36,7 @@ flowchart TB
 | ② 變更 | 改範本之後先看會新增、修改還是重建哪些資源 | 變更集 | [[CloudFormation 單元 2 用變更集開版本控制，再用漂移偵測抓出手動修改\|CF 單元二]]、[[CloudFormation 單元 3 用變更集加上 IAM 角色和 EC2\|CF 單元三]] |
 | ③ 稽核 | 比對實際設定和範本，抓出有人在主控台手動改 | 漂移偵測 | [[CloudFormation 單元 2 用變更集開版本控制，再用漂移偵測抓出手動修改\|CF 單元二]] |
 | ④ 復原 | 資源被刪或壞掉，用同一份範本重建 | 刪除堆疊、重新建立 | [[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境\|RDS 1-1]]（12/30 重建一次）；[[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體\|暖身賽演練篇]]是反例 |
-| ⑤ 自動化 | 範本放進 GitHub，用 PR 審查架構的修改，合併後自動套用 | IaC、cfn-lint | [[雲端 6 AWS 課堂白板圖解\|課程回顧白板]]、[[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路\|全流程圖]] |
+| ⑤ 自動化 | 範本放進 GitHub，用 PR 審查架構的修改，合併後自動套用 | IaC、cfn-lint | [[雲端 5 AWS 課堂白板圖解\|課程回顧白板]]、[[雲端 6 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路\|全流程圖]] |
 
 ## 三、每一種在做什麼
 
@@ -122,5 +122,5 @@ flowchart TB
 - [[CloudFormation 單元 1 第一次部署，用一份範本建出 S3 和 VPC]]
 - [[CloudFormation 單元 2 用變更集開版本控制，再用漂移偵測抓出手動修改]]
 - [[CloudFormation 單元 3 用變更集加上 IAM 角色和 EC2]]
-- [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：CloudFormation 的指令和範本範例
+- [[雲端 7 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：CloudFormation 的指令和範本範例
 %% AI 管理區：結束 %%

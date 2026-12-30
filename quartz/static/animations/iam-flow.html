@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>iam-flow｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'IAM 角色和權限判斷', viewBox:[820,400],
+  nodes:[
+    {id:'ec2',x:90,y:120,w:130,label:'EC2',sub:'想讀 S3',color:'blue',d:'網站主機，要從 S3 同步照片。'},
+    {id:'trust',x:290,y:120,w:160,label:'信任政策',sub:'誰能扮演？',color:'purple',d:'寫著「允許 EC2 服務扮演這個角色」。'},
+    {id:'role',x:500,y:120,w:170,label:'course-site-role',sub:'角色',color:'purple',d:'扮演之後拿到幾小時就過期的短效憑證。'},
+    {id:'perm',x:500,y:260,w:200,label:'權限政策',sub:'s3:GetObject、ListBucket',color:'orange',d:'扮演之後可以做什麼。'},
+    {id:'ok',x:720,y:120,w:140,label:'S3 讀照片',sub:'允許',color:'green',d:'政策有寫到，放行。'},
+    {id:'cw',x:720,y:260,w:140,label:'送 Log 到 CloudWatch',sub:'?',color:'gray',d:'第 8 章要送 Log，原本的角色沒有這個權限。'},
+    {id:'del',x:720,y:360,w:140,label:'刪儲存貯體',sub:'?',color:'gray',d:'網站用不到的動作。'}
+  ],
+  lines:[{from:'ec2',to:'trust',arrow:true},{from:'trust',to:'role',arrow:true},{from:'role',to:'perm'},{from:'perm',to:'ok',arrow:true},{from:'perm',to:'cw',arrow:true,dash:true},{from:'perm',to:'del',arrow:true,dash:true}],
+  scenarios:[
+    {name:'① EC2 扮演角色',intro:'EC2 不放金鑰，靠角色拿權限。',steps:[
+      {at:'ec2',tok:'我要讀 S3',x:'EC2 上的程式要讀 S3。'},
+      {at:'trust',tok:'驗身分',t:'信任政策',x:'先看信任政策：這個角色允許 EC2 服務扮演，通過。'},
+      {at:'role',tok:'短效憑證',x:'拿到短效憑證，過一段時間自動換新，就算外洩也很快失效。'},
+      {at:'perm',tok:'查政策',t:'權限政策',x:'要做的是 s3:GetObject，政策裡有寫允許。'},
+      {at:'ok',tok:'允許',x:'讀到照片了。',set:{ok:{color:'green'}}}]},
+    {name:'② 沒寫到就是拒絕',steps:[
+      {at:'cw',tok:'拒絕',bad:true,t:'權限不夠',x:'第 8 章 Agent 要送 Log，政策沒寫 CloudWatch 的權限，預設拒絕，Log 送不上去。',set:{cw:{color:'red',sub:'AccessDenied'}}},
+      {at:'perm',tok:'加政策',x:'幫角色加上 CloudWatchAgentServerPolicy。',set:{perm:{sub:'+ CloudWatchAgentServerPolicy'}}},
+      {at:'cw',tok:'允許',x:'這次送得上去了。',set:{cw:{color:'green',sub:'允許'}}},
+      {at:'del',tok:'拒絕',t:'最小權限',x:'網站用不到刪儲存貯體，政策沒寫，就算主機被入侵也刪不掉。這就是最小權限。',set:{del:{color:'red',sub:'拒絕（本來就不該有）'}}}]}
+  ]
+});
+</script></body></html>

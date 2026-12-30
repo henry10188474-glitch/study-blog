@@ -39,6 +39,6 @@ flowchart LR
 | 想看什麼 | 去哪裡 |
 |---|---|
 | 手動建同樣資源的紀錄 | [[2 實作紀錄/4 AWS實作/index\|AWS 實作]] |
-| VPC 怎麼運作 | [[1 觀念筆記/4 VPC/index\|VPC 網路]] |
-| CloudFormation 指令速查 | [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]] |
+| VPC 怎麼運作 | [[1 觀念筆記/4 AWS/1 VPC/index\|VPC 網路]] |
+| CloudFormation 指令速查 | [[雲端 7 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]] |
 | RDS 實作用範本備好環境 | [[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]] |

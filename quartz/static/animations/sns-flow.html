@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>sns-flow｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'SNS 主題和訂閱', viewBox:[820,380],
+  nodes:[
+    {id:'a1',x:110,y:80,w:160,label:'CPU 警報',sub:'OK',color:'gray',d:'CloudWatch 警報，動作是發到 SNS 主題。'},
+    {id:'a2',x:110,y:190,w:160,label:'狀態檢查警報',sub:'OK',color:'gray',d:'StatusCheckFailed ≥ 1 就響。'},
+    {id:'a3',x:110,y:300,w:160,label:'金絲雀警報',sub:'OK',color:'gray',d:'網站從外面開不起來就響。'},
+    {id:'tp',x:410,y:190,w:180,label:'SNS 主題',sub:'course-site-alerts',color:'orange',d:'通知的頻道。發的人只要知道主題，不用知道有誰訂閱。'},
+    {id:'s1',x:700,y:110,w:170,label:'我的 Email',sub:'待確認',color:'gray',d:'Email 訂閱建好要去信箱按確認連結。'},
+    {id:'s2',x:700,y:270,w:170,label:'工程師的 Email',sub:'已確認',color:'green',d:'已經按過確認的訂閱。'}
+  ],
+  lines:[{from:'a1',to:'tp',arrow:true},{from:'a2',to:'tp',arrow:true},{from:'a3',to:'tp',arrow:true},{from:'tp',to:'s1',arrow:true,dash:true},{from:'tp',to:'s2',arrow:true}],
+  scenarios:[
+    {name:'① 建主題、訂閱、確認',intro:'第 7 章的順序：先建主題，再訂閱，最後去信箱確認。',steps:[
+      {at:'tp',tok:'建立',x:'建一個標準主題。',set:{tp:{color:'orange'}}},
+      {at:'s1',tok:'訂閱',t:'用 Email 訂閱',x:'通訊協定選 Email，填自己的信箱。狀態是「待確認」。'},
+      {at:'s1',tok:'按確認',t:'去信箱確認',x:'信箱收到 AWS 的確認信，按連結之後變成「已確認」。',set:{s1:{color:'green',sub:'已確認'}}}]},
+    {name:'② 一個警報，所有人收到',base:{s1:{color:'green',sub:'已確認'}},steps:[
+      {at:'a1',tok:'ALARM',bad:true,x:'CPU 跑滿，警報進 ALARM。',set:{a1:{color:'red',sub:'ALARM'}}},
+      {at:'tp',tok:'發布',x:'警報的動作把訊息發到主題。'},
+      {at:'s1',tok:'📧',x:'主題把同一則訊息扇出給每一個已確認的訂閱者。'},
+      {at:'s2',tok:'📧',x:'工程師也收到了。要多一個人收，只要多一個訂閱，警報不用改。'}]},
+    {name:'③ 為什麼我沒收到？',steps:[
+      {at:'a3',tok:'ALARM',bad:true,x:'金絲雀警報響了。',set:{a3:{color:'red',sub:'ALARM'}}},
+      {at:'tp',tok:'發布',x:'訊息到主題。'},
+      {at:'s1',tok:'收不到',bad:true,t:'訂閱還沒確認',x:'我的訂閱還是「待確認」，SNS 不會寄給它。去信箱按確認才會開始收。'},
+      {at:'s2',tok:'📧',x:'已確認的工程師照樣收到。'}]}
+  ]
+});
+</script></body></html>

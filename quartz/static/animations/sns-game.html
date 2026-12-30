@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>通知配線員</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 拉線：警報 → 主題 → 訂閱者；按「發生事故」看誰收到信
+const CSS=`
+.req{background:var(--chip);border-radius:10px;padding:8px 12px;line-height:1.75;margin-bottom:8px}
+.board{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:6px 0;min-height:240px}
+.col{display:flex;flex-direction:column;gap:12px;justify-content:center;z-index:2}
+.col h5{margin:0;text-align:center;color:var(--sub);font-size:12.5px}
+.nd{border:2px solid var(--line);border-radius:10px;padding:8px;text-align:center;background:var(--card);cursor:pointer;font-size:13.5px;line-height:1.4;position:relative;user-select:none}
+.nd:hover{border-color:var(--accent)} .nd.pick{border-color:var(--gold);background:var(--gold-bg);box-shadow:0 0 0 3px var(--gold-bg)}
+.nd.al{border-color:var(--bad)} .nd.tp{border-color:var(--gold);border-radius:99px} .nd.pp{border-color:var(--purple)}
+.nd small{display:block;color:var(--sub);font-size:11.5px}
+.nd .cf{margin-top:4px;font-size:11.5px;padding:2px 8px}
+.nd.got{animation:kpop .5s;background:var(--ok-bg)} .nd.spam{background:var(--bad-bg)} .nd.lost{outline:3px dashed var(--bad)}
+svg.wires{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+svg.wires path{fill:none;stroke:var(--accent);stroke-width:2.5}
+svg.wires path.fl{stroke:var(--gold);stroke-dasharray:8 6;animation:dash .6s linear infinite} @keyframes dash{to{stroke-dashoffset:-14}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+@media(max-width:560px){.board{gap:6px}.nd{font-size:12px;padding:6px 4px}}`;
+const K=GameKit({key:'sns-wire',title:'通知配線員',hearts:3,css:CSS,
+ story:{avatar:'🔌',role:'維運組的通知配線員',
+  brief:'左邊是會響的警報，中間是 SNS 主題，右邊是要收信的人。<b>先點一個、再點另一個</b>就會拉一條線（再點一次同樣兩個就拆掉）。Email 訂閱要按「📧 確認」才算數。配好之後按「🚨 發生事故」，看信寄給了誰。',
+  win:'每個警報都準時寄到對的人手上，主管也沒有半夜被網站警報吵醒。',lose:'該收的沒收到，不該收的一直被吵……回去看一次 SNS 動畫。'}});
+const LV=[
+ {id:'confirm',name:'第一關：收得到信嗎',req:'CPU 警報響的時候，<b>我</b>要收到信。',
+  al:[['cpu','CPU 警報']],tp:[['web','網站警報主題']],pp:[['me','我',false]],want:{cpu:['me']},why:'警報要接到主題、我要訂閱主題，而且 Email 訂閱要確認，三個都要做到。'},
+ {id:'fan',name:'第二關：一個主題扇出',req:'三個網站警報（CPU、狀態檢查、金絲雀）響的時候，<b>我和工程師</b>都要收到。',
+  al:[['cpu','CPU 警報'],['st','狀態檢查警報'],['can','金絲雀警報']],tp:[['web','網站警報主題']],pp:[['me','我',true],['eng','工程師',true]],want:{cpu:['me','eng'],st:['me','eng'],can:['me','eng']},why:'同一組人要收的警報，全部發到同一個主題就好，人訂閱一次就全部收得到。'},
+ {id:'split',name:'第三關：分兩組',req:'網站警報（CPU、金絲雀）通知<b>我和工程師</b>；<b>預算警報</b>只通知<b>主管</b>，不要吵到工程師。',
+  al:[['cpu','CPU 警報'],['can','金絲雀警報'],['bud','預算警報']],tp:[['web','網站警報主題'],['bill','帳單主題']],pp:[['me','我',true],['eng','工程師',true],['boss','主管',true]],want:{cpu:['me','eng'],can:['me','eng'],bud:['boss']},why:'要收的人不一樣，就分成兩個主題。預算警報接到網站主題，工程師就會一直收到帳單信。'},
+ {id:'fix',name:'第四關：交接來的爛攤子',req:'前一個人配到一半就離職了。要求跟第三關一樣：網站警報給我和工程師，預算警報只給主管。<b>先看看哪裡接錯了。</b>',
+  al:[['cpu','CPU 警報'],['can','金絲雀警報'],['bud','預算警報']],tp:[['web','網站警報主題'],['bill','帳單主題']],pp:[['me','我',false],['eng','工程師',true],['boss','主管',true]],
+  pre:[['cpu','web'],['bud','web'],['web','me'],['web','eng'],['bill','boss']],want:{cpu:['me','eng'],can:['me','eng'],bud:['boss']},why:'預算警報接錯主題、金絲雀沒接、我的訂閱還沒確認，三個問題都要修。'}];
+let li=0;
+function intro(){ K.intro(`<div class="rule">怎麼玩：點兩個方塊拉線（警報→主題、主題→人）。按「🚨 發生事故」之後，每個警報輪流響一次：漏寄或多寄都算失敗、扣一顆愛心，可以修好再試。</div>`,()=>{ li=0; next(); }); }
+function next(){ if(li>=LV.length) return K.result(true,'',intro); const L=LV[li]; const links=new Set((L.pre||[]).map(p=>p.join('>'))); const conf={}; L.pp.forEach(p=>conf[p[0]]=p[2]); let pick=null, fails=0;
+  K.stage(L.name);
+  K.main.innerHTML=`<div class="req">📋 ${L.req}</div><div class="board" id="bd"><svg class="wires" id="wr"></svg>
+   <div class="col"><h5>警報</h5>${L.al.map(a=>`<div class="nd al" data-id="${a[0]}" data-t="al">🚨 ${a[1]}</div>`).join('')}</div>
+   <div class="col"><h5>SNS 主題</h5>${L.tp.map(a=>`<div class="nd tp" data-id="${a[0]}" data-t="tp">📣 ${a[1]}</div>`).join('')}</div>
+   <div class="col"><h5>訂閱者（Email）</h5>${L.pp.map(a=>`<div class="nd pp" data-id="${a[0]}" data-t="pp">👤 ${a[1]}<small id="cs-${a[0]}"></small><button class="cf" id="cf-${a[0]}">📧 確認</button></div>`).join('')}</div></div>
+   <div class="bar"><span class="muted" id="hint">點一個警報或主題開始拉線。</span><button class="primary" id="go">🚨 發生事故</button></div><div class="fb" id="fb"></div>`;
+  const bd=K.$('bd'), el=id=>bd.querySelector(`.nd[data-id="${id}"]`);
+  const paintConf=()=>L.pp.forEach(p=>{ K.$('cs-'+p[0]).textContent=conf[p[0]]?'已確認':'待確認'; K.$('cs-'+p[0]).style.color=conf[p[0]]?'var(--ok)':'var(--bad)'; K.$('cf-'+p[0]).style.display=conf[p[0]]?'none':''; });
+  L.pp.forEach(p=>K.$('cf-'+p[0]).onclick=e=>{ e.stopPropagation(); conf[p[0]]=true; paintConf(); });
+  const wires=(flow)=>{ const b=bd.getBoundingClientRect(); K.$('wr').innerHTML=[...links].map(k=>{ const [a,c]=k.split('>'); const A=el(a).getBoundingClientRect(), C=el(c).getBoundingClientRect();
+    const x1=A.right-b.left, y1=A.top+A.height/2-b.top, x2=C.left-b.left, y2=C.top+C.height/2-b.top, mx=(x1+x2)/2;
+    return `<path class="${flow&&flow.has(k)?'fl':''}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`; }).join(''); };
+  new ResizeObserver(()=>wires()).observe(bd);
+  bd.querySelectorAll('.nd').forEach(n=>n.onclick=()=>{ if(K.$('go').disabled) return; const t=n.dataset.t;
+    if(!pick){ if(t==='pp'){ K.$('hint').textContent='從警報或主題開始拉線，再點訂閱者。'; return; } pick=n; n.classList.add('pick'); return; }
+    const a=pick, ta=a.dataset.t; a.classList.remove('pick'); pick=null; if(a===n) return;
+    let k=null; if(ta==='al'&&t==='tp') k=a.dataset.id+'>'+n.dataset.id; else if(ta==='tp'&&t==='pp') k=a.dataset.id+'>'+n.dataset.id; else if(ta==='tp'&&t==='al') k=n.dataset.id+'>'+a.dataset.id;
+    if(!k){ K.$('hint').textContent='線只能拉：警報 → 主題，或 主題 → 訂閱者。'; return; }
+    links.has(k)?links.delete(k):links.add(k); K.$('hint').textContent=`目前 ${links.size} 條線`; wires(); });
+  paintConf(); setTimeout(()=>wires(),50);
+  K.$('go').onclick=async()=>{ K.$('go').disabled=true; bd.querySelectorAll('.nd').forEach(n=>n.classList.remove('got','spam','lost')); let bad=[];
+    for(const [aid,an] of L.al){ const tps=[...links].filter(k=>k.startsWith(aid+'>')).map(k=>k.split('>')[1]); const subs=new Set(); const flow=new Set(tps.map(t=>aid+'>'+t));
+      tps.forEach(t=>[...links].filter(k=>k.startsWith(t+'>')).forEach(k=>{ const p=k.split('>')[1]; flow.add(k); if(conf[p]) subs.add(p); }));
+      el(aid).classList.add('pick'); wires(flow); await new Promise(r=>setTimeout(r,700));
+      const want=new Set(L.want[aid]||[]);
+      L.pp.forEach(([p,pn])=>{ const e=el(p); e.classList.remove('got','spam','lost'); void e.offsetWidth; if(subs.has(p)&&want.has(p)) e.classList.add('got'); else if(subs.has(p)) { e.classList.add('spam'); bad.push(`${an} 寄給了不該收的 ${pn}`); } else if(want.has(p)){ e.classList.add('lost'); const pend=[...links].some(k=>k.endsWith('>'+p))&&!conf[p]; bad.push(`${an} 沒寄到 ${pn}${pend?'（訂閱還沒確認）':''}`); } });
+      await new Promise(r=>setTimeout(r,800)); el(aid).classList.remove('pick'); }
+    wires(); const fb=K.$('fb');
+    if(!bad.length){ K.good([150,100,60][Math.min(fails,2)],K.$('go')); K.cleared(L.id); fb.className='fb ok'; fb.innerHTML=`✔ 每一封都寄對了。${L.why}<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">${li+1<LV.length?'下一關 ▶':'看結算 ▶'}</button></p>`; K.$('nx').onclick=()=>{ li++; next(); }; return; }
+    fails++; const over=K.miss({id:L.id,s:L.name,a:'正確接法',w:L.why}); fb.className='fb bad'; fb.innerHTML='✘ '+[...new Set(bad)].join('；')+'。'+(over?'':' 修好再按一次。');
+    if(over){ fb.insertAdjacentHTML('beforeend',`<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">看結算</button></p>`); K.$('nx').onclick=()=>K.result(false,'',intro); return; }
+    K.$('go').disabled=false; };
+}
+intro();
+</script></body></html>

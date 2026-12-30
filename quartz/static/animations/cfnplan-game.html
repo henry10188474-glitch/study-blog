@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>變更集預言家</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 看範本改了哪幾行，預言每個資源在變更集裡的動作；最後一關抓漂移
+const CSS=`
+.diff{background:var(--card);border:1px solid var(--line);border-radius:10px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.6;padding:8px 10px;overflow-x:auto;white-space:pre;margin-bottom:10px}
+.diff .a{background:var(--ok-bg);color:var(--ok);display:block} .diff .d{background:var(--bad-bg);color:var(--bad);display:block}
+.res{display:grid;gap:8px}
+.rw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card)}
+.rw .nm{flex:1 1 170px;font-weight:700;font-size:13.5px} .rw .nm small{display:block;font-weight:400;color:var(--sub);font-size:11.5px}
+.ch{display:flex;gap:4px;flex-wrap:wrap} .ch button{padding:4px 9px;font-size:12.5px}
+.ch button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rw.ok{border-color:var(--ok);background:var(--ok-bg)} .rw.bad{border-color:var(--bad);background:var(--bad-bg)}
+.rw .ans{font-size:12.5px;width:100%;line-height:1.55}
+.tag{font-size:11px;border-radius:99px;padding:1px 7px;border:1px solid var(--line);margin-left:4px}`;
+const K=GameKit({key:'cfn-plan',title:'變更集預言家',hearts:3,css:CSS,
+ story:{avatar:'🔮',role:'CloudFormation 變更集預言家',
+  brief:'每一關給你範本改了哪幾行（綠色是新增、紅色是刪掉）。在按「建立變更集」之前，預言每個資源會怎樣：<b>Add</b>（新建）、<b>Modify</b>（原地改）、<b>Replace</b>（砍掉重建）、<b>Remove</b>（刪掉）、還是<b>不變</b>。',
+  win:'你預言的每一筆都跟變更集一模一樣，沒有資源在你不知道的情況下被砍掉重建。',lose:'有資源被意外重建了……回去看一次 CloudFormation 動畫，特別注意 Replacement 那欄。'}});
+const OPTS=['Add','Modify','Replace','Remove','不變'];
+const LV=[
+ {id:'ver',name:'第一關：幫 S3 開版本控制',diff:`  PhotoBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: course-site-photos
+<a>      VersioningConfiguration:
+        Status: Enabled</a>
+  CourseVPC:
+    Type: AWS::EC2::VPC`,
+  res:[['PhotoBucket','AWS::S3::Bucket','Modify','只是加設定，Replacement: False，桶子和照片都還在（單元 2 就是這樣）。'],['CourseVPC','AWS::EC2::VPC','不變','範本裡這段沒動。'],['PublicSubnet1','AWS::EC2::Subnet','不變','沒動到的資源不會出現在變更集裡。']]},
+ {id:'ec2',name:'第二關：加上角色和 EC2',diff:`<a>  SiteRole:
+    Type: AWS::IAM::Role
+  SiteProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: { Roles: [ !Ref SiteRole ] }
+  WebServer:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: t3.micro
+      IamInstanceProfile: !Ref SiteProfile</a>`,
+  res:[['SiteRole','AWS::IAM::Role','Add','新寫的資源就是 Add。範本有 IAM 資源，執行時還要勾確認。'],['SiteProfile','AWS::IAM::InstanceProfile','Add','Instance Profile 是把角色掛到 EC2 上的外殼，也是新的。'],['WebServer','AWS::EC2::Instance','Add','新的主機。'],['PhotoBucket','AWS::S3::Bucket','不變','單元 3 確認過：原本的 S3、VPC 都不會動到。']]},
+ {id:'rep',name:'第三關：小心 Replace',diff:`  PhotoBucket:
+    Properties:
+<d>      BucketName: course-site-photos</d><a>      BucketName: course-site-photos-v2</a>
+  WebServer:
+    Properties:
+<d>      InstanceType: t3.micro</d><a>      InstanceType: t3.small</a>
+  WebServer2:
+    Properties:
+<d>      ImageId: ami-0aaa（舊的 Amazon Linux）</d><a>      ImageId: ami-0bbb（新的 Amazon Linux）</a>
+  PhotoBucket2:
+    Properties:
+<a>      Tags: [ { Key: Project, Value: course-site } ]</a>`,
+  res:[['PhotoBucket','改 BucketName','Replace','名字改了等於要一個新的桶子：會建新的、刪舊的，舊桶子裡的照片不會跟過去！'],['WebServer','改 InstanceType','Modify','換機型是原地改（主機會停一下再開），不會換一台。'],['WebServer2','改 ImageId','Replace','換映像檔要重新開一台新的主機，舊主機上的東西會不見。'],['PhotoBucket2','加標籤','Modify','標籤原地改就好，不用重建。']]},
+ {id:'rm',name:'第四關：刪一段、改網段',diff:`  CourseVPC:
+    Properties:
+<d>      CidrBlock: 10.0.0.0/16</d><a>      CidrBlock: 10.1.0.0/16</a>
+<d>  OldSubnet:
+    Type: AWS::EC2::Subnet</d>
+  PhotoBucket:
+    Type: AWS::S3::Bucket`,
+  res:[['CourseVPC','改 CidrBlock','Replace','VPC 的網段建好就不能改，只能整個重建，裡面的子網路、主機都會被牽連。'],['OldSubnet','從範本刪掉','Remove','範本裡拿掉的資源，CloudFormation 會把它刪掉。'],['PhotoBucket','沒動','不變','沒改到的就不變。']]}];
+const DRIFT={id:'drift',name:'第五關：抓漂移',intro:'有人跑去主控台手動改了東西。比對「範本寫的」和「實際的」，把有漂移的資源標成 MODIFIED，再選對修正方式。',
+  res:[['PhotoBucket','版本控制','Enabled','Suspended',1],['CourseVPC','CIDR','10.0.0.0/16','10.0.0.0/16',0],['WebSG','入站規則','80、22','80、22、3389',1],['SiteRole','政策','讀 S3','讀 S3',0]],
+  fix:[['改範本、建變更集，讓範本和實際一致（或把手動的改回來）',1],['不用管，下次更新時 CloudFormation 會自動提醒',0],['刪掉堆疊重建一次最乾淨',0]],
+  why:'手動改了範本不知道，就會 DRIFTED。正確做法是改回來，或改範本走變更集，不要在主控台直接改。'};
+let li=0;
+function intro(){ K.intro(`<div class="rule">怎麼玩：每個資源選一個動作，全部選好按「建立變更集」。每猜對一個 +30，<b>Replace 猜錯</b>扣一顆愛心（那代表有東西會被你砍掉重建）；其他猜錯不扣愛心但沒分。</div>`,()=>{ li=0; next(); }); }
+function next(){ if(li>=LV.length) return drift(); const L=LV[li]; const pick={};
+  K.stage(L.name);
+  K.main.innerHTML=`<div class="diff">${L.diff.replace(/<a>([\s\S]*?)<\/a>/g,(m,x)=>x.split('\n').map(l=>`<span class="a">+ ${l}</span>`).join('')).replace(/<d>([\s\S]*?)<\/d>/g,(m,x)=>x.split('\n').map(l=>`<span class="d">- ${l}</span>`).join(''))}</div>
+   <div class="res">${L.res.map((r,i)=>`<div class="rw" id="rw${i}"><div class="nm">${r[0]}<small>${r[1]}</small></div><div class="ch">${OPTS.map(o=>`<button data-i="${i}" data-o="${o}">${o}</button>`).join('')}</div></div>`).join('')}</div>
+   <p class="center" style="margin:10px 0 0"><button class="primary" id="go" disabled>📋 建立變更集</button></p><div class="fb" id="fb"></div>`;
+  K.main.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{ if(K.$('go').dataset.done) return; const i=+b.dataset.i; pick[i]=b.dataset.o; b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); K.$('go').disabled=Object.keys(pick).length<L.res.length; });
+  K.$('go').onclick=()=>{ K.$('go').dataset.done=1; K.$('go').disabled=true; let over=false, wrong=0;
+    L.res.forEach((r,i)=>{ const row=K.$('rw'+i), ok=pick[i]===r[2]; row.classList.add(ok?'ok':'bad'); row.insertAdjacentHTML('beforeend',`<div class="ans">${ok?'✔':'✘'} 變更集：<b>${r[2]}</b>。${r[3]}</div>`);
+      const rec={id:L.id+r[0],s:`${L.name.split('：')[1]}：${r[0]}（${r[1]}）`,a:r[2],w:r[3]};
+      if(ok){ K.good(30,row); K.cleared(rec.id); }
+      else { wrong++; if(K.miss(rec,r[2]==='Replace')) over=true; } });
+    const fb=K.$('fb'); fb.className='fb '+(wrong?'bad':'ok'); fb.innerHTML=(wrong?`有 ${wrong} 個沒猜中，看一下每一列的說明。`:'✔ 全部猜中！')+`<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">${over?'看結算':'下一關 ▶'}</button></p>`;
+    K.$('nx').onclick=()=>{ if(over) return K.result(false,'',intro); li++; next(); }; };
+}
+function drift(){ const D=DRIFT, mark={}; K.stage(D.name);
+  K.main.innerHTML=`<div class="rule">${D.intro}</div><div class="res">${D.res.map((r,i)=>`<div class="rw" id="rw${i}"><div class="nm">${r[0]}<small>${r[1]}：範本 <b>${r[2]}</b> ／ 實際 <b>${r[3]}</b></small></div><div class="ch"><button data-i="${i}" data-o="1">MODIFIED</button><button data-i="${i}" data-o="0">IN_SYNC</button></div></div>`).join('')}</div>
+   <p style="margin:12px 0 4px"><b>要怎麼修？</b></p><div class="res" id="fx">${K.shuffle(D.fix).map(f=>`<button data-ok="${f[1]}" style="text-align:left">${f[0]}</button>`).join('')}</div>
+   <p class="center" style="margin:10px 0 0"><button class="primary" id="go" disabled>🔍 偵測漂移</button></p><div class="fb" id="fb"></div>`;
+  let fix=null; const chk=()=>K.$('go').disabled=!(Object.keys(mark).length===D.res.length&&fix);
+  K.main.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{ mark[b.dataset.i]=b.dataset.o; b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); chk(); });
+  K.$('fx').querySelectorAll('button').forEach(b=>b.onclick=()=>{ fix=b; K.$('fx').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); chk(); });
+  K.$('go').onclick=()=>{ K.$('go').disabled=true; let bad=0, over=false;
+    D.res.forEach((r,i)=>{ const ok=+mark[i]===r[4]; K.$('rw'+i).classList.add(ok?'ok':'bad'); if(ok) K.good(30,K.$('rw'+i)); else { bad++; if(K.miss({id:'drift'+r[0],s:`漂移：${r[0]} 的${r[1]}`,a:r[4]?'MODIFIED':'IN_SYNC',w:'範本和實際不一樣就是 MODIFIED。'})) over=true; } });
+    const fok=fix.dataset.ok==='1'; fix.style.borderColor=fok?'var(--ok)':'var(--bad)'; if(fok) K.good(60,fix); else { bad++; if(K.miss({id:'driftfix',s:'漂移要怎麼修',a:D.fix.find(f=>f[1])[0],w:D.why})) over=true; }
+    const fb=K.$('fb'); fb.className='fb '+(bad?'bad':'ok'); fb.innerHTML=(bad?'✘ ':'✔ ')+'有漂移的是 PhotoBucket（版本控制被暫停）和 WebSG（多開了 3389）。'+D.why+`<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">看結算 ▶</button></p>`;
+    K.$('nx').onclick=()=>K.result(!over,'',intro); };
+}
+intro();
+</script></body></html>

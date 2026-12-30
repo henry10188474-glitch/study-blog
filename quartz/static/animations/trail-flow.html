@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>trail-flow｜互動動畫</title></head>
+<body><div id="anim"></div><script src="anim-engine.js"></script><script>
+runAnim({
+  title:'CloudTrail 查事件', viewBox:[820,400],
+  nodes:[
+    {id:'m',x:100,y:90,w:150,label:'某個成員',sub:'在主控台',color:'purple',d:'新版專案大家共用同一個角色。'},
+    {id:'sg',x:320,y:90,w:170,label:'安全群組',sub:'開 80、22',color:'green',d:'網站主機的防火牆。'},
+    {id:'site',x:560,y:90,w:150,label:'課程網站',sub:'正常',color:'green',d:'從外面開網站。'},
+    {id:'can',x:740,y:90,w:120,label:'金絲雀警報',sub:'OK',color:'gray',d:'每 5 分鐘開一次網站。'},
+    {id:'tr',x:320,y:230,w:190,label:'CloudTrail',sub:'事件歷程',color:'orange',d:'每一個 API 動作都會留下一筆事件。'},
+    {id:'f',x:560,y:230,w:190,label:'篩選',sub:'事件名稱、資源',color:'blue',d:'事件很多，用事件名稱和資源縮小範圍。'},
+    {id:'ev',x:560,y:340,w:300,label:'RevokeSecurityGroupIngress',sub:'時間、來源 IP、onBehalfOf',color:'gray',d:'找到的那一筆事件。'}
+  ],
+  lines:[{from:'m',to:'sg',arrow:true},{from:'sg',to:'site'},{from:'site',to:'can',dash:true},{from:'sg',to:'tr',arrow:true,dash:true},{from:'tr',to:'f',arrow:true},{from:'f',to:'ev',arrow:true}],
+  scenarios:[
+    {name:'① 出事到查出是誰',intro:'第 9 章：網站突然連不上，倒帶看是誰改了設定。',steps:[
+      {at:'m',tok:'刪規則',bad:true,x:'有人在主控台刪掉安全群組的 80 埠規則。',set:{sg:{color:'red',sub:'只剩 22'}}},
+      {at:'site',tok:'逾時',bad:true,x:'網站開不起來，一直轉到逾時。主機本身一切正常。',set:{site:{color:'red',sub:'逾時'}}},
+      {at:'can',tok:'ALARM',bad:true,x:'金絲雀先發現，警報寄信通知。',set:{can:{color:'red',sub:'ALARM'}}},
+      {at:'tr',tok:'倒帶',t:'打開 CloudTrail',x:'CloudWatch 告訴我們出事了，但不知道是誰做的。打開 CloudTrail 的事件歷程。'},
+      {at:'f',tok:'篩選',x:'事件名稱篩 RevokeSecurityGroupIngress，資源篩那個安全群組。讀取的事件（Describe 開頭）先不看。'},
+      {at:'ev',tok:'找到了',t:'看事件內容',x:'看到時間、來源 IP、刪了哪條規則。共用角色要看 onBehalfOf 才知道是哪個成員。',set:{ev:{color:'orange'}}},
+      {at:'sg',tok:'加回去',x:'把 80 埠規則加回去，網站恢復，金絲雀回到 OK。',set:{sg:{color:'green',sub:'開 80、22'},site:{color:'green',sub:'正常'},can:{color:'green',sub:'OK'}}}]}
+  ]
+});
+</script></body></html>

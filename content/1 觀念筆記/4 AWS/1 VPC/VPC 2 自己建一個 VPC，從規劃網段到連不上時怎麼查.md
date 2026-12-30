@@ -6,6 +6,7 @@ tags:
   - 網路
 description: "自己建一個 VPC 的七個步驟：規劃網段、切子網路、IGW、路由表、NAT、安全群組、開主機；連不上時照順序一關一關查，最後有封包過關和網路救火小遊戲"
 aliases:
+  - "1 觀念筆記/4 VPC/VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查"
   - "VPC/建 VPC 要做什麼，從規劃網段到連不上時怎麼查"
   - "VPC/VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查"
 draft: false
@@ -99,7 +100,7 @@ flowchart TB
 
 👷 工地上有一個空的 VPC，你要把 Internet Gateway、NAT Gateway、路由表、Security Group、端點放到對的位置，再按「執行」看封包走不走得通，卡住的地方會亮紅色。四關需求：網站連得到、私有主機出得去、資料庫只給網站連、讀 S3 不走網際網路，每關都有預算。
 
-<iframe src="../../static/animations/vpc-game.html" width="100%" height="760" style="border:0;border-radius:8px" loading="lazy" title="VPC 工地小遊戲"></iframe>
+<iframe src="../../../static/animations/vpc-game.html" width="100%" height="760" style="border:0;border-radius:8px" loading="lazy" title="VPC 工地小遊戲"></iframe>
 
 ## 本章重點
 
@@ -112,14 +113,14 @@ flowchart TB
 ## 系列導覽
 
 - 上一篇：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]
-- 回到目錄：[[1 觀念筆記/4 VPC/index|VPC 網路]]
+- 回到目錄：[[1 觀念筆記/4 AWS/1 VPC/index|VPC 網路]]
 
 ## 相關筆記
 
-- [[1 觀念筆記/4 VPC/index|回到 VPC 網路目錄]]
+- [[1 觀念筆記/4 AWS/1 VPC/index|回到 VPC 網路目錄]]
 - [[VPC 1 怎麼運作，封包從網際網路走到 EC2]]：上一篇，每個元件在做什麼，附動畫
 - [[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]：選到私有子網路連不上的真實排查
 - [[RDS 1-2 開一座外人連不進來的資料庫]]：安全群組來源填安全群組、子網路群組
 - [[AWS 第 10 章 收尾清理，把課程資源刪乾淨]]：VPC 相關資源要照什麼順序刪
-- [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：VPC 的 AWS CLI 指令
+- [[雲端 7 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：VPC 的 AWS CLI 指令
 %% AI 管理區：結束 %%

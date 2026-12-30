@@ -80,6 +80,6 @@ flowchart TB
 | 想看什麼 | 去哪裡 |
 |---|---|
 | AWS 服務的介紹和全景圖 | [[1 觀念筆記/3 雲端/index\|雲端與 DevOps]] |
-| VPC 怎麼運作 | [[1 觀念筆記/4 VPC/index\|VPC 網路]] |
+| VPC 怎麼運作 | [[1 觀念筆記/4 AWS/1 VPC/index\|VPC 網路]] |
 | 用範本建同樣的東西 | [[2 實作紀錄/5 CloudFormation實作/index\|CloudFormation 實作]] |
 | AWS 上的資料庫 | [[2 實作紀錄/6 資料庫/RDS實作/index\|RDS 實作]] |

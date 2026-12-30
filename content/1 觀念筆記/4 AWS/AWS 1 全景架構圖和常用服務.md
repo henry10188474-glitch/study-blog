@@ -1,10 +1,13 @@
 ---
-title: 雲端 2 AWS 全景架構圖和常用服務
+title: AWS 1 全景架構圖和常用服務
 date: 2026-12-30
 tags:
   - 雲端
+  - 雲端/AWS
 description: "一張可以點的 AWS 全景架構圖（24 個服務、照課程看），常用服務照用途分類和 GCP、Azure 對照，最後有四個複習整個 AWS 的小遊戲"
 aliases:
+  - "1 觀念筆記/3 雲端/1 觀念整理/雲端 2 AWS 全景架構圖和常用服務"
+  - "雲端 2 AWS 全景架構圖和常用服務"
   - "1 觀念筆記/3 雲端/雲端 2 AWS 常用服務整理"
   - "雲端/AWS 常用服務整理"
   - "1 觀念筆記/3 雲端/1 觀念整理/雲端 2 AWS 常用服務整理"
@@ -24,7 +27,7 @@ draft: false
 
 最上面的「🧭 照課程看」可以選 AWS 實作、CloudFormation、RDS 實作或暖身賽，一章一章看每一章用到了哪些服務：橘色是這一章用到的，虛線框是前面已經用過的，也可以按自動播放。
 
-<iframe src="../../../static/animations/aws-map.html" width="100%" height="1000" style="border:0;border-radius:8px" loading="lazy" title="AWS 全景架構圖"></iframe>
+<iframe src="../../static/animations/aws-map.html" width="100%" height="1000" style="border:0;border-radius:8px" loading="lazy" title="AWS 全景架構圖"></iframe>
 
 > [!note]- 不能互動時看這張（靜態版的大圖）
 
@@ -214,9 +217,23 @@ flowchart LR
 > > 雲端服務更新很快，名稱和收費方式都有可能改。真的要用之前，以官方文件為準。
 >
 > > [!tip] 全景圖
-> > 這些服務放在同一張架構圖裡長什麼樣子，可以看 [[雲端 2 AWS 全景架構圖和常用服務]]，每個服務都能點開看自己的架構圖。
+> > 這些服務放在同一張架構圖裡長什麼樣子，可以看 [[AWS 1 全景架構圖和常用服務]]，每個服務都能點開看自己的架構圖。
 
 ## 十、動手做的紀錄
+
+每個常用服務都有單獨一篇，各有一個互動動畫和一個玩法不一樣的小遊戲：
+
+| 服務 | 單獨一篇 | 小遊戲玩法 |
+|---|---|---|
+| EC2 | [[AWS 2 EC2，雲端上租一台主機]] | 連不上急診室：用有限的檢查找出卡在哪一站 |
+| S3 | [[AWS 3 S3，放檔案的儲存貯體]] | 倉庫管理員：在模擬主控台處理工單 |
+| IAM | [[AWS 4 IAM，誰可以做什麼]] | 權限配給員：權限給剛好，不多不少 |
+| CloudWatch | [[AWS 5 CloudWatch，看指標、收 Log、設警報]] | 警報調校師：拉門檻讓警報剛好響 |
+| SNS | [[AWS 6 SNS，一則通知發給所有訂閱的人]] | 通知配線員：把警報、主題和人接起來 |
+| CloudTrail | [[AWS 7 CloudTrail，查誰在什麼時候改了什麼]] | 事件紀錄調查員：用最少篩選抓到兇手 |
+| CloudFormation | [[AWS 8 CloudFormation，用範本蓋整組資源]] | 變更集預言家：預言 Add、Modify、Replace |
+| VPC | [[1 觀念筆記/4 AWS/1 VPC/index\|VPC 網路]] | VPC 工地：自己蓋網路再模擬 |
+| RDS | [[資料庫 3 RDS 課堂白板圖解，建好之後要顧的六件事]] | 值班分流台：把狀況丟到對的分支 |
 
 照這篇的 IAM、S3、VPC、EC2、CloudWatch、CloudTrail 實際做一次的紀錄，在 [[2 實作紀錄/4 AWS實作/index|AWS 實作]]，每一章做了什麼都列在那個目錄裡。
 
@@ -228,25 +245,25 @@ flowchart LR
 
 線索從模糊到明顯一條一條打開，從 24 個服務裡猜是哪一個，越早猜中分數越高。
 
-<iframe src="../../../static/animations/aws-guess.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="AWS 猜猜我是誰小遊戲"></iframe>
+<iframe src="../../static/animations/aws-guess.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="AWS 猜猜我是誰小遊戲"></iframe>
 
 ### 🗺️ AWS 請求的旅程
 
 在 AWS 架構圖上依序點出一個請求經過的服務：使用者看網頁、自動部署、警報通知、自動擴展、私有主機連外、讀 S3 不出 VPC、先拿密碼再連資料庫、用範本建環境。
 
-<iframe src="../../../static/animations/aws-journey.html" width="100%" height="720" style="border:0;border-radius:8px" loading="lazy" title="AWS 請求的旅程小遊戲"></iframe>
+<iframe src="../../static/animations/aws-journey.html" width="100%" height="720" style="border:0;border-radius:8px" loading="lazy" title="AWS 請求的旅程小遊戲"></iframe>
 
 ### ⚡ AWS 這件事交給誰
 
 需求一個一個跳出來，10 秒內點出負責的服務，連續答對有加分。
 
-<iframe src="../../../static/animations/aws-who.html" width="100%" height="560" style="border:0;border-radius:8px" loading="lazy" title="AWS 這件事交給誰小遊戲"></iframe>
+<iframe src="../../static/animations/aws-who.html" width="100%" height="560" style="border:0;border-radius:8px" loading="lazy" title="AWS 這件事交給誰小遊戲"></iframe>
 
 ### 📐 AWS 架構師接案
 
 幫三位客戶（課程網站、縮圖小工具、容器 API）挑服務，有時候答案是「不需要」，交件後每一格都會說明為什麼。
 
-<iframe src="../../../static/animations/aws-architect.html" width="100%" height="900" style="border:0;border-radius:8px" loading="lazy" title="AWS 架構師接案小遊戲"></iframe>
+<iframe src="../../static/animations/aws-architect.html" width="100%" height="900" style="border:0;border-radius:8px" loading="lazy" title="AWS 架構師接案小遊戲"></iframe>
 
 ## 本章重點
 
@@ -265,13 +282,12 @@ flowchart LR
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
-- 上一篇：[[雲端 1 雲端運算的服務模式與部署模式]]
-- 下一篇：[[雲端 3 監控的三種資料，指標、日誌、追蹤]]
-- 回到目錄：[[1 觀念筆記/3 雲端/1 觀念整理/index|雲端觀念]]
+- 下一篇：[[AWS 2 EC2，雲端上租一台主機]]
+- 回到目錄：[[1 觀念筆記/4 AWS/index|AWS]]
 
 ## 相關筆記
 
 - [[雲端 1 雲端運算的服務模式與部署模式]]
-- [[雲端 3 監控的三種資料，指標、日誌、追蹤]]
+- [[雲端 2 監控的三種資料，指標、日誌、追蹤]]
 - [[K8s 2 Kubernetes 入門，架構和為什麼需要它]]
 %% AI 管理區：結束 %%

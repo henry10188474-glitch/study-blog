@@ -3,6 +3,8 @@ title: VPC 網路
 date: 2026-12-30
 description: "AWS VPC 的觀念整理：封包怎麼從網際網路走到主機、建 VPC 要做哪些事、連不上時怎麼查，附互動動畫和小遊戲"
 aliases:
+  - "1 觀念筆記/4 VPC/index"
+  - "1 觀念筆記/4 VPC"
   - "VPC/index"
 ---
 

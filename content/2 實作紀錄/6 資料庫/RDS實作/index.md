@@ -85,5 +85,5 @@ flowchart TB
 | 白板圖解：RDS 要顧的六件事 | [[資料庫 3 RDS 課堂白板圖解，建好之後要顧的六件事]] |
 | 自己架的版本 | [[2 實作紀錄/6 資料庫/PostgreSQL實作/index\|PostgreSQL 實作]] |
 | 兩種做法比一比 | [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]] |
-| 資料庫放私有子網路的原理 | [[1 觀念筆記/4 VPC/index\|VPC 網路]] |
+| 資料庫放私有子網路的原理 | [[1 觀念筆記/4 AWS/1 VPC/index\|VPC 網路]] |
 | 用範本備環境 | [[2 實作紀錄/5 CloudFormation實作/index\|CloudFormation 實作]] |

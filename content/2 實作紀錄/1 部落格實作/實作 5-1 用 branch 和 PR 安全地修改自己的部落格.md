@@ -234,6 +234,6 @@ git branch -d update-about
 
 ## 相關筆記
 
-- [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
+- [[雲端 8 Git、Docker 和 GitHub Actions 指令速查]]
 - [[P01-3 Git GUI 和 Git 指令對照]]
 %% AI 管理區：結束 %%

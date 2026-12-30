@@ -210,6 +210,6 @@ git revert HEAD --no-edit
 ## 相關筆記
 
 - [[P01-1 一篇文章怎麼變成學習部落格]]
-- [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
+- [[雲端 8 Git、Docker 和 GitHub Actions 指令速查]]
 - [[P01-3 Git GUI 和 Git 指令對照]]
 %% AI 管理區：結束 %%

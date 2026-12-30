@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>權限配給員</title></head>
+<body><div id="game"></div><script src="game-kit.js"></script><script>
+// 最小權限：挑權限卡給機器，上線測試看少給（工作失敗）或多給（稽核員抓到）
+const CSS=`
+.job{background:var(--blue-bg);border:1px solid var(--blue);border-radius:10px;padding:10px 12px;line-height:1.7;margin-bottom:10px}
+.job .who{font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.card{border:2px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:var(--card);line-height:1.45;transition:transform .12s;user-select:none}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card code{font-size:12.5px;font-weight:700} .card small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.card.sel{border-color:var(--purple);background:var(--purple-bg)} .card.sel::before{content:'🎫 ';}
+.card.need{border-color:var(--ok)} .card.extra{border-color:var(--bad);background:var(--bad-bg)} .card.miss{border-style:dashed;border-color:var(--bad)}
+.role{display:flex;justify-content:space-between;align-items:center;margin:10px 0 0;gap:8px;flex-wrap:wrap}
+.test{background:var(--chip);border-radius:10px;padding:8px 12px;margin-top:10px;line-height:1.8;font-size:14px;display:none}
+.test div{animation:kpop .4s both}`;
+const K=GameKit({key:'iam-least',title:'權限配給員',hearts:3,css:CSS,
+ story:{avatar:'🔑',role:'公司的權限管理員',
+  brief:'每一關有一台機器或一個人要做一件事。從權限卡裡挑你要給的（點一下選、再點一下取消），按「上線測試」。<b>少給了</b>工作會失敗，<b>多給了</b>稽核員會來找你。剛剛好才算過關。',
+  win:'稽核員翻完你配的每一個角色，找不到一條多給的權限。',lose:'權限配得不對……回去看一次 IAM 動畫，記住「預設全部拒絕、只給需要的」。'}});
+const L=[
+ {id:'sync',who:'🖥️ EC2 網站主機',job:'開機時要把 course-site-photos 裡 photos/aws-saa/ 的照片<b>列出來並下載</b>到主機。',
+  cards:[['s3:ListBucket','列出儲存貯體裡有哪些檔案',1],['s3:GetObject','下載檔案',1],['s3:PutObject','上傳檔案',0],['s3:DeleteObject','刪除檔案',0],['s3:*（所有資源）','S3 的所有動作、所有儲存貯體',0],['AdministratorAccess','整個帳號的所有權限',0]],
+  why:'同步照片只要列出和下載，上傳、刪除都用不到。s3:* 和 AdministratorAccess 雖然能用，被入侵的話損失很大。'},
+ {id:'agent',who:'🖥️ EC2 上的 CloudWatch Agent',job:'要把 nginx 的 Log 送到 CloudWatch Logs，再把<b>記憶體用量</b>當成指標送上去。',
+  cards:[['logs:CreateLogStream','在 Log 群組裡開一條串流',1],['logs:PutLogEvents','把 Log 寫進去',1],['cloudwatch:PutMetricData','送自訂指標（記憶體）',1],['logs:DeleteLogGroup','刪掉整個 Log 群組',0],['cloudwatch:DeleteAlarms','刪掉警報',0],['iam:CreateUser','建立新的使用者',0]],
+  why:'這三個就是 CloudWatchAgentServerPolicy 的核心。第 8 章沒加這些權限，Agent 就送不上去。'},
+ {id:'db',who:'🌐 網站的資料庫帳號',job:'網站要讓使用者<b>看評論、新增評論、修改自己的評論</b>。（資料庫權限也是同一個道理）',
+  cards:[['SELECT','查詢資料',1],['INSERT','新增資料',1],['UPDATE','修改資料',1],['DELETE','刪除資料列',0],['DROP TABLE','刪掉整張表',0],['GRANT','把權限再發給別人',0]],
+  why:'RDS 3-1 就是這樣設：網站帳號只能新增和修改，刪不掉整張表，被 SQL 注入也不會整張表不見。'},
+ {id:'trust',who:'📜 course-site-role 的信任政策',job:'這個角色只給 <b>EC2 主機</b>扮演，其他人和服務都不行。挑出要寫在信任政策裡的對象。',
+  cards:[['ec2.amazonaws.com','EC2 服務',1],['lambda.amazonaws.com','Lambda 服務',0],['"*"（任何人）','所有 AWS 帳號的任何人',0],['整個帳號的所有使用者','帳號裡每一個人都能扮演',0]],
+  why:'信任政策決定誰能戴這張通行證。寫 * 等於把角色送給全世界。'},
+ {id:'rdsiam',who:'🌐 網站（RDS 3-2）',job:'網站要用 IAM 短效憑證<b>登入資料庫的 web_user 帳號</b>，不再存密碼。',
+  cards:[['rds-db:connect（web_user）','用 IAM 憑證登入這個資料庫帳號',1],['secretsmanager:GetSecretValue','去 Secrets Manager 拿密碼',0],['rds:DeleteDBInstance','刪掉整座資料庫',0],['rds:*','RDS 的所有動作',0],['rds:ModifyDBInstance','修改資料庫設定',0]],
+  why:'改用 IAM 驗證之後連密碼都不用拿，只需要 rds-db:connect 這一個。'},
+ {id:'audit',who:'🕵️ 稽核員',job:'稽核員要<b>查 CloudTrail 的事件紀錄</b>，但不能讓他有機會把紀錄關掉或刪掉。',
+  cards:[['cloudtrail:LookupEvents','查詢事件歷程',1],['cloudtrail:StopLogging','停止記錄',0],['cloudtrail:DeleteTrail','刪掉追蹤',0],['ec2:DescribeInstances','看有哪些主機',0],['ReadOnlyAccess','整個帳號唯讀',0]],
+  why:'只要查詢就好。StopLogging 和 DeleteTrail 可以把犯罪證據抹掉，絕對不能給。ReadOnlyAccess 比需要的多太多。'}];
+let li=0;
+function intro(){ K.intro(`<div class="rule">怎麼玩：點卡片挑權限，按「🚀 上線測試」。完全剛好 +120；少一張或多一張都算失敗、扣一顆愛心，然後會標出哪裡不對。</div>`,()=>{ li=0; order=K.prioritize(L.slice(),x=>x.id); next(); }); }
+let order=L;
+function next(){ if(li>=order.length) return K.result(true,'',intro); const m=order[li]; K.stage(`第 ${li+1} / ${order.length} 關`);
+  K.main.innerHTML=`<div class="job"><span class="who">${m.who}</span><br>${m.job}</div><div class="cards">${K.shuffle(m.cards).map(c=>`<div class="card" data-n="${c[2]}" data-k="${c[0]}"><code>${c[0]}</code><small>${c[1]}</small></div>`).join('')}</div>
+   <div class="role"><span class="muted">已選 <b id="cnt">0</b> 張</span><button class="primary" id="go">🚀 上線測試</button></div><div class="test" id="test"></div><div class="fb" id="fb"></div>`;
+  const cards=[...K.main.querySelectorAll('.card')];
+  cards.forEach(c=>c.onclick=()=>{ if(K.$('go').disabled) return; c.classList.toggle('sel'); K.$('cnt').textContent=cards.filter(x=>x.classList.contains('sel')).length; });
+  K.$('go').onclick=()=>{ K.$('go').disabled=true; const miss=cards.filter(c=>c.dataset.n==='1'&&!c.classList.contains('sel')), extra=cards.filter(c=>c.dataset.n==='0'&&c.classList.contains('sel'));
+    const test=K.$('test'); test.style.display='block'; const lines=[];
+    cards.filter(c=>c.dataset.n==='1').forEach((c,i)=>lines.push(`<div style="animation-delay:${i*.25}s">${c.classList.contains('sel')?'✅':'❌ AccessDenied：'} ${c.dataset.k}</div>`));
+    extra.forEach((c,i)=>lines.push(`<div style="animation-delay:${(i+3)*.25}s">🚨 稽核員：「為什麼給 <b>${c.dataset.k}</b>？它用不到。」</div>`));
+    test.innerHTML=lines.join(''); miss.forEach(c=>c.classList.add('miss')); extra.forEach(c=>c.classList.add('extra')); cards.filter(c=>c.dataset.n==='1'&&c.classList.contains('sel')).forEach(c=>c.classList.add('need'));
+    const fb=K.$('fb'); let over=false;
+    if(!miss.length&&!extra.length){ K.good(120,K.$('go')); K.cleared(m.id); fb.className='fb ok'; fb.innerHTML='✔ 剛剛好！'+m.why; }
+    else{ over=K.miss({id:m.id,s:m.who.replace(/^\S+ /,'')+'：'+m.job.replace(/<[^>]+>/g,'').slice(0,30)+'…',a:'只給 '+m.cards.filter(c=>c[2]).map(c=>c[0]).join('、'),w:m.why}); fb.className='fb bad'; fb.innerHTML=`✘ ${miss.length?`少給了 ${miss.length} 張（虛線框），工作會失敗。`:''}${extra.length?`多給了 ${extra.length} 張（紅色），違反最小權限。`:''}${m.why}`; }
+    fb.insertAdjacentHTML('beforeend',`<p class="center" style="margin:8px 0 0"><button class="primary" id="nx">${over?'看結算':'下一關 ▶'}</button></p>`);
+    K.$('nx').onclick=()=>{ if(over) return K.result(false,'',intro); li++; next(); }; }; }
+intro();
+</script></body></html>

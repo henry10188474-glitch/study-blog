@@ -1,10 +1,12 @@
 ---
-title: 雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation
+title: 雲端 7 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation
 date: 2026-12-27
 tags:
   - 雲端
 description: "AWS 三篇白板圖解每一張對應的 AWS CLI 指令和設定範例：EC2、User Data、CloudWatch、OIDC、VPC、S3、CloudFormation"
 aliases:
+  - "1 觀念筆記/3 雲端/3 指令速查/雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation"
+  - "雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation"
   - "1 觀念筆記/3 雲端/雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation"
   - "指令速查/AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation"
 draft: false
@@ -23,7 +25,7 @@ draft: false
 
 ## 一、AWS 白板
 
-觀念在 [[雲端 6 AWS 課堂白板圖解]]。
+觀念在 [[雲端 5 AWS 課堂白板圖解]]。
 
 ### 01　虛擬機對照 EC2
 
@@ -122,7 +124,7 @@ steps:
 
 ## 二、AWS 白板（二）
 
-觀念在 [[雲端 6 AWS 課堂白板圖解|AWS 課堂白板圖解・第二部分]]。
+觀念在 [[雲端 5 AWS 課堂白板圖解|AWS 課堂白板圖解・第二部分]]。
 
 ### 01　VPC 的核心名詞，用大樓來比喻
 
@@ -152,7 +154,7 @@ steps:
 
 ## 三、課程回顧白板
 
-觀念在 [[雲端 6 AWS 課堂白板圖解|AWS 課堂白板圖解・第三部分]]。
+觀念在 [[雲端 5 AWS 課堂白板圖解|AWS 課堂白板圖解・第三部分]]。
 
 ### 01　一個服務上雲要顧的五件事
 
@@ -298,12 +300,12 @@ docker push "$ECR_URI:v1"
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
-- 下一篇：[[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
+- 下一篇：[[雲端 8 Git、Docker 和 GitHub Actions 指令速查]]
 - 回到目錄：[[1 觀念筆記/3 雲端/3 指令速查/index|指令速查]]
 
 ## 相關筆記
 
-- [[雲端 6 AWS 課堂白板圖解]]
-- [[雲端 6 AWS 課堂白板圖解|AWS 課堂白板圖解・第二部分]]
-- [[雲端 6 AWS 課堂白板圖解|AWS 課堂白板圖解・第三部分]]
+- [[雲端 5 AWS 課堂白板圖解]]
+- [[雲端 5 AWS 課堂白板圖解|AWS 課堂白板圖解・第二部分]]
+- [[雲端 5 AWS 課堂白板圖解|AWS 課堂白板圖解・第三部分]]
 %% AI 管理區：結束 %%

@@ -55,5 +55,5 @@ flowchart TB
 | 想看什麼 | 去哪裡 |
 |---|---|
 | 動手做 Docker 的紀錄 | [[2 實作紀錄/2 容器實作/index\|容器實作]] |
-| Docker 的白板圖解 | [[雲端 5 DevOps 課堂白板圖解]] |
+| Docker 的白板圖解 | [[雲端 4 DevOps 課堂白板圖解]] |
 | 容器背後的 Linux | [[1 觀念筆記/2 Linux 系統/index\|Linux 系統]] |

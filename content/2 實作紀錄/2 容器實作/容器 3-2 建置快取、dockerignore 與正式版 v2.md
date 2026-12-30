@@ -137,6 +137,6 @@ docker run -d --name site -p 8081:80 study-blog:v2
 ## 相關筆記
 
 - [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]
-- [[雲端 5 DevOps 課堂白板圖解]]
-- [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
+- [[雲端 4 DevOps 課堂白板圖解]]
+- [[雲端 8 Git、Docker 和 GitHub Actions 指令速查]]
 %% AI 管理區：結束 %%

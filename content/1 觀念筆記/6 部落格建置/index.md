@@ -38,5 +38,5 @@ flowchart LR
 |---|---|
 | 照講義架部落格的每一步 | [[2 實作紀錄/1 部落格實作/index\|部落格實作]] |
 | push 之後的 build、test、deploy 三站 | [[實作 3-1 用 GitHub Actions 讓部落格自動建置並上線]] |
-| 部落格的 CI/CD 在 DevOps 裡的位置 | [[雲端 4 DevOps 簡單介紹]] |
+| 部落格的 CI/CD 在 DevOps 裡的位置 | [[雲端 3 DevOps 簡單介紹]] |
 | 把部落格包成容器 | [[2 實作紀錄/2 容器實作/index\|容器實作]] |
