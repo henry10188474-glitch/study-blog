@@ -23,3 +23,23 @@ plugins:
     options:
       excludedProperties:
         - aliases
+
+  # 關係圖譜：不畫標籤節點、點和點拉開一點、滑過去只亮相連的文章，避免整張糊成一團
+  - source: "@quartz-community/graph"
+    options:
+      localGraph:
+        depth: 1
+        showTags: false
+        repelForce: 1.2
+        centerForce: 0.4
+        linkDistance: 50
+        focusOnHover: true
+        opacityScale: 3
+      globalGraph:
+        showTags: false
+        repelForce: 1.0
+        centerForce: 0.2
+        linkDistance: 40
+        focusOnHover: true
+        enableRadial: true
+        opacityScale: 2

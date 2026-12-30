@@ -104,6 +104,7 @@ VersioningConfiguration:
 ## 系列導覽
 
 - 上一篇：[[CloudFormation 單元一 第一次部署，用一份範本建出 S3 和 VPC]]
+- 下一篇：[[CloudFormation 單元三 用變更集加上 IAM 角色和 EC2]]
 - 回到目錄：[[CloudFormation實作/index|CloudFormation 實作]]
 
 ## 相關文章
