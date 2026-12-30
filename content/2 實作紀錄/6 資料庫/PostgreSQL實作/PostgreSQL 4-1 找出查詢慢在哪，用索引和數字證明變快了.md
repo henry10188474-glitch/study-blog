@@ -138,6 +138,6 @@ WHERE content LIKE '%架構圖%';
 
 ## 相關文章
 
-- [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：老師白板上的 SQL 基本操作
+- [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：老師白板上的 SQL 基本操作
 - [[監控 3-2 流量暴增，第一時間發現]]：流量變大時怎麼提早發現
 %% AI 管理區：結束 %%

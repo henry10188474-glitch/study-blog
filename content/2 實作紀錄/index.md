@@ -14,4 +14,4 @@ description: "照講義一個動作一個動作做的紀錄，大致照上課順
 | [[2 實作紀錄/3 監控實作/index\|監控實作]] | Prometheus 收指標、查詢、告警 |
 | [[2 實作紀錄/4 AWS實作/index\|AWS 實作]] | 企業新事業部上雲第 1～10 章、暖身賽遊戲伺服器維運 |
 | [[2 實作紀錄/5 CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源、變更集、漂移偵測 |
-| [[2 實作紀錄/6 資料庫/index\|資料庫]] | 白板觀念、PostgreSQL 實作、RDS 實作和兩者差異 |
+| [[2 實作紀錄/6 資料庫/index\|資料庫]] | PostgreSQL 實作、RDS 實作和兩者差異 |

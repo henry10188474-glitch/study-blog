@@ -1,13 +1,13 @@
 ---
 title: 資料庫（SQL 和 RDS）
 date: 2026-12-30
-description: "資料庫放在一起看：先懂 SQL，再用 Docker 自己架 PostgreSQL，最後搬上 AWS RDS，中間附兩者的差異"
+description: "資料庫的實作：用 Docker 自己架 PostgreSQL、搬上 AWS RDS，以及兩者的差異（白板觀念在觀念筆記的雲端 10）"
 aliases:
   - "資料庫/index"
 ---
 
 > [!note] 這個資料夾放什麼
-> 資料庫相關的東西都在這裡，分成三塊：**觀念**（SQL 和白板）、**實作**（自己架的 PostgreSQL、AWS 代管的 RDS）、**差異**（兩種做法比一比）。
+> 資料庫的實作都在這裡：**自己架**的 PostgreSQL、**AWS 代管**的 RDS，還有兩種做法比一比。觀念的部分（老師的資料庫白板）放在觀念筆記的雲端與 DevOps，建議先看。
 
 ## 建議的閱讀順序
 
@@ -21,9 +21,9 @@ flowchart TB
   classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
 ```
 
-## ① 觀念
+## ① 觀念（在觀念筆記）
 
-- [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：老師的 6 張白板：Compose 架 PostgreSQL、pgAdmin 連線、SQL 的建表和 CRUD、交易，以及 RDS 的七個分支
+- [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：老師的 6 張白板：Compose 架 PostgreSQL、pgAdmin 連線、SQL 的建表和 CRUD、交易，以及 RDS 的七個分支
 
 ## ② 自己架：PostgreSQL 實作
 
@@ -31,7 +31,7 @@ flowchart TB
 
 ## ③ 差異
 
-- [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]：SQL 是語言、RDS 是服務；哪些一樣、哪些不一樣、誰要負責什麼
+- [[自己架 PostgreSQL 和 RDS 的差異]]：SQL 是語言、RDS 是服務；哪些一樣、哪些不一樣、誰要負責什麼
 
 ## ④ AWS 代管：RDS 實作
 

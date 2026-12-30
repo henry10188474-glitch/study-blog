@@ -1,5 +1,5 @@
 ---
-title: 資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD
+title: 雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD
 date: 2026-12-28
 tags:
   - 資料庫
@@ -7,6 +7,7 @@ tags:
   - 虛擬化/Docker
 description: "把資料庫課的 6 張白板整理成 4 個主題：用 Docker Compose 和 .env 架 PostgreSQL、用 pgAdmin 透過 5432 連進資料庫，SQL 的建表、CRUD 和交易（BEGIN、COMMIT、ROLLBACK），以及 RDS 和自己架資料庫的差異"
 aliases:
+  - "2 實作紀錄/6 資料庫/資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "雲端/資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "資料庫/資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
 draft: false
@@ -25,7 +26,7 @@ draft: false
 | 01 | 用 Docker Compose 架 PostgreSQL | [[容器 4-2 用 compose 管理寫作環境]] |
 | 02 | 用 pgAdmin 連進資料庫 | [[容器 5-3 用 compose 讓兩個服務互相找到]] |
 | 03 | SQL 的建表、CRUD 和交易 |  |
-| 04 | RDS 和自己架資料庫的差異 | [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]、[[RDS 實作總覽，還沒做完的部分先看功能和流程\|RDS 實作總覽]] |
+| 04 | RDS 和自己架資料庫的差異 | [[自己架 PostgreSQL 和 RDS 的差異]]、[[RDS 實作總覽，還沒做完的部分先看功能和流程\|RDS 實作總覽]] |
 
 ---
 
@@ -248,7 +249,7 @@ flowchart TB
 
 ### 跟自己架差在哪
 
-把白板的七個分支跟 01～03 自己架的做法一項一項比，整理在 [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]。一句話記：**SQL、GRANT、索引都一樣，機器、備份、高可用交給 AWS。**
+把白板的七個分支跟 01～03 自己架的做法一項一項比，整理在 [[自己架 PostgreSQL 和 RDS 的差異]]。一句話記：**SQL、GRANT、索引都一樣，機器、備份、高可用交給 AWS。**
 
 ---
 
