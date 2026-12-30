@@ -106,6 +106,12 @@ flowchart LR
 
 - **RDS 不是什麼都自動**：做完 [[RDS 實作總覽，從建立到清理的完整流程|RDS 實作]]之後核對，免費方案的自動備份最多只留 1 天；還原出來的資料庫，密碼代管和自動擴展的設定會跟原本不一樣，要自己再檢查。
 
+## 六、小遊戲：兩座資料庫的管理員
+
+你同時顧一座自己架的 PostgreSQL 和一座 RDS：先在拓樸圖上走一次兩邊的連線路線，再分清楚哪些事只有一邊做得到、兩邊的做法怎麼對照，最後回答主管的問題、破解大家對 RDS 的誤會。
+
+<iframe src="../../static/animations/dbdiff-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="兩座資料庫的管理員小遊戲"></iframe>
+
 ## 本章重點
 
 - SQL 是對資料庫下指令的語言，RDS 是 AWS 代管資料庫的服務，兩個不是同一層。

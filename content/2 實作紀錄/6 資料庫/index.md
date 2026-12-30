@@ -27,7 +27,7 @@ flowchart LR
 |---|---|---|
 | 📁 [[2 實作紀錄/6 資料庫/PostgreSQL實作/index\|PostgreSQL 實作]] | 在 Codespaces 用 Docker Compose 開 PostgreSQL，練習資料庫維運的實作紀錄（6 篇） | — |
 | 📁 [[2 實作紀錄/6 資料庫/RDS實作/index\|RDS 實作]] | 把課程評論的資料庫搬上 Amazon RDS 的實作紀錄（14 篇） | 🎬🎮 |
-| [[自己架 PostgreSQL 和 RDS 的差異]] | SQL 是語言、RDS 是服務；比較用 Docker 自己架 PostgreSQL 和交給 …… | — |
+| [[自己架 PostgreSQL 和 RDS 的差異]] | SQL 是語言、RDS 是服務；比較用 Docker 自己架 PostgreSQL 和交給 …… | 🎮 |
 
 > [!tip] 怎麼看這張表
 > 🎬 有互動動畫，🎮 有小遊戲。每篇文章都是同一個順序：開頭「這篇在做什麼」→ 一、二、三的內文 → 本章重點 → 系列導覽和相關筆記。
