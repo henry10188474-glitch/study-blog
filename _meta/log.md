@@ -301,3 +301,6 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 新增 content/VPC/：index、VPC 怎麼運作，封包從網際網路走到 EC2（嵌 vpc-flow 動畫）、建 VPC 要做什麼，從規劃網段到連不上時怎麼查（嵌 vpc-game 小遊戲）
 - 新增 quartz/static/animations/vpc-flow.html、vpc-game.html
 - 首頁加分類列和段落；AWS 第五、六章、RDS 1-2、CF 單元一、AWS 課堂白板圖解、全流程圖、3-1 加反向連結
+
+## 2026-12-30 VPC 兩篇加編號
+- 改名 VPC 1、VPC 2，左邊目錄照閱讀順序排；舊網址轉到新文章；加系列導覽

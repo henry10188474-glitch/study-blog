@@ -1,10 +1,12 @@
 ---
-title: VPC 怎麼運作，封包從網際網路走到 EC2
+title: VPC 1 怎麼運作，封包從網際網路走到 EC2
 date: 2026-12-30
 tags:
   - 雲端
   - 網路
 description: "VPC、子網路、Internet Gateway、路由表、NACL、Security Group、NAT Gateway、VPC Endpoint 各管什麼，用互動動畫看使用者連網站、私有主機連外、讀 S3、外人連資料庫四種情境"
+aliases:
+  - VPC/VPC 怎麼運作，封包從網際網路走到 EC2
 draft: false
 ---
 
@@ -112,7 +114,12 @@ flowchart LR
 - Security Group 有狀態、只能允許；NACL 無狀態、能拒絕，出站記得開 1024～65535。
 - 私有主機連外靠 NAT Gateway（放公有子網路），連 S3 靠 VPC Endpoint。
 
-下一篇 [[建 VPC 要做什麼，從規劃網段到連不上時怎麼查]] 整理實際要做的步驟和排查順序，最後有小遊戲可以考自己。
+下一篇 [[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]] 整理實際要做的步驟和排查順序，最後有小遊戲可以考自己。
+
+## 系列導覽
+
+- 下一篇：[[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]
+- 回到目錄：[[VPC/index|VPC 網路]]
 
 ## 相關文章
 

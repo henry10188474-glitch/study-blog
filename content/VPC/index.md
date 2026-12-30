@@ -11,13 +11,13 @@ description: "AWS VPC 的觀念整理：封包怎麼從網際網路走到主機�
 
 ```mermaid
 flowchart LR
-  a["① VPC 怎麼運作<br/>互動動畫：四種情境"]:::step --> b["② 建 VPC 要做什麼<br/>七個步驟＋排查順序"]:::step --> c["小遊戲<br/>封包過關、網路救火"]:::auto
+  a["① VPC 怎麼運作<br/>互動動畫：四種情境"]:::step --> b["② 自己建一個 VPC<br/>七個步驟＋排查順序"]:::step --> c["小遊戲<br/>封包過關、網路救火"]:::auto
   classDef step fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
   classDef auto fill:#fef3c7,stroke:#d97706,color:#78350f
 ```
 
-- [[VPC 怎麼運作，封包從網際網路走到 EC2]]：VPC、子網路、IGW、路由表、NACL、Security Group、NAT Gateway、Endpoint 各管什麼，用動畫看四種情境的封包怎麼走
-- [[建 VPC 要做什麼，從規劃網段到連不上時怎麼查]]：從規劃網段到開主機的七個步驟、公有和私有怎麼分、連不上時一關一關查，最後有小遊戲
+- [[VPC 1 怎麼運作，封包從網際網路走到 EC2]]：VPC、子網路、IGW、路由表、NACL、Security Group、NAT Gateway、Endpoint 各管什麼，用動畫看四種情境的封包怎麼走
+- [[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]：從規劃網段到開主機的七個步驟、公有和私有怎麼分、連不上時一關一關查，最後有小遊戲
 
 ## 跟其他分類的關係
 
