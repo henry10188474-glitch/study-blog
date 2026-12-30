@@ -38,7 +38,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[部落格實作/index\|部落格實作]] | Git、GitHub Actions | 11 |
 | [[容器實作/index\|容器實作]] | Docker | 11 |
 | [[監控實作/index\|監控實作]] | Prometheus | 7 |
-| [[AWS實作/index\|AWS 實作]] | AWS 上雲 | 11 |
+| [[AWS實作/index\|AWS 實作]] | AWS 上雲、暖身賽遊戲伺服器維運 | 13 |
 | [[CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源 | 4 |
 | [[資料庫/index\|資料庫（SQL 和 RDS）]] | 白板觀念、PostgreSQL 實作、RDS 實作和兩者差異 | 11 |
 | [[資安實作/index\|資安實作]] | Trivy 上線前資安檢查 | 2 |
@@ -161,7 +161,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 ### 🚀 AWS 實作（企業新事業部上雲）
 
-幫課程事業部把網站搬上 AWS，照講義第一～十章。分類：[[tags/雲端|雲端]]
+幫課程事業部把網站搬上 AWS，照講義第一～十章；最後兩篇是考前暖身賽的遊戲伺服器維運。分類：[[tags/雲端|雲端]]
 
 - [[AWS 實作紀錄總覽]]：整個架構、每個資源的名字和踩過的坑
 - [[AWS 第一章 建課程專案，設定每月 5 美元預算]]：建課程專案、確認區域和免費方案，設每月 5 美元預算
@@ -174,6 +174,11 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[AWS 第八章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]：裝 CloudWatch Agent 收 Log 和記憶體，錯誤次數太多就寄信
 - [[AWS 第九章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]：故意刪掉 80 埠規則，用 AWS assistant 和 CloudTrail 查出原因
 - [[AWS 第十章 收尾清理，把課程資源刪乾淨]]：照順序把 EC2、VPC、S3、日誌和角色刪乾淨
+
+考前暖身課，分組在 AWS 維運 Luanti 遊戲伺服器，我負責 R2 主機工程師：
+
+- [[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]：CloudFormation 開 EC2、Docker 跑 Luanti、拿掉 SSH、驗收 T02～T05，再開 Prometheus 指標給監控用
+- [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：主機開打前被刪，用 CloudTrail 查原因、接回舊存檔碟重建，再處理三次停機和一次灌記憶體
 
 ### 🧱 CloudFormation 實作
 

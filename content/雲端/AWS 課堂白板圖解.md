@@ -1469,4 +1469,5 @@ flowchart LR
 - [[AWS 常用服務整理]]
 - [[AWS 實作紀錄總覽]]
 - [[AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]
+- [[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]：第四部分 03 用的就是這台主機
 %% AI 管理區：結束 %%

@@ -171,4 +171,5 @@ kubectl apply -f deploy-mydb.yaml                           # 還原
 - [[Kubernetes 常用物件和 kubectl 指令]]：ConfigMap、Secret、Service 的基本介紹
 - [[Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]：講義用三節點叢集跑這個範例
 - [[容器 5-3 用 compose 讓兩個服務互相找到]]：用服務名稱互相連線，跟 Service 的道理一樣
+- [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：資料放在另外的碟，主機重建資料還在
 %% AI 管理區：結束 %%

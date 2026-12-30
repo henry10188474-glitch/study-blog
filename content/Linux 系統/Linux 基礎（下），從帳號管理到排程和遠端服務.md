@@ -144,5 +144,6 @@ draft: false
 
 ## 相關文章
 
+- [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：fstab、systemctl enable、swap、OOM Killer 在真實維運遇到的情況
 - [[在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]：一樣用到 NFS 讓每台節點看到同一份資料
 %% AI 管理區：結束 %%
