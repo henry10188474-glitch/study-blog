@@ -1,5 +1,5 @@
 ---
-title: 雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD
+title: 資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD
 date: 2026-12-28
 tags:
   - 資料庫
@@ -7,6 +7,8 @@ tags:
   - 虛擬化/Docker
 description: "把資料庫課的 6 張白板整理成 4 個主題：用 Docker Compose 和 .env 架 PostgreSQL、用 pgAdmin 透過 5432 連進資料庫，SQL 的建表、CRUD 和交易（BEGIN、COMMIT、ROLLBACK），以及 RDS 和自己架資料庫的差異"
 aliases:
+  - "1 觀念筆記/3 雲端/2 白板圖解/雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
+  - "雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "1 觀念筆記/3 雲端/雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "2 實作紀錄/6 資料庫/資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
   - "雲端/資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD"
@@ -30,7 +32,7 @@ draft: false
 | 01 | 用 Docker Compose 架 PostgreSQL | [[容器 4-2 用 compose 管理寫作環境]] |
 | 02 | 用 pgAdmin 連進資料庫 | [[容器 5-3 用 compose 讓兩個服務互相找到]] |
 | 03 | SQL 的建表、CRUD 和交易 |  |
-| 04 | RDS 和自己架資料庫的差異 | [[自己架 PostgreSQL 和 RDS 的差異]]、[[RDS 實作總覽，從建立到清理的完整流程\|RDS 實作總覽]] |
+| 04 | RDS 和自己架資料庫的差異 | [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]、[[RDS 實作總覽，從建立到清理的完整流程\|RDS 實作總覽]] |
 
 ---
 
@@ -206,13 +208,13 @@ flowchart TB
 
 上面切換五種情境：CRUD、交易、索引、權限、鎖定。按播放，或按「下一步」慢慢看。
 
-<iframe src="../../../static/animations/sql-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="SQL 怎麼動資料互動動畫"></iframe>
+<iframe src="../../static/animations/sql-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="SQL 怎麼動資料互動動畫"></iframe>
 
 ### 玩小遊戲：資料庫管理員的一天
 
 拼 SQL、指令配對、快問快答、看錯誤訊息找原因。
 
-<iframe src="../../../static/animations/sql-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="SQL 小遊戲"></iframe>
+<iframe src="../../static/animations/sql-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="SQL 小遊戲"></iframe>
 
 ---
 
@@ -255,7 +257,7 @@ flowchart TB
 ### 跟自己架差在哪
 
 SQL 是語言、RDS 是服務，兩個不是同一層。
-把白板的七個分支跟 01～03 自己架的做法一項一項比，整理在 [[自己架 PostgreSQL 和 RDS 的差異]]。一句話記：**SQL、GRANT、索引都一樣，機器、備份、高可用交給 AWS。**
+把白板的七個分支跟 01～03 自己架的做法一項一項比，整理在 [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]。一句話記：**SQL、GRANT、索引都一樣，機器、備份、高可用交給 AWS。**
 
 ---
 
@@ -274,8 +276,8 @@ SQL 是語言、RDS 是服務，兩個不是同一層。
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
-- 上一篇：[[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]
-- 回到目錄：[[1 觀念筆記/3 雲端/2 白板圖解/index|白板圖解]]
+- 下一篇：[[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]
+- 回到目錄：[[1 觀念筆記/8 資料庫/index|資料庫]]
 
 ## 相關筆記
 

@@ -106,5 +106,5 @@ flowchart TB
 
 ## 相關筆記
 
-- [[自己架 PostgreSQL 和 RDS 的差異]]：備份還原是 RDS 幫最多忙的地方
+- [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]：備份還原是 RDS 幫最多忙的地方
 %% AI 管理區：結束 %%

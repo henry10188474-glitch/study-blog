@@ -30,7 +30,7 @@ draft: false
 | ⑤ 主機和儲存 | EC2 的組成、Elastic IP、S3 | [[雲端 6 AWS 課堂白板圖解]] 第一部分 01、02、第二部分 02 |
 | ⑥ 監控和稽核 | CloudWatch、SNS、CloudTrail、AWS Config、預算 | [[雲端 6 AWS 課堂白板圖解]] 第一部分 04、05、第三部分 06 |
 | ⑦ IaC 和 DevSecOps | CloudFormation 範本、堆疊、漂移、變更集，上線前用 Trivy 檢查成品 | [[雲端 6 AWS 課堂白板圖解]] 第三部分 01～05 |
-| ⑧ 資料庫 | Compose 架 PostgreSQL、pgAdmin 連線、SQL 的 CRUD 和交易，搬上雲改用 RDS | [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|資料庫課堂白板圖解]] 01～04 |
+| ⑧ 資料庫 | Compose 架 PostgreSQL、pgAdmin 連線、SQL 的 CRUD 和交易，搬上雲改用 RDS | [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|資料庫課堂白板圖解]] 01～04 |
 
 ---
 
@@ -236,7 +236,6 @@ flowchart TB
 ## 系列導覽
 
 - 上一篇：[[雲端 6 AWS 課堂白板圖解]]
-- 下一篇：[[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]
 - 回到目錄：[[1 觀念筆記/3 雲端/2 白板圖解/index|白板圖解]]
 
 ## 相關筆記

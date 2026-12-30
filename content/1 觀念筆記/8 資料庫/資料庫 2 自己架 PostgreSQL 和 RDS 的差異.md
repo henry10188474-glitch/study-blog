@@ -1,18 +1,20 @@
 ---
-title: 自己架 PostgreSQL 和 RDS 的差異
+title: 資料庫 2 自己架 PostgreSQL 和 RDS 的差異
 date: 2026-12-30
 tags:
   - 資料庫
   - 雲端/RDS
 description: "SQL 是語言、RDS 是服務；比較用 Docker 自己架 PostgreSQL 和交給 AWS RDS 代管，哪些一樣、哪些不一樣，誰要負責什麼"
 aliases:
+  - "2 實作紀錄/6 資料庫/自己架 PostgreSQL 和 RDS 的差異"
+  - "自己架 PostgreSQL 和 RDS 的差異"
   - "2 實作紀錄/6 資料庫/資料庫 2 自己架 PostgreSQL 和 RDS 的差異"
   - "資料庫/自己架 PostgreSQL 和 RDS 的差異"
 draft: false
 ---
 
 > [!abstract] 這篇在做什麼
-> 資料庫我做了兩種：[[2 實作紀錄/6 資料庫/PostgreSQL實作/index|PostgreSQL 實作]]是在 Codespaces 用 Docker 自己架，[[2 實作紀錄/6 資料庫/RDS實作/index|RDS 實作]]是交給 AWS 代管。這篇把兩種放在一起比，看哪些一樣、哪些不一樣。白板原圖在[[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD|資料庫課堂白板圖解]]的 04。
+> 資料庫我做了兩種：[[2 實作紀錄/6 資料庫/PostgreSQL實作/index|PostgreSQL 實作]]是在 Codespaces 用 Docker 自己架，[[2 實作紀錄/6 資料庫/RDS實作/index|RDS 實作]]是交給 AWS 代管。這篇把兩種放在一起比，看哪些一樣、哪些不一樣。白板原圖在[[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD|資料庫課堂白板圖解]]的 04。
 
 ## 一、先釐清：SQL 和 RDS 不是同一層
 
@@ -122,11 +124,13 @@ flowchart LR
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
-- 回到目錄：[[2 實作紀錄/6 資料庫/index|資料庫（SQL 和 RDS）]]
+- 上一篇：[[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]
+- 回到目錄：[[1 觀念筆記/8 資料庫/index|資料庫]]
+- 動手做：[[2 實作紀錄/6 資料庫/index|實作紀錄的資料庫]]
 
 ## 相關筆記
 
-- [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：04 是這張比較的白板原圖
+- [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：04 是這張比較的白板原圖
 - [[RDS 實作總覽，從建立到清理的完整流程]]
 - [[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]
 - [[PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了]]

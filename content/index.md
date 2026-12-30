@@ -17,11 +17,12 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 |---|---|---|
 | [[1 觀念筆記/1 網路與資安/index\|🌐 網路與資安]] | 網路概論 1-1～3-2、封包分析、資訊安全 | 8 |
 | [[1 觀念筆記/2 Linux 系統/index\|🐧 Linux 系統]] | Linux 基礎、Shell Script、網路服務整合 | 4 |
-| [[1 觀念筆記/3 雲端/index\|☁️ 雲端與 DevOps]] | 雲端觀念、白板圖解（DevOps、AWS、資料庫）、全流程圖、AWS 全景架構圖、指令速查 | 11 |
+| [[1 觀念筆記/3 雲端/index\|☁️ 雲端與 DevOps]] | 雲端觀念、白板圖解（DevOps、AWS）、全流程圖、AWS 全景架構圖、指令速查 | 10 |
 | [[1 觀念筆記/4 VPC/index\|🛣️ VPC 網路]] | VPC 怎麼運作、自己建一個 VPC | 2 |
 | [[1 觀念筆記/5 容器與 Kubernetes/index\|☸️ 容器與 Kubernetes]] | 虛擬機和容器、K8s 架構、物件、Pod、從 Compose 到 K8s | 7 |
 | [[1 觀念筆記/6 部落格建置/index\|📝 部落格建置]] | 這個部落格怎麼設計、怎麼分工 | 3 |
 | [[1 觀念筆記/7 Cisco 網路設備/index\|🛜 Cisco 網路設備]] | IOS、交換器、VLAN、路由、OSPF、ACL、NAT、VPN（原理和建隧道） | 8 |
+| [[1 觀念筆記/8 資料庫/index\|🗄️ 資料庫]] | 資料庫白板（SQL、交易、RDS）、自己架和 RDS 的差異 | 2 |
 
 ## 🛠️ 實作紀錄
 
@@ -32,7 +33,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[2 實作紀錄/3 監控實作/index\|📈 監控實作]] | Prometheus 收指標、查詢、告警 | 7 |
 | [[2 實作紀錄/4 AWS實作/index\|🚀 AWS 實作]] | 企業新事業部上雲第 1～10 章、暖身賽遊戲伺服器 | 13 |
 | [[2 實作紀錄/5 CloudFormation實作/index\|🧱 CloudFormation 實作]] | 用範本建 AWS 資源、變更集、漂移偵測 | 4 |
-| [[2 實作紀錄/6 資料庫/index\|🗄️ 資料庫]] | PostgreSQL 實作、RDS 實作（1-1～8-1）和兩者差異 | 21 |
+| [[2 實作紀錄/6 資料庫/index\|🗄️ 資料庫]] | PostgreSQL 實作、RDS 實作（1-1～8-1） | 20 |
 
 ## 🎮 有動畫和小遊戲的文章
 
@@ -47,7 +48,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | 容器和 K8s | [[容器 3-2 建置快取、dockerignore 與正式版 v2\|Docker 分層快取]]、[[K8s 2 Kubernetes 入門，架構和為什麼需要它\|K8s 開 Pod 和自我修復]] | 同一篇；K8s 在 [[K8s 4 Kubernetes 常用物件和 kubectl 指令\|K8s 4]] |
 | Git | [[實作 5-1 用 branch 和 PR 安全地修改自己的部落格\|分支、PR、合併衝突]] | 同一篇 |
 | 監控 | [[監控 3-1 網站掛了，不用等客訴就知道\|告警三種狀態]] | [[雲端 3 監控的三種資料，指標、日誌、追蹤\|雲端 3]] |
-| SQL | [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|CRUD、交易、索引、權限、鎖定]] | 同一篇 |
+| SQL | [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|CRUD、交易、索引、權限、鎖定]] | 同一篇；自己架和 RDS 比一比在 [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異\|資料庫 2]] |
 | RDS | [[RDS 實作總覽，從建立到清理的完整流程\|還原、改名切換、讀寫分開、清理]] | 同一篇 |
 | CloudFormation | [[CloudFormation 單元 2 用變更集開版本控制，再用漂移偵測抓出手動修改\|變更集和漂移]] | [[CloudFormation 的五種用途\|五種用途]] |
 

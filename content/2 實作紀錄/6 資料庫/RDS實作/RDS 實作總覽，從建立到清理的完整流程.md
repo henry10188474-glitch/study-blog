@@ -82,8 +82,8 @@ flowchart TB
 
 ## 相關筆記
 
-- [[自己架 PostgreSQL 和 RDS 的差異]]
+- [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]
 - [[2 實作紀錄/6 資料庫/PostgreSQL實作/index|PostgreSQL 實作]]：同樣的事在自己架的資料庫做一次
-- [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：有 SQL 的動畫和小遊戲
+- [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：有 SQL 的動畫和小遊戲
 - [[AWS 第 10 章 收尾清理，把課程資源刪乾淨]]
 %% AI 管理區：結束 %%

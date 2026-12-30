@@ -9,7 +9,7 @@ aliases:
 > [!note] 這個資料夾放什麼
 > 照 PostgreSQL 講義，在 GitHub Codespaces 裡開一座資料庫，再練習權限、索引、備份還原、找出卡住的原因和停機告警。照節次順序看，做完一節放一篇。
 >
-> 想先看懂 SQL，可以看 [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD|資料庫課堂白板圖解]]的 03，有動畫和小遊戲。
+> 想先看懂 SQL，可以看 [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD|資料庫課堂白板圖解]]的 03，有動畫和小遊戲。
 
 ## 閱讀順序
 
@@ -55,5 +55,5 @@ flowchart TB
 | 想看什麼 | 去哪裡 |
 |---|---|
 | 搬到 AWS 代管之後 | [[2 實作紀錄/6 資料庫/RDS實作/index\|RDS 實作]] |
-| 兩種做法比一比 | [[自己架 PostgreSQL 和 RDS 的差異]] |
-| SQL 的白板圖解 | [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]] |
+| 兩種做法比一比 | [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]] |
+| SQL 的白板圖解 | [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]] |

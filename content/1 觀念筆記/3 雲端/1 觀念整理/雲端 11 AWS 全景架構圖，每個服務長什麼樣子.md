@@ -352,14 +352,26 @@ flowchart LR
   n4["RDS 備用（可用區 B）"]:::hl
   n2 --> n3
   n3 --> n4
-  n5["Secrets Manager"]:::o
-  n6["RDS 密碼"]:::hl
+  n5["非同步複寫"]:::o
+  n6["唯讀複本：分擔讀取"]:::o
+  n2 --> n5
   n5 --> n6
+  n7["RDS 自動備份"]:::hl
+  n8["時間點還原"]:::o
+  n9["另外開一座新的 RDS"]:::hl
+  n7 --> n8
+  n8 --> n9
+  n10["Secrets Manager"]:::o
+  n11["RDS 密碼"]:::hl
+  n10 --> n11
+  n12["CloudWatch"]:::o
+  n13["RDS 的 CPU、連線數、剩餘空間"]:::hl
+  n12 --> n13
   classDef hl fill:#C925D1,stroke:#C925D1,color:#ffffff,stroke-width:3px
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[RDS 1-2 開一座外人連不進來的資料庫]]、[[自己架 PostgreSQL 和 RDS 的差異]]
+實作或筆記：[[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]、[[RDS 實作總覽，從建立到清理的完整流程]]、[[RDS 1-2 開一座外人連不進來的資料庫]]、[[RDS 4-1 找出拖慢網頁的查詢，用索引和數字證明變快]]、[[RDS 5-1 整張表被誤刪，還原到刪除前那一刻]]、[[RDS 7-1 用唯讀複本分擔看評論的流量]]
 
 ### 安全和權限
 
@@ -383,7 +395,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]、[[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]
+實作或筆記：[[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]、[[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]、[[RDS 1-2 開一座外人連不進來的資料庫]]
 
 #### IAM：帳號和權限　✅ 做過
 
@@ -413,7 +425,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]
+實作或筆記：[[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]]、[[RDS 3-2 用 IAM 短效憑證連資料庫，網站不用存密碼]]
 
 #### Secrets Manager：密碼保險箱　✅ 做過
 
@@ -432,7 +444,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[RDS 1-2 開一座外人連不進來的資料庫]]
+實作或筆記：[[RDS 2-1 管理密碼交給 Secrets Manager，不再到處傳]]
 
 ### 監控、管理和部署
 
@@ -455,7 +467,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]、[[AWS 第 8 章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]
+實作或筆記：[[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]、[[AWS 第 8 章 用 CloudWatch Agent 收集 Log，錯誤太多就通知]]、[[RDS 6-1 三種忙法看三個指標，CPU、連線數和剩餘空間]]
 
 #### SNS：通知服務　✅ 做過
 
@@ -547,7 +559,7 @@ flowchart LR
   classDef o fill:#ffffff,stroke:#879196,color:#232f3e
 ```
 
-實作或筆記：[[CloudFormation 的五種用途]]
+實作或筆記：[[CloudFormation 的五種用途]]、[[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]
 
 #### AWS Budgets：預算和帳單警示　✅ 做過
 

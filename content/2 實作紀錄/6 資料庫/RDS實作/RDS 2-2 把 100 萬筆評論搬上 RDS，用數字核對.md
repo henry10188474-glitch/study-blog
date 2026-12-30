@@ -97,5 +97,5 @@ psql -c "SELECT pg_size_pretty(pg_total_relation_size('reviews'));"
 ## 相關筆記
 
 - [[PostgreSQL 1-1 開好第一座資料庫，把資料留在容器外面]]：同一份課程評論，自己架的版本
-- [[自己架 PostgreSQL 和 RDS 的差異]]
+- [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]]
 %% AI 管理區：結束 %%

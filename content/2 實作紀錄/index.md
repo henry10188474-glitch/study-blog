@@ -22,7 +22,7 @@ flowchart TB
   subgraph R1[" "]
     direction LR
     n4["CloudFormation 實作<br/>4 篇"]:::f
-    n5["資料庫（SQL 和 RDS）<br/>21 篇"]:::f
+    n5["資料庫（SQL 和 RDS）<br/>20 篇"]:::f
     n4 --> n5
   end
   n3 --> n4
@@ -41,7 +41,7 @@ flowchart TB
 | 📁 [[2 實作紀錄/3 監控實作/index\|監控實作]] | Prometheus 監控實作 1-1～3-2，動作 01～29（7 篇） | 🎬 |
 | 📁 [[2 實作紀錄/4 AWS實作/index\|AWS 實作]] | 企業新事業部上雲的 AWS 實作，講義第一～十章（13 篇） | — |
 | 📁 [[2 實作紀錄/5 CloudFormation實作/index\|CloudFormation 實作]] | 用 CloudFormation 範本管理 AWS 資源的實作紀錄（4 篇） | 🎬🎮 |
-| 📁 [[2 實作紀錄/6 資料庫/index\|資料庫（SQL 和 RDS）]] | 資料庫的實作：用 Docker 自己架 PostgreSQL、搬上 AWS RDS……（21 篇） | 🎬🎮 |
+| 📁 [[2 實作紀錄/6 資料庫/index\|資料庫（SQL 和 RDS）]] | 資料庫的實作：用 Docker 自己架 PostgreSQL、搬上 AWS RDS……（20 篇） | 🎬🎮 |
 
 > [!tip] 怎麼看這張表
 > 🎬 有互動動畫，🎮 有小遊戲。每篇文章都是同一個順序：開頭「這篇在做什麼」→ 一、二、三的內文 → 本章重點 → 系列導覽和相關筆記。

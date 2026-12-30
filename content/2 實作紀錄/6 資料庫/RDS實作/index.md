@@ -83,6 +83,6 @@ flowchart TB
 | 想看什麼 | 去哪裡 |
 |---|---|
 | 自己架的版本 | [[2 實作紀錄/6 資料庫/PostgreSQL實作/index\|PostgreSQL 實作]] |
-| 兩種做法比一比 | [[自己架 PostgreSQL 和 RDS 的差異]] |
+| 兩種做法比一比 | [[資料庫 2 自己架 PostgreSQL 和 RDS 的差異]] |
 | 資料庫放私有子網路的原理 | [[1 觀念筆記/4 VPC/index\|VPC 網路]] |
 | 用範本備環境 | [[2 實作紀錄/5 CloudFormation實作/index\|CloudFormation 實作]] |
