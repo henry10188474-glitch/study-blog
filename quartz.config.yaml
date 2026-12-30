@@ -30,9 +30,10 @@ plugins:
       localGraph:
         depth: 1
         showTags: false
-        repelForce: 1.2
-        centerForce: 0.4
-        linkDistance: 50
+        scale: 0.9
+        repelForce: 0.8
+        centerForce: 0.5
+        linkDistance: 40
         focusOnHover: true
         opacityScale: 3
       globalGraph:
