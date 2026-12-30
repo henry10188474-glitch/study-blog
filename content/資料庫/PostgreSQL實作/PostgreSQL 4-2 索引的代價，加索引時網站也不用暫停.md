@@ -6,6 +6,8 @@ tags:
   - 資料庫/PostgreSQL
 description: "看索引占多少空間、讓寫入慢多少，比較一般 CREATE INDEX 和 CONCURRENTLY 對寫入的影響，再找出沒人用的索引刪掉（動作 25～29）"
 draft: false
+aliases:
+  - "../../PostgreSQL實作/PostgreSQL 4-2 索引的代價，加索引時網站也不用暫停"
 ---
 
 > [!abstract] 這篇在做什麼
@@ -148,7 +150,7 @@ ORDER BY idx_scan;
 ## 系列導覽
 
 - 上一篇：[[PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了]]
-- 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
+- 回到目錄：[[資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
 

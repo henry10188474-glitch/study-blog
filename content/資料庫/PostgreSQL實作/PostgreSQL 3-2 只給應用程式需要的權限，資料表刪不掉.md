@@ -6,6 +6,8 @@ tags:
   - 資料庫/PostgreSQL
 description: "替應用程式開一個專用帳號，只給查詢、新增、修改，再親自試一次刪表會不會被擋；也記錄第一次用錯帳號把表刪掉的經過（動作 15～18）"
 draft: false
+aliases:
+  - "../../PostgreSQL實作/PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉"
 ---
 
 > [!abstract] 這篇在做什麼
@@ -102,7 +104,7 @@ SELECT current_database(), current_user, to_regclass('reviews');
 
 - 上一篇：[[PostgreSQL 3-1 改錯資料能反悔，容器重建資料還在]]
 - 下一篇：[[PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了]]
-- 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
+- 回到目錄：[[資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
 

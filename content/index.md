@@ -24,7 +24,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 |---|---|---|---|
 | 🌐 網路與系統 | [[網路與資安/index\|網路概論]] | 網路概論、封包分析、資安 | 9 |
 | | [[Linux 系統/index\|Linux 系統]] | Linux 基礎、Shell Script、網路服務 | 4 |
-| ☁️ 雲端與 DevOps | [雲端與 DevOps](./雲端/) | 雲端觀念、白板圖解、流程圖 | 12 |
+| ☁️ 雲端與 DevOps | [雲端與 DevOps](./雲端/) | 雲端觀念、白板圖解、流程圖 | 11 |
 | | [[容器與 Kubernetes/index\|容器與 Kubernetes]] | 容器和 K8s 觀念 | 7 |
 | | [[指令速查/index\|指令速查]] | 白板圖解對應的指令和設定範例 | 2 |
 | 📝 部落格 | [[部落格建置/index\|這個部落格怎麼建的]] | 部落格的設計和分工 | 4 |
@@ -40,8 +40,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[監控實作/index\|監控實作]] | Prometheus | 7 |
 | [[AWS實作/index\|AWS 實作]] | AWS 上雲 | 11 |
 | [[CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源 | 3 |
-| [[PostgreSQL實作/index\|PostgreSQL 實作]] | 資料庫維運 | 6 |
-| [[RDS實作/index\|RDS 實作]] | 把資料庫搬上 AWS | 2 |
+| [[資料庫/index\|資料庫（SQL 和 RDS）]] | 白板觀念、PostgreSQL 實作、RDS 實作和兩者差異 | 10 |
 | [[資安實作/index\|資安實作]] | Trivy 上線前資安檢查 | 2 |
 | [[暖身賽/index\|暖身賽]] | Luanti 伺服器維運 | 2 |
 
@@ -87,7 +86,6 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[AWS 課堂白板圖解]]：把 AWS 課的 7 張白板整理成 5 張流程圖：虛擬機對照 EC2、EC2 的組成、VPC 網路、CloudWatch 監控、部署與權限
 - [[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構]]：用大樓比喻 VPC 的核心名詞，以及在 S3 上搭儲存架構要決定的事（儲存類別、上傳方式、加密、版本控制）
 - [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]：課程回顧的 7 張白板整理成 6 個主題：上雲要顧的五件事、CloudFormation 範本結構、堆疊和漂移、加上 IaC 和 DevSecOps 的部署流水線，用 Trivy 做成品的安全檢測，以及多人加 Agent 的團隊協作和 CloudTrail、AWS Config
-- [[資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：資料庫課的 5 張白板：用 Compose 和 .env 架 PostgreSQL、pgAdmin 透過 5432 連線，以及 SQL 的建表、CRUD 和交易
 - [[雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：把上面的白板圖解整合成一張大流程圖（寫程式、建置、部署、網路、主機、監控、IaC、資料庫），再加上業界最常見的部署方式
 
 #### 架構流程圖
@@ -193,9 +191,16 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[CloudFormation 單元二 用變更集開版本控制，再用漂移偵測抓出手動修改]]：用變更集預覽並幫 S3 開版本控制，手動暫停後用漂移偵測抓出 MODIFIED，改回來恢復 IN_SYNC
 - [[CloudFormation 單元三 用變更集加上 IAM 角色和 EC2]]：用變更集加上 IAM 角色、Instance Profile 和 EC2，確認原本的 S3、VPC 不受影響，打開網頁驗證
 
-### 🐘 PostgreSQL 實作
+### 🗄️ 資料庫（SQL 和 RDS）
 
-在 Codespaces 用 Docker Compose 練資料庫維運，照講義的節次做。分類：[[tags/資料庫/PostgreSQL|資料庫/PostgreSQL]]
+資料庫放在一起看：先懂 SQL，再自己架 PostgreSQL，比較差異之後搬上 AWS RDS。目錄：[[資料庫/index|資料庫（SQL 和 RDS）]]
+
+**① 觀念和差異**
+
+- [[資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]：資料庫課的 6 張白板：Compose 和 .env 架 PostgreSQL、pgAdmin 透過 5432 連線、SQL 的建表、CRUD 和交易，以及 RDS 的七個分支
+- [[自己架 PostgreSQL 和 RDS 的差異]]：SQL 是語言、RDS 是服務；兩種做法哪些一樣、哪些不一樣、誰要負責什麼，附流程圖
+
+**② 自己架：PostgreSQL 實作**（在 Codespaces 用 Docker Compose 練資料庫維運。分類：[[tags/資料庫/PostgreSQL|資料庫/PostgreSQL]]）
 
 - [[PostgreSQL 1-1 開好第一座資料庫，把資料留在容器外面]]：用 Docker Compose 開 PostgreSQL 18.7，密碼放 .env、資料放資料卷，確認狀態是 healthy
 - [[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]：多開一個 pgAdmin 從別的容器連進資料庫，主機填服務名稱，用第一個查詢確認連對地方
@@ -204,9 +209,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 - [[PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了]]：100 萬筆評論查詢變慢，用 EXPLAIN ANALYZE 找原因，加索引後平均等待從 1,658 毫秒降到 0.958 毫秒
 - [[PostgreSQL 4-2 索引的代價，加索引時網站也不用暫停]]：索引會占空間、讓寫入變慢；用 CONCURRENTLY 加索引，寫入從等 25 秒變成 342 毫秒，再刪掉沒人用的索引
 
-### 🗄️ RDS 實作
-
-把課程評論的資料庫搬上 Amazon RDS，照講義的節次做。分類：[[tags/雲端/RDS|雲端/RDS]]
+**③ AWS 代管：RDS 實作**（把課程評論的資料庫搬上 Amazon RDS。分類：[[tags/雲端/RDS|雲端/RDS]]）
 
 - [[RDS 實作總覽，還沒做完的部分先看功能和流程]]：還沒做完，先用一張流程圖說明七個步驟：建環境、建 RDS、搬資料、管權限、找慢查詢、救回資料、清理
 - [[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]：下載範本、確認在雪梨區，用 CloudFormation 建立放資料庫的網路和連線用的主機（動作 1～4，後面做完再補）

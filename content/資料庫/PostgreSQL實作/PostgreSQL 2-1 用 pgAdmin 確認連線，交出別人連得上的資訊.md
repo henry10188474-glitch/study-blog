@@ -7,6 +7,8 @@ tags:
   - 虛擬化/Docker
 description: "在 compose 加上 pgAdmin，從另一個容器連進資料庫，用第一個查詢確認連對地方，再整理成連線資訊（動作 05～08）"
 draft: false
+aliases:
+  - "../../PostgreSQL實作/PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊"
 ---
 
 > [!abstract] 這篇在做什麼
@@ -121,7 +123,7 @@ SELECT current_database(), current_user, version();
 
 - 上一篇：[[PostgreSQL 1-1 開好第一座資料庫，把資料留在容器外面]]
 - 下一篇：[[PostgreSQL 3-1 改錯資料能反悔，容器重建資料還在]]
-- 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
+- 回到目錄：[[資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
 

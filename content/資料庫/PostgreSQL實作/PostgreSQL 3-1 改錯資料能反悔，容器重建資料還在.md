@@ -6,6 +6,8 @@ tags:
   - 資料庫/PostgreSQL
 description: "建立有規則的評論表，練習新增、查詢、修改，用交易把刪錯的資料救回來，再刪掉容器確認資料卷裡的資料還在（動作 09～14）"
 draft: false
+aliases:
+  - "../../PostgreSQL實作/PostgreSQL 3-1 改錯資料能反悔，容器重建資料還在"
 ---
 
 > [!abstract] 這篇在做什麼
@@ -153,7 +155,7 @@ docker compose exec cxcxc-db psql -U postgres -d reviews -c "SELECT count(*) FRO
 
 - 上一篇：[[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]
 - 下一篇：[[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]
-- 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
+- 回到目錄：[[資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
 

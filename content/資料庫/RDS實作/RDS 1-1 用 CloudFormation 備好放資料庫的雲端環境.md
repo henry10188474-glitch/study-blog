@@ -6,6 +6,8 @@ tags:
   - 雲端/RDS
 description: "下載範本、確認在雪梨區，用 CloudFormation 建立 cxcxc-rds-lab 堆疊，準備好放資料庫的網路和一台連線用的主機（動作 1～4）"
 draft: false
+aliases:
+  - "../../RDS實作/RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境"
 ---
 
 > [!abstract] 這篇在做什麼
@@ -83,7 +85,7 @@ draft: false
 %% AI 管理區：開始 %%
 ## 系列導覽
 
-- 回到目錄：[[RDS實作/index|RDS 實作]]
+- 回到目錄：[[資料庫/RDS實作/index|RDS 實作]]
 
 ## 相關文章
 

@@ -6,6 +6,8 @@ tags:
   - 資料庫/PostgreSQL
 description: "放進 100 萬筆評論，用 EXPLAIN ANALYZE 找出查詢慢的原因，加上索引後再壓測一次，平均等待從 1,658 毫秒降到 0.958 毫秒（動作 19～24）"
 draft: false
+aliases:
+  - "../../PostgreSQL實作/PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了"
 ---
 
 > [!abstract] 這篇在做什麼
@@ -131,7 +133,7 @@ WHERE content LIKE '%架構圖%';
 
 - 上一篇：[[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]
 - 下一篇：[[PostgreSQL 4-2 索引的代價，加索引時網站也不用暫停]]
-- 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
+- 回到目錄：[[資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
 

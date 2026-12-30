@@ -7,6 +7,8 @@ tags:
   - 虛擬化/Docker
 description: "在 Codespaces 用 Docker Compose 開 PostgreSQL 18.7，密碼放 .env、資料放資料卷，等到 healthy 才算開好（動作 01～04）"
 draft: false
+aliases:
+  - "../../PostgreSQL實作/PostgreSQL 1-1 開好第一座資料庫，把資料留在容器外面"
 ---
 
 > [!abstract] 這篇在做什麼
@@ -104,7 +106,7 @@ docker compose ps
 ## 系列導覽
 
 - 下一篇：[[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]
-- 回到目錄：[[PostgreSQL實作/index|PostgreSQL 實作]]
+- 回到目錄：[[資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
 ## 相關文章
 
