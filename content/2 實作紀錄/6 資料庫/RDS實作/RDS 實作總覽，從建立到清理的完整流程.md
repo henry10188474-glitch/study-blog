@@ -12,16 +12,16 @@ aliases:
 draft: false
 ---
 
-> [!abstract] 這個系列在做什麼
+> [!abstract] 這篇在做什麼
 > 把課程網站的 100 萬筆評論搬上 AWS 代管的資料庫，再練習維護它：誰可以動資料、變慢怎麼找原因、誤刪怎麼救、忙不過來看哪個數字，最後把資源清乾淨。1-1 到 8-1 全部做完了。
 
-## 先看動畫
+## 一、先看動畫
 
 上面可以切換五種情境，按播放看整個過程，或按「下一步」慢慢看。點圖上的元件，下面會出現它的說明。
 
 <iframe src="../../../static/animations/rds-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="RDS 怎麼運作互動動畫"></iframe>
 
-## 整個流程
+## 二、整個流程
 
 ```mermaid
 flowchart TB
@@ -38,7 +38,7 @@ flowchart TB
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
-## 每一節在做什麼
+## 三、每一節在做什麼
 
 | 節次 | 遇到的問題 | 用什麼解決 |
 |---|---|---|
@@ -56,13 +56,13 @@ flowchart TB
 | [[RDS 7-1 用唯讀複本分擔看評論的流量\|7-1]] | 看評論的人太多 | 唯讀複本 |
 | [[RDS 8-1 留最終快照，把收費的資源清乾淨\|8-1]] | 專案結束，怕繼續扣錢 | 最終快照，照順序清理 |
 
-## 玩小遊戲考自己
+## 四、玩小遊戲考自己
 
 評論表被誤刪了，先救資料，再看數字找問題，最後分清楚哪些事要自己顧。
 
 <iframe src="../../../static/animations/rds-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="RDS 小遊戲"></iframe>
 
-## 做完之後記得的重點
+## 本章重點
 
 - **RDS 幫你顧機器，不幫你顧資料**：備份、換機器由 AWS 做，權限、索引、核對資料還是自己的事。
 
@@ -74,8 +74,13 @@ flowchart TB
 
 - **清理要照順序**：後來加上去的先刪，不然堆疊會刪到一半卡住。
 
-%% AI 管理區：開始 %%
-## 相關文章
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
+## 系列導覽
+
+- 上一篇：[[RDS 8-1 留最終快照，把收費的資源清乾淨]]
+- 回到目錄：[[2 實作紀錄/6 資料庫/RDS實作/index|RDS 實作]]
+
+## 相關筆記
 
 - [[自己架 PostgreSQL 和 RDS 的差異]]
 - [[2 實作紀錄/6 資料庫/PostgreSQL實作/index|PostgreSQL 實作]]：同樣的事在自己架的資料庫做一次

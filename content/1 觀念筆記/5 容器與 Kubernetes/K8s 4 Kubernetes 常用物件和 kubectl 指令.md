@@ -175,27 +175,32 @@ flowchart TB
 | CrashLoopBackOff | 容器一開就掛，一直重開 | `kubectl logs` 看程式錯誤 |
 | ImagePullBackOff | 映像檔抓不下來 | 名稱或標籤打錯？私有倉庫沒給權限？ |
 
-## 小遊戲：Kubernetes 的元件和物件
+## 六、小遊戲：Kubernetes 的元件和物件
 
 ☸️ 你是叢集維運新手：追蹤 Pod 怎麼生出來、把元件拖到控制平面或工作節點，再翻牌做物件小抄。
 
 <iframe src="../../static/animations/k8s-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Kubernetes 小遊戲"></iframe>
 
-## 相關筆記
+## 本章重點
 
-- [[K8s 2 Kubernetes 入門，架構和為什麼需要它]]
-- [[K8s 6 從 Docker Compose 到 Kubernetes]]
-- [[容器實作紀錄總覽]]
+- Pod 是最小單位，Deployment 管 Pod 要幾個、怎麼更新，Service 給 Pod 一個固定的入口。
+- Ingress 把外面的網址導到不同的 Service。
+- ConfigMap 放一般設定，Secret 放密碼這類敏感資料。
+- Namespace 把一個叢集分成好幾個區域。
+- 一份 YAML 寫清楚要什麼物件，再用 kubectl 套用和查看。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[K8s 2 Kubernetes 入門，架構和為什麼需要它]]
 - 下一篇：[[K8s 6 從 Docker Compose 到 Kubernetes]]
 - 回到目錄：[[1 觀念筆記/5 容器與 Kubernetes/index|容器與 Kubernetes]]
 
-## 延伸閱讀
+## 相關筆記
 
+- [[K8s 2 Kubernetes 入門，架構和為什麼需要它]]
+- [[K8s 6 從 Docker Compose 到 Kubernetes]]
+- [[容器實作紀錄總覽]]
 - [[K8s 5 Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]：探針、Label、Namespace 和調度的細節
 - [[K8s 7 在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]：用 ConfigMap、Secret、Service 架一個 WordPress
 %% AI 管理區：結束 %%

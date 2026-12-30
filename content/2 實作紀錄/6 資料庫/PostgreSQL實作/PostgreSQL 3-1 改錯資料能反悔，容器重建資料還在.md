@@ -143,7 +143,7 @@ docker compose exec cxcxc-db psql -U postgres -d reviews -c "SELECT count(*) FRO
 ![[附件/實作/postgresql/3-1-09.jpg]]
 *圖 9　三筆都在，id 2 還是公開*
 
-## 學到的事
+## 本章重點
 
 - 改資料、刪資料之前先打 `BEGIN`，看到結果不對還來得及 `ROLLBACK`。
 
@@ -151,14 +151,14 @@ docker compose exec cxcxc-db psql -U postgres -d reviews -c "SELECT count(*) FRO
 
 - 資料卷防得了容器被刪，防不了有人下指令把資料刪掉，那要靠備份。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]
 - 下一篇：[[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]
 - 回到目錄：[[2 實作紀錄/6 資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
-## 相關文章
+## 相關筆記
 
 - [[容器 2-2 重建容器與掛載主機資料夾]]：沒有掛載時，容器重建東西就會不見
 - [[PostgreSQL 1-1 開好第一座資料庫，把資料留在容器外面]]：資料卷 db-data 是在這裡設定的

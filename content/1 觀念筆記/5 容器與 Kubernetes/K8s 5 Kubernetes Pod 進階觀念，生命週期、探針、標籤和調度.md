@@ -175,7 +175,15 @@ flowchart LR
 >
 > - **master 節點預設就有污點**，所以一般的 Pod 不會被放到 master 上，保留給 K8s 自己的元件。講義的練習是把這個污點拿掉，再觀察 Pod 會不會開始被排到 master
 
-%% AI 管理區：開始 %%
+## 本章重點
+
+- 指令型是一個一個下命令，聲明型是寫好 YAML 交給 Kubernetes，實務上用聲明型。
+- Pod 自己不會復活，要靠 Deployment 這類控制器重建。
+- 存活探針判斷要不要重開容器，就緒探針判斷能不能開始接流量。
+- Label 用來分類和挑選 Pod，Annotation 放給人或工具看的說明。
+- nodeSelector、親和性、污點和容忍決定 Pod 放到哪一台節點。
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[K8s 3 Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]

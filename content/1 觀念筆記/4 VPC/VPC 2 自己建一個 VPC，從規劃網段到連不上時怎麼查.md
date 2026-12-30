@@ -101,19 +101,20 @@ flowchart TB
 
 <iframe src="../../static/animations/vpc-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="VPC 小遊戲"></iframe>
 
-## 重點整理
+## 本章重點
 
 - 建 VPC 的順序：網段 → 子網路 → IGW（要連接）→ 路由表（要關聯）→ NAT（需要時）→ 安全群組 → 開主機。
 - 網站放公有、資料庫放私有；RDS 要兩個不同可用區的私有子網路。
 - 連不上就照封包方向查：子網路 → 公有 IP → 路由表 → NACL → Security Group → 主機上的服務。
 - 做完實作記得刪 NAT Gateway 和 Elastic IP，它們沒在用也會收錢。
 
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[VPC 1 怎麼運作，封包從網際網路走到 EC2]]
 - 回到目錄：[[1 觀念筆記/4 VPC/index|VPC 網路]]
 
-## 相關文章
+## 相關筆記
 
 - [[1 觀念筆記/4 VPC/index|回到 VPC 網路目錄]]
 - [[VPC 1 怎麼運作，封包從網際網路走到 EC2]]：上一篇，每個元件在做什麼，附動畫
@@ -121,3 +122,4 @@ flowchart TB
 - [[RDS 1-2 開一座外人連不進來的資料庫]]：安全群組來源填安全群組、子網路群組
 - [[AWS 第 10 章 收尾清理，把課程資源刪乾淨]]：VPC 相關資源要照什麼順序刪
 - [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]：VPC 的 AWS CLI 指令
+%% AI 管理區：結束 %%

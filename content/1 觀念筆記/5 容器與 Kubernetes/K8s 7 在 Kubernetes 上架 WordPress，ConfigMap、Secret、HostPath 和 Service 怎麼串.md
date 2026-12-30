@@ -169,7 +169,15 @@ kubectl expose deployment mydb --port=3306
 >
 > - **映像檔版本**：講義有的地方寫 `mariadb:10.5`，有的寫 `mariadb:latest`。最好固定版本，免得哪天 latest 更新了行為不一樣，這跟暖身賽把 Luanti 固定在 5.18.1 是同一個道理
 
-%% AI 管理區：開始 %%
+## 本章重點
+
+- Pod 可能被排到任何一台節點，所以先用 NFS 讓每台都看得到同一份資料。
+- ConfigMap 放一般設定、Secret 放密碼，兩個都變成容器的環境變數。
+- WordPress 用 Service 的名字連到 MariaDB，不用管對方的 IP。
+- 把設定匯出成 YAML，就能刪掉再還原。
+- 講義的寫法是練習用的，正式環境要注意密碼存放和資料存放的方式。
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[K8s 5 Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]

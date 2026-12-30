@@ -11,7 +11,7 @@ aliases:
 draft: false
 ---
 
-> [!abstract] 這節在做什麼
+> [!abstract] 這篇在做什麼
 > v1 可以用，但是很大。這節先看建置快取怎麼省時間，再做一個只放網頁的正式版 v2。
 
 ## 一、看 v1 多大，再改一篇文章（動作 22～23）
@@ -115,7 +115,13 @@ docker run -d --name site -p 8081:80 study-blog:v2
 | study-blog:v1 | 1.53 GB | 371 MB | Node.js、套件、Quartz、文章 |
 | study-blog:v2 | 105 MB | 29.4 MB | nginx 和做好的網頁 |
 
-## 本節重點
+## 六、小遊戲：讓 docker build 快一點
+
+🐳 你要幫 1.53 GB 的部落格映像檔瘦身：重排 Dockerfile、整理 .dockerignore，再 30 秒快取快問快答。
+
+<iframe src="../../static/animations/docker-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Docker 分層和快取小遊戲"></iframe>
+
+## 本章重點
 
 - 不常變的步驟放前面，才吃得到快取。
 
@@ -123,16 +129,16 @@ docker run -d --name site -p 8081:80 study-blog:v2
 
 上一節：[[容器 3-1 查看 Dockerfile 並建置映像檔]]｜下一節：[[容器 4-1 把映像檔推上 Docker Hub]]
 
-## 小遊戲：讓 docker build 快一點
-
-🐳 你要幫 1.53 GB 的部落格映像檔瘦身：重排 Dockerfile、整理 .dockerignore，再 30 秒快取快問快答。
-
-<iframe src="../../static/animations/docker-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Docker 分層和快取小遊戲"></iframe>
-
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[容器 3-1 查看 Dockerfile 並建置映像檔]]
 - 下一篇：[[容器 4-1 把映像檔推上 Docker Hub]]
 - 回到目錄：[[容器實作紀錄總覽]]
+
+## 相關筆記
+
+- [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]
+- [[雲端 5 DevOps 課堂白板圖解]]
+- [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
 %% AI 管理區：結束 %%

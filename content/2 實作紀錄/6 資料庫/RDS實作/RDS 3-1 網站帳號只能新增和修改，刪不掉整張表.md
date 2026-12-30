@@ -11,7 +11,7 @@ draft: false
 > [!abstract] 這篇在做什麼
 > 管理帳號 postgres 什麼都能做，網站如果用它，程式出一次錯，整張評論表就可能不見。所以要另外開一個帳號給網站，只給需要的權限。對照 Amazon RDS 講義的 3-1。
 
-## 這篇的流程
+## 一、這篇的流程
 
 ```mermaid
 flowchart TB
@@ -25,7 +25,7 @@ flowchart TB
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
-## 一、替網站開一個帳號（動作 1）
+## 二、替網站開一個帳號（動作 1）
 
 用 `CREATE ROLE cxcxc_app LOGIN;` 建立帳號，再用 `\password cxcxc_app` 設密碼。密碼不要直接打在指令裡，會留在紀錄中。
 
@@ -34,14 +34,14 @@ flowchart TB
 ![[附件/實作/rds/3-1-01.jpg]]
 *圖 1　查詢 cxcxc_app 帳號*
 
-## 二、先試一次，確認什麼都不能做（動作 2）
+## 三、先試一次，確認什麼都不能做（動作 2）
 
 用 cxcxc_app 連進去新增一筆評論，出現 permission denied for table reviews，被擋下來了（圖 2）。新帳號一開始沒有權限，這是對的結果。
 
 ![[附件/實作/rds/3-1-02.jpg]]
 *圖 2　還沒給權限，新增被擋*
 
-## 三、只給需要的權限（動作 3）
+## 四、只給需要的權限（動作 3）
 
 ```bash
 psql -c "GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;"
@@ -59,17 +59,17 @@ psql -c "GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;"
 ![[附件/實作/rds/3-1-03.jpg]]
 *圖 3　給權限之後，新增成功，刪表被擋*
 
-## 四、再試一次，該過的過，該擋的擋（動作 4）
+## 五、再試一次，該過的過，該擋的擋（動作 4）
 
 再用 cxcxc_app 新增一次，這次成功，編號是 1000001，狀態是待審核（圖 3 中間）。
 
 試著刪掉整張表，出現 must be owner of table reviews，被擋下來了（圖 3 下面）。
 
-## 五、遇到的問題
+## 六、遇到的問題
 
 第一次輸入 INSERT 的時候，第一行最後多打了一個單引號，按 Enter 都沒有反應，提示字元變成 reviews'>。這代表引號沒有成對，psql 還在等我打完。取消後重新輸入就好了。
 
-## 學到的事
+## 本章重點
 
 - 帳號只給做事需要的權限，程式出錯的時候影響比較小。
 
@@ -79,14 +79,14 @@ psql -c "GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;"
 
 - 提示字元不是 reviews=> 的時候，代表指令還沒結束。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[RDS 2-2 把 100 萬筆評論搬上 RDS，用數字核對]]
 - 下一篇：[[RDS 3-2 用 IAM 短效憑證連資料庫，網站不用存密碼]]
 - 回到目錄：[[2 實作紀錄/6 資料庫/RDS實作/index|RDS 實作]]
 
-## 相關文章
+## 相關筆記
 
 - [[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]：在自己架的容器做過一次，SQL 一樣
 %% AI 管理區：結束 %%

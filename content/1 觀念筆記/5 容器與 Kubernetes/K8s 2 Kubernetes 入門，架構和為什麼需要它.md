@@ -131,21 +131,26 @@ flowchart TB
 
 - 權限和 Secret 要顧好，叢集的管理權限等於整個系統的鑰匙。
 
-## 相關筆記
+## 本章重點
 
-- [[K8s 4 Kubernetes 常用物件和 kubectl 指令]]：Pod、Deployment、Service 這些實際怎麼寫
-- [[K8s 6 從 Docker Compose 到 Kubernetes]]：拿實作的 compose 對照看
-- [[K8s 1 虛擬機和容器差在哪]]
+- Docker 管一台主機上的容器，Kubernetes 管一群主機上的容器。
+- 最核心的觀念是期望狀態：寫下想要的樣子，Kubernetes 會一直把現況拉回去。
+- 所以它會自我修復、可以擴展數量，也可以滾動更新不停機。
+- 叢集分成控制平面（API Server、etcd、Scheduler、Controller）和工作節點（kubelet、kube-proxy）。
+- Kubernetes 很強但也很複雜，小專案不一定需要。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[K8s 1 虛擬機和容器差在哪]]
 - 下一篇：[[K8s 4 Kubernetes 常用物件和 kubectl 指令]]
 - 回到目錄：[[1 觀念筆記/5 容器與 Kubernetes/index|容器與 Kubernetes]]
 
-## 延伸閱讀
+## 相關筆記
 
+- [[K8s 4 Kubernetes 常用物件和 kubectl 指令]]：Pod、Deployment、Service 這些實際怎麼寫
+- [[K8s 6 從 Docker Compose 到 Kubernetes]]：拿實作的 compose 對照看
+- [[K8s 1 虛擬機和容器差在哪]]
 - [[K8s 3 Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]：裝一個自己的叢集有哪些方法
 - [[K8s 5 Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]：元件之外，Pod 的生命週期和調度
 %% AI 管理區：結束 %%

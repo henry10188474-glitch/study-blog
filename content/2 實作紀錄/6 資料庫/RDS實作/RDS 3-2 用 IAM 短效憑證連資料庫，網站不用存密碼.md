@@ -11,7 +11,7 @@ draft: false
 > [!abstract] 這篇在做什麼
 > 網站主機上如果放了資料庫密碼，就有可能外流。這次改用 IAM 驗證，主機用自己的身分換一張短效憑證，再拿憑證連資料庫。對照 Amazon RDS 講義的 3-2。
 
-## 這篇的流程
+## 一、這篇的流程
 
 ```mermaid
 flowchart TB
@@ -25,14 +25,14 @@ flowchart TB
   classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
 ```
 
-## 一、先看記憶體夠不夠（動作 1）
+## 二、先看記憶體夠不夠（動作 1）
 
 IAM 驗證不另外收費，但是會多用記憶體，所以打開前要先看。在「監控」分頁搜尋 FreeableMemory，從圖上看大約剩 140 MB（圖 1）。
 
 ![[附件/實作/rds/3-2-01.jpg]]
 *圖 1　打開前的可用記憶體*
 
-## 二、在 RDS 打開 IAM 驗證（動作 2）
+## 三、在 RDS 打開 IAM 驗證（動作 2）
 
 按「修改」，展開「其他憑證設定」，選「密碼和 IAM 資料庫身份驗證」（圖 2）。原本用密碼的帳號還是可以用。
 
@@ -44,7 +44,7 @@ IAM 驗證不另外收費，但是會多用記憶體，所以打開前要先看�
 ![[附件/實作/rds/3-2-03.jpg]]
 *圖 3　只改 IAM 驗證這一項，選「立即套用」*
 
-## 三、開一個給 IAM 用的帳號（動作 3）
+## 四、開一個給 IAM 用的帳號（動作 3）
 
 ```bash
 psql -c "CREATE ROLE cxcxc_app_iam LOGIN IN ROLE cxcxc_app;" \
@@ -61,7 +61,7 @@ psql -c "CREATE ROLE cxcxc_app_iam LOGIN IN ROLE cxcxc_app;" \
 ![[附件/實作/rds/3-2-04.jpg]]
 *圖 4　建好給 IAM 用的帳號*
 
-## 四、准許這台主機來連（動作 4）
+## 五、准許這台主機來連（動作 4）
 
 到 IAM 找到主機的角色，選「建立內嵌政策」，切到 JSON，貼上政策（圖 5）。Resource 裡面的帳號 ID 和資源 ID 要換成自己的，最後面是 cxcxc_app_iam。
 
@@ -73,7 +73,7 @@ psql -c "CREATE ROLE cxcxc_app_iam LOGIN IN ROLE cxcxc_app;" \
 ![[附件/實作/rds/3-2-06.jpg]]
 *圖 6　政策名稱填 ConnectReviewsDb*
 
-## 五、不用密碼，連進去（動作 5）
+## 六、不用密碼，連進去（動作 5）
 
 ```bash
 TOKEN=$(aws rds generate-db-auth-token --hostname "$PGHOST" --port 5432 --username cxcxc_app_iam)
@@ -92,7 +92,7 @@ PGPASSWORD="$TOKEN" psql -U cxcxc_app_iam -c "SELECT current_user, count(*) FROM
 
 試著刪表，出現 must be owner of table reviews，一樣被擋，權限沒有變大（圖 7）。
 
-## 六、回頭看記憶體（動作 6）
+## 七、回頭看記憶體（動作 6）
 
 再看一次 FreeableMemory，從圖上看降到大約 112 MB，比打開前少了大約 28 MB（圖 8）。練習還可以用，正式環境要先選大一點的規格。
 
@@ -104,7 +104,7 @@ PGPASSWORD="$TOKEN" psql -U cxcxc_app_iam -c "SELECT current_user, count(*) FROM
 ![[附件/實作/rds/3-2-09.jpg]]
 *圖 9　交換空間在打開 IAM 驗證後增加*
 
-## 學到的事
+## 本章重點
 
 - 憑證 15 分鐘就到期，每次連線前要重新產生，比一直用同一組密碼安全。
 
@@ -114,14 +114,14 @@ PGPASSWORD="$TOKEN" psql -U cxcxc_app_iam -c "SELECT current_user, count(*) FROM
 
 - 功能免費不代表沒有影響，打開前後要比較記憶體。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[RDS 3-1 網站帳號只能新增和修改，刪不掉整張表]]
 - 下一篇：[[RDS 4-1 找出拖慢網頁的查詢，用索引和數字證明變快]]
 - 回到目錄：[[2 實作紀錄/6 資料庫/RDS實作/index|RDS 實作]]
 
-## 相關文章
+## 相關筆記
 
 - [[RDS 3-1 網站帳號只能新增和修改，刪不掉整張表]]：權限在這裡給的，IAM 只管能不能登入
 - [[CloudFormation 單元 3 用變更集加上 IAM 角色和 EC2]]：主機的 IAM 角色怎麼來的

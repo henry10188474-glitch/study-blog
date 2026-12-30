@@ -14,7 +14,7 @@ draft: false
 > [!abstract] 這篇在做什麼
 > 上一篇加了索引，查詢變快很多，但是索引也有代價。這篇看它占多少空間、讓寫入慢多少，再練習加索引時不影響網站寫入，最後把沒人用的索引刪掉。對照 PostgreSQL 講義的 4-2。
 
-## 先看結果
+## 一、先看結果
 
 | 測試 | 結果 |
 |---|---|
@@ -23,7 +23,7 @@ draft: false
 | 一般 `CREATE INDEX` 期間新增一筆評論 | 等了 25 秒 |
 | 用 `CONCURRENTLY` 時新增一筆評論 | 342 毫秒 |
 
-## 一、看索引占多少空間（動作 25）
+## 二、看索引占多少空間（動作 25）
 
 ```sql
 pg_size_pretty(pg_table_size('reviews'))
@@ -40,7 +40,7 @@ pg_size_pretty(pg_indexes_size('reviews'))
 
 空間會影響費用，也會影響備份和還原的時間。
 
-## 二、多加四個索引，看寫入慢多少（動作 26）
+## 三、多加四個索引，看寫入慢多少（動作 26）
 
 先量現在的寫入速度：
 
@@ -76,7 +76,7 @@ DELETE FROM reviews WHERE reviewer = 'student-bench';
 > [!tip] 怎麼知道沒有刪錯
 > 兩次壓測各寫入 43,371 筆和 39,453 筆，加起來剛好是 82,824 筆，跟刪掉的數量一樣。
 
-## 三、用一般方式加索引，寫入會卡住（動作 27）
+## 四、用一般方式加索引，寫入會卡住（動作 27）
 
 開兩個視窗，`postgres` 建索引，`cxcxc_app` 馬上新增一筆評論。
 
@@ -93,7 +93,7 @@ CREATE INDEX reviews_content_idx ON reviews (content);
 
 一般的 `CREATE INDEX` 在建立期間，不讓別人寫入這張表。如果是正式的網站，這 25 秒使用者都送不出評論。
 
-## 四、改用 CONCURRENTLY，寫入不用等（動作 28）
+## 五、改用 CONCURRENTLY，寫入不用等（動作 28）
 
 ```sql
 DROP INDEX reviews_content_idx;
@@ -114,7 +114,7 @@ CREATE INDEX CONCURRENTLY reviews_content_idx ON reviews (content);
 > [!warning] 使用 CONCURRENTLY 要注意
 > 它不能跟別的指令放在同一批執行，所以 `DROP INDEX` 要分開先做。中途取消的話，會留下一個不能用的索引，要先刪掉再重建。
 
-## 五、找出沒人用的索引，刪掉（動作 29）
+## 六、找出沒人用的索引，刪掉（動作 29）
 
 ```sql
 SELECT indexrelname, idx_scan,
@@ -139,7 +139,7 @@ ORDER BY idx_scan;
 ![[附件/實作/postgresql/4-2-12.jpg]]
 *圖 11　刪掉用不到的五個索引*
 
-## 學到的事
+## 本章重點
 
 - 索引是拿空間和寫入速度，去換查詢速度，不是越多越好。
 
@@ -147,13 +147,13 @@ ORDER BY idx_scan;
 
 - 正式環境要觀察夠久再刪索引，因為有些查詢一個月才跑一次，例如月報表。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了]]
 - 回到目錄：[[2 實作紀錄/6 資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
-## 相關文章
+## 相關筆記
 
 - [[PostgreSQL 3-2 只給應用程式需要的權限，資料表刪不掉]]：這篇用到的 cxcxc_app 帳號是在這裡建的
 %% AI 管理區：結束 %%

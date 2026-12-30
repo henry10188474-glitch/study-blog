@@ -14,6 +14,9 @@ aliases:
 draft: false
 ---
 
+> [!abstract] 這篇在整理什麼
+> 把資料庫課的 6 張白板整理成 4 個主題：用 Docker Compose 和 .env 架 PostgreSQL、用 pgAdmin 透過 5432 連進資料庫，SQL 的建表、CRUD 和交易（BEGIN、COMMIT、ROLLBACK），以及 RDS 和自己架資料庫的差異。
+
 老師在資料庫課先用 Docker Compose 在 Codespace 架一套 PostgreSQL，再用 pgAdmin 連進去，再講 SQL 怎麼對一張表做新增、查詢、修改和刪除，最後比較 AWS 的 RDS 跟自己架資料庫差在哪。我把 6 張照片整理成 4 個主題。
 
 > [!info] 怎麼看這篇
@@ -31,7 +34,7 @@ draft: false
 
 ---
 
-## 01　用 Docker Compose 架 PostgreSQL
+## 一、用 Docker Compose 架 PostgreSQL
 
 ### 老師白板原圖
 
@@ -83,7 +86,7 @@ flowchart LR
 
 ---
 
-## 02　用 pgAdmin 連進資料庫
+## 二、用 pgAdmin 連進資料庫
 
 ### 老師白板原圖
 
@@ -135,7 +138,7 @@ flowchart LR
 
 ---
 
-## 03　SQL 的建表、CRUD 和交易
+## 三、SQL 的建表、CRUD 和交易
 
 ### 老師白板原圖
 
@@ -213,7 +216,7 @@ flowchart TB
 
 ---
 
-## 04　RDS 和自己架資料庫的差異
+## 四、RDS 和自己架資料庫的差異
 
 ### 老師白板原圖
 
@@ -263,11 +266,24 @@ flowchart TB
 
 ---
 
-## 串起來看
+## 五、串起來看
 
 先用 Docker Compose 和 .env 把 PostgreSQL 架起來，資料存在 volume（01），再用 pgAdmin 透過 5432 連進去，看懂 Database、schema、table 三層（02），再用 SQL 建表，對資料做 CRUD，危險的動作包在交易裡（03）。搬上雲端改用 RDS，SQL 一樣寫，但機器、備份和高可用交給 AWS，權限和索引還是自己顧（04）。
 
-%% AI 管理區：開始 %%
+## 本章重點
+
+- 用 Docker Compose 架 PostgreSQL，密碼放 .env，資料存在 volume 才不會不見。
+- pgAdmin 透過 5432 埠連進資料庫；depends_on 只管誰先開，不管資料庫準備好了沒。
+- SQL 的基本動作是 CRUD：新增、查詢、修改、刪除。
+- 交易用 BEGIN 開始、COMMIT 確定、ROLLBACK 反悔，要嘛全部成功、要嘛全部不算。
+- RDS 是 AWS 代管的資料庫服務，SQL 照樣用，只是機器交給 AWS 顧。
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
+## 系列導覽
+
+- 上一篇：[[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]
+- 回到目錄：[[1 觀念筆記/3 雲端/2 白板圖解/index|白板圖解]]
+
 ## 相關筆記
 
 - [[容器 4-2 用 compose 管理寫作環境]]：compose 的基本用法

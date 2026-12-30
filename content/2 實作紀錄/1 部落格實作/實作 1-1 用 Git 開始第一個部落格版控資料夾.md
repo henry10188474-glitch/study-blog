@@ -11,14 +11,13 @@ aliases:
 draft: false
 ---
 
-## 實作狀況
-
-- 這一節是在另一個練習資料夾 C:\study-blog 照講義從頭做一次的，截圖都是當時的 PowerShell 畫面。
-- 這個練習資料夾後來刪掉了，沒有推上 GitHub；我實際在用的部落格儲存庫後來也改名成 study-blog，跟講義一樣。
-- 卡住的地方：PowerShell 執行原則擋住 npm、PowerShell 的 rm 不能加 -rf、指令打錯字（git intit）。
-
-> [!abstract] 這節在做什麼
+> [!abstract] 這篇在做什麼
 > 把現成的部落格範本 Quartz 複製下來，變成自己的版控資料夾，設定好 raw、wiki 不公開，再留下第一筆紀錄。做完東西都還只在自己電腦裡。
+
+> [!info]- 實作狀況
+> - 這一節是在另一個練習資料夾 C:\study-blog 照講義從頭做一次的，截圖都是當時的 PowerShell 畫面。
+> - 這個練習資料夾後來刪掉了，沒有推上 GitHub；我實際在用的部落格儲存庫後來也改名成 study-blog，跟講義一樣。
+> - 卡住的地方：PowerShell 執行原則擋住 npm、PowerShell 的 rm 不能加 -rf、指令打錯字（git intit）。
 
 **流程：** 01～02 確認工具 設定簽名 ➜ 03～06 複製範本 變成自己的倉庫 ➜ 07～10 裝套件、預覽 寫第一篇 ➜ 11～14 raw、wiki 不公開清單 ➜ 15～17 add、commit 第一筆紀錄
 
@@ -289,7 +288,7 @@ git add .
 ![[附件/實作/1-1/a17.png]]
 *圖 8　第一筆紀錄 7ebf7ed，git status 顯示 working tree clean*
 
-## 本節重點
+## 本章重點
 
 - 講義的指令要在 PowerShell 打（提示字有 PS），Git Bash、cmd 的寫法不一樣。
 - npm 被擋住是 PowerShell 的執行原則，用 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned 開放自己的帳號。
@@ -297,9 +296,14 @@ git add .
 - raw、wiki 寫進 .gitignore，存之前先 git status 確認沒被帶進去。
 - git 的指令前面一定要有 git，只打 log 會變成 PowerShell 不認得的指令。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 下一篇：[[實作 1-2 用 Git 追蹤一篇讀後筆記的每一次修改]]
 - 回到目錄：[[部落格實作紀錄總覽]]
+
+## 相關筆記
+
+- [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
+- [[P01-3 Git GUI 和 Git 指令對照]]
 %% AI 管理區：結束 %%

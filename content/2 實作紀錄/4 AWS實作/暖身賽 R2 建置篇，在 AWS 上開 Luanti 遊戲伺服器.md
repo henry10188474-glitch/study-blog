@@ -31,7 +31,7 @@ draft: false
 
 這篇是 12/21～12/23 的建置過程，12/24 演練的部分寫在下一篇。
 
-## 主機的基本設定
+## 一、主機的基本設定
 
 | 項目 | 設定 |
 |---|---|
@@ -44,14 +44,14 @@ draft: false
 | 標籤 | Project = luanti-warmup、Team = Token_running_Out |
 | 管理方式 | Session Manager（不開 SSH） |
 
-## 一、用 CloudFormation 開主機
+## 二、用 CloudFormation 開主機
 
 主機是組員用 CloudFormation 開的，一個堆疊就把安全群組、EC2、兩顆硬碟、Elastic IP 一起建好。
 
 > [!note]- 點開看細節
 > 一開始遇到一個問題：範本的 User Data 會去 `git clone` 我們組的 repo 拿 `docker-compose.yml`，可是那時候 repo 是私人的，clone 失敗，伺服器沒有跑起來。後來組員手動把 `docker-compose.yml` 放到主機的 `/opt/luanti`，才把伺服器開起來。
 
-## 二、docker-compose 設定
+## 三、docker-compose 設定
 
 伺服器是用 linuxserver 做好的 Luanti 映像檔跑在 Docker 裡，設定都寫在 `/opt/luanti/docker-compose.yml`：
 
@@ -91,14 +91,14 @@ draft: false
 ![[附件/實作/warmup/build-01.jpg]]
 *圖 1　docker compose config 檢查設定，紅框是遊戲種類、版本和 30001 埠*
 
-## 三、確認伺服器有跑起來
+## 四、確認伺服器有跑起來
 
 用 `sudo docker logs --tail 20 luanti` 看容器的最後 20 行日誌，看到版本是 5.18.1，最後出現 `listening on [::]:30000`，代表伺服器已經在 30000 埠等玩家連線了（圖 2）。
 
 ![[附件/實作/warmup/build-02.jpg]]
 *圖 2　Luanti 啟動日誌，版本 5.18.1、在 30000 埠監聽*
 
-## 四、拿掉 SSH，改用 Session Manager
+## 五、拿掉 SSH，改用 Session Manager
 
 一開始安全群組除了 UDP 30000，還開了 TCP 22 給 EC2 Instance Connect 用，這不符合 T06（只能開遊戲需要的埠）。
 
@@ -107,7 +107,7 @@ draft: false
 >
 > 這裡學到一件事：既然主機是 CloudFormation 開的，要改防火牆就要改範本再更新堆疊，不要直接在主控台改，不然堆疊記錄的設定會跟實際對不上。
 
-## 五、T02～T05 驗收
+## 六、T02～T05 驗收
 
 | 任務 | 怎麼驗收 | 結果 |
 |---|---|---|
@@ -127,7 +127,7 @@ draft: false
 ![[附件/實作/warmup/build-04.jpg]]
 *圖 4　用標籤搜到全組的資源（資源 ID 已遮蔽）*
 
-## 六、User Data 不再從 GitHub 下載
+## 七、User Data 不再從 GitHub 下載
 
 原本 User Data 要從 GitHub 下載 repo，repo 一改成私人就會失敗。而且主機平常根本用不到 GitHub，為了開機多一個會出錯的地方很奇怪。
 
@@ -136,7 +136,7 @@ draft: false
 >
 > 不過這份範本還沒拿去更新堆疊，因為改 User Data 會讓 EC2 停機再開機，而且 User Data 只有新主機第一次開機才會跑，對現在這台沒有用，等要重建主機時再用。
 
-## 七、開 Prometheus 指標給監控用
+## 八、開 Prometheus 指標給監控用
 
 R5 監控工程師要用 CloudWatch 收遊戲的在線人數，所以要先讓 Luanti 吐出指標。
 
@@ -156,7 +156,7 @@ R5 監控工程師要用 CloudWatch 收遊戲的在線人數，所以要先讓 L
 > [!note]- 點開看細節
 > 改 compose 的時候出過一次包：vim 還開著，我又在同一個視窗打了指令，檔案內容被打亂。還好改完有先用 `cat` 和 `docker compose config` 檢查才重啟，遊戲沒有受影響。之後改設定檔都會先檢查再重啟。
 
-## 八、12/23 的兩個測試
+## 九、12/23 的兩個測試
 
 ### 凌晨備份後伺服器有沒有自己起來
 
@@ -180,7 +180,7 @@ R4 的備份腳本每天 04:00 會先停 Luanti、備份、再重啟。早上檢
 >
 > 另外發現 heartbeat 的告警信被 Gmail 丟進垃圾信件，大家要記得建篩選器，不然演練當天會漏看。
 
-## 九、全組的進度（從 Git 紀錄整理）
+## 十、全組的進度（從 Git 紀錄整理）
 
 我們組的設定檔和紀錄都放在 GitHub，從 commit 紀錄可以看出大家的進度：
 
@@ -194,7 +194,7 @@ R4 的備份腳本每天 04:00 會先停 Luanti、備份、再重啟。早上檢
 >
 > 每個人的工作用分支和 PR 合併進 main，有動到別人負責的東西會在紀錄裡標出來。
 
-## 心得
+## 本章重點
 
 - **設定檔改完先檢查再重啟**：`docker compose config` 很好用，打錯字它會直接告訴你
 
@@ -207,13 +207,13 @@ R4 的備份腳本每天 04:00 會先停 Luanti、備份、再重啟。早上檢
 >
 > 建置的時候覺得都準備好了，結果演練當天主機直接整台被刪掉……那部分寫在下一篇。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 下一篇：[[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]
 - 回到目錄：[[2 實作紀錄/4 AWS實作/index|AWS 實作]]
 
-## 相關文章
+## 相關筆記
 
 - [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：下一篇，12/24 演練當天
 - [[容器 4-2 用 compose 管理寫作環境]]：compose 設定檔的寫法

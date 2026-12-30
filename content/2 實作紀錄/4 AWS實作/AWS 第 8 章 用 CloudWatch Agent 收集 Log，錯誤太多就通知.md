@@ -10,7 +10,7 @@ aliases:
 draft: false
 ---
 
-> [!abstract] 這章在做什麼
+> [!abstract] 這篇在做什麼
 > EC2 本身只看得到 CPU 這類指標，網站的 Log 和記憶體要裝 CloudWatch Agent 才收得到。這章裝好代理程式，用 Logs Insights 統計狀態碼，再把錯誤次數做成警報。對照講義第八章。
 
 ## 一、幫主機角色加權限
@@ -254,20 +254,20 @@ nginx-access 的指標篩選條件多了一張卡片 course-site-http-errors。�
 > [!note] 核對
 > 通知信正確寄達。信裡寫 GreaterThanThreshold，是條件還沒改成大於等於之前觸發的。帳號 ID 已遮蔽。
 
-## 學到的事
+## 本章重點
 
 - 記憶體不是 EC2 原本就有的指標，要靠 Agent，送上來的會在 CWAgent 命名空間底下。
 
 - 指標篩選條件可以把 Log 裡的某種紀錄（這次是狀態碼 400 以上）變成一個數字，就能拿來設警報。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]
 - 下一篇：[[AWS 第 9 章 網站突然連不上，用 CloudTrail 查出是誰改了設定]]
 - 回到目錄：[[AWS 實作紀錄總覽]]
 
-## 相關文章
+## 相關筆記
 
 - [[AWS 實作紀錄總覽]]
 - [[AWS 第 7 章 用 SNS 和 CloudWatch 警報，網站出事第一個知道]]：上一章

@@ -10,6 +10,9 @@ aliases:
 draft: false
 ---
 
+> [!abstract] 這篇在整理什麼
+> AWS 三篇白板圖解每一張對應的 AWS CLI 指令和設定範例：EC2、User Data、CloudWatch、OIDC、VPC、S3、CloudFormation。
+
 從 AWS 三篇白板圖解拆出來的指令和設定範例。這些大多不是白板上寫的，是我另外補充的實際操作；白板圖解只留看懂觀念需要的東西，要動手做的時候來這裡查。
 
 > [!note] 怎麼用這篇
@@ -18,7 +21,7 @@ draft: false
 
 ---
 
-## AWS 白板
+## 一、AWS 白板
 
 觀念在 [[雲端 6 AWS 課堂白板圖解]]。
 
@@ -117,7 +120,7 @@ steps:
 
 ---
 
-## AWS 白板（二）
+## 二、AWS 白板（二）
 
 觀念在 [[雲端 6 AWS 課堂白板圖解|AWS 課堂白板圖解・第二部分]]。
 
@@ -147,7 +150,7 @@ steps:
 
 ---
 
-## 課程回顧白板
+## 三、課程回顧白板
 
 觀念在 [[雲端 6 AWS 課堂白板圖解|AWS 課堂白板圖解・第三部分]]。
 
@@ -286,7 +289,18 @@ docker push "$ECR_URI:v1"
 | 部署 | `aws cloudformation deploy` | 用範本改架構，不手動點 |
 | 監控 | CloudWatch 警報 | 上線之後出事第一個知道 |
 
-%% AI 管理區：開始 %%
+## 本章重點
+
+- 這篇是指令速查，照 AWS 三篇白板圖解的順序排，每張白板對應一組 AWS CLI 指令。
+- 涵蓋 EC2、User Data、CloudWatch、OIDC、VPC、S3、CloudFormation。
+- 觀念先看雲端 6，要實際操作時再回來查指令。
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
+## 系列導覽
+
+- 下一篇：[[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
+- 回到目錄：[[1 觀念筆記/3 雲端/3 指令速查/index|指令速查]]
+
 ## 相關筆記
 
 - [[雲端 6 AWS 課堂白板圖解]]

@@ -11,7 +11,7 @@ aliases:
 draft: false
 ---
 
-> [!abstract] 這節在做什麼
+> [!abstract] 這篇在做什麼
 > 前面都用別人做好的映像檔，這節換成自己做：照 Dockerfile 的步驟，把整個部落格和執行環境包成 `study-blog:v1`。
 
 ## 一、清理環境，看 Dockerfile（動作 19）
@@ -91,7 +91,7 @@ docker logs -f blog
 ![[附件/實作/容器3-1/21b-部落格首頁.jpg]]
 *圖 4　8080 打開「小雲的學習部落格」*
 
-## 本節重點
+## 本章重點
 
 - Dockerfile 是食譜，`docker build` 照著做出映像檔，`docker run` 再用映像檔開容器。
 
@@ -99,10 +99,16 @@ docker logs -f blog
 
 上一節：[[容器 2-2 重建容器與掛載主機資料夾]]｜下一節：[[容器 3-2 建置快取、dockerignore 與正式版 v2]]
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[容器 2-2 重建容器與掛載主機資料夾]]
 - 下一篇：[[容器 3-2 建置快取、dockerignore 與正式版 v2]]
 - 回到目錄：[[容器實作紀錄總覽]]
+
+## 相關筆記
+
+- [[雲端 10 資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD]]
+- [[雲端 5 DevOps 課堂白板圖解]]
+- [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
 %% AI 管理區：結束 %%

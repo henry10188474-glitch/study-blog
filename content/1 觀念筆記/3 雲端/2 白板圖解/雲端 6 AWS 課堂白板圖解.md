@@ -17,6 +17,9 @@ aliases:
 draft: false
 ---
 
+> [!abstract] 這篇在整理什麼
+> AWS 相關的圖解全部放這一篇，照上課順序分五部分：AWS 課堂白板（EC2、VPC、CloudWatch、部署權限）、白板（二）（VPC 大樓比喻、S3 儲存架構）、課程回顧（上雲五件事、CloudFormation、DevSecOps、Trivy、團隊協作），以及自己畫的 AWS 架構和工作環境架構圖。
+
 AWS 課的白板和我自己畫的架構圖原本分成 5 篇，現在全部合在這一篇，照上課順序排。服務的介紹在 [[雲端 2 AWS 常用服務整理]]，實際操作在 [[AWS 實作紀錄總覽]]，指令在 [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]。
 
 > [!info] 怎麼看這篇
@@ -25,7 +28,7 @@ AWS 課的白板和我自己畫的架構圖原本分成 5 篇，現在全部合�
 > - 老師白板原圖預設是收起來的，點一下標題就會展開。看不清楚的字會標「（看不清楚）」。照片裡同學和線上會議畫面已經裁掉。
 > - 文章很長，用右邊的「目錄」可以直接跳到想看的主題。
 
-## 目錄
+## 一、這篇有哪些部分
 
 | 編號 | 主題 |
 |---|---|
@@ -56,7 +59,7 @@ AWS 課的白板和我自己畫的架構圖原本分成 5 篇，現在全部合�
 
 ---
 
-## 第一部分　AWS 課堂白板（12/22）
+## 二、AWS 課堂白板（12/22）
 
 老師在 AWS 課畫的 7 張白板，整理成 5 個主題：虛擬機對照 EC2、EC2 的組成、請求怎麼走進 VPC、CloudWatch 監控，以及從 GitHub 部署到 EC2 時的權限和紀錄。
 
@@ -400,83 +403,7 @@ flowchart LR
 > [!example]- 2762.jpg：部署、權限和紀錄（點開展開）
 > ![[附件/aws-whiteboards/原照/2762.jpg]]
 
-%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
-
-#### 流程圖
-
-```mermaid
-flowchart LR
-  dev([工程師]):::person -->|add、commit| local[本機分支]:::local
-  local -->|PR 合併| gh[(GitHub)]:::cloud
-  gh --> ci[測試、打包、儲存]:::step --> deploy[部署]:::step
-  subgraph acct [AWS Account]
-    prod[EC2 正式]:::local
-    test[EC2 測試]:::local
-    role[IAM Role 權限]:::cloud
-    s3[(S3 資料)]:::cloud
-  end
-  deploy --> prod
-  deploy --> test
-  role --> prod
-  role --> s3
-  out([外人]):::person -->|只開必要的門| prod
-  prod --> cw[CloudWatch<br/>硬體指標、軟體 Log、Filter、Dashboard]:::cloud
-  acct --> ct[CloudTrail<br/>行為紀錄]:::step
-  tag[預算、項目 Tag]:::cloud --> acct
-  manager([有權限的人]):::person -.->|Email 通知| acct
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-```
-
-> [!tip]- 圖上的名詞看不懂？點開看註解
-> - **AWS Account（AWS 帳號）**：在 AWS 上的一個帳號，所有資源和帳單都算在這個帳號底下；公司常把開發和正式環境放在不同帳號
-> - **EC2**：Elastic Compute Cloud，AWS 的虛擬主機，可以想成租一台雲端上的電腦
-> - **S3**：Simple Storage Service，放檔案的雲端倉庫，照片、備份、網站檔案都可以放，不用開主機
-> - **IAM**：Identity and Access Management，管「誰可以對哪些資源做什麼事」，例如只能讀 S3、不能刪
-> - **IAM Role（角色）**：一組可以「暫時借用」的權限，不用帳號密碼；例如讓 EC2 或 GitHub Actions 扮演這個角色去存取 S3
-> - **CloudWatch**：AWS 的監控服務，收集 CPU、記憶體、Log 這些數字，超過門檻就發警報
-> - **CloudTrail**：記錄「誰在什麼時候對 AWS 做了什麼操作」，例如誰刪了主機，出事時拿來查
-> - **Metric（指標）**：一直在變的數字，例如 CPU 使用率、在線人數，可以畫成折線圖
-> - **Log（日誌）**：程式一行一行寫下的紀錄，例如誰連進來、哪裡出錯
-> - **Dashboard（儀表板）**：把好幾個指標的圖表放在同一頁，一眼看出系統狀態
-> - **Filter（篩選）**：從一大堆 Log 裡挑出符合條件的，例如只看狀態碼 404 的
-> - **Tag（標籤）**：貼在資源上的「名稱＝值」標記，例如 Project=course-site，可以用來找資源、分攤帳單
-> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
-> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
-> - **branch（分支）**：從主線分出一條支線來改東西，改好再合併回 main，不會影響正在用的版本
-> - **PR（Pull Request）**：「請把我分支上的修改合併進 main」的申請，組員可以先審查再按合併
-> - **部署（Deploy）**：把做好的程式或網站放到伺服器上，讓使用者可以用
-
-> [!abstract]- 流程步驟解說（點開看每一步）
-> 1. 工程師在本機開分支、`add`、`commit`，再用 PR 合併回 GitHub。
->
-> 2. GitHub 那邊自動做測試、打包、儲存，接著部署到 EC2。
->
-> 3. 部署分兩台：**正式**和**測試**。
->
-> 4. EC2 要讀 S3 這類資源，靠 **IAM Role** 給權限，不在機器上放金鑰。
->
-> 5. 外面的人只能從開放的門進來（安全群組）。
->
-> 6. 機器的狀況送到 **CloudWatch**：硬體看指標，軟體看 Log，用 Filter 挑出錯誤，再做 Dashboard。
->
-> 7. 帳號裡誰做了什麼，**CloudTrail** 都會留下紀錄。
->
-> 8. 整個帳號用**預算**和**項目 Tag** 管錢，出事時寄 Email 給有權限的人。
-
-#### 容易搞混的地方
-
-- **IAM Role 給的是機器的權限，不是人的**：第六章的 course-site-role 就是讓 EC2 讀 S3 照片用的。
-
-- **CloudWatch 和 CloudTrail 名字很像**：CloudWatch 看「機器現在好不好」；CloudTrail 記「誰在什麼時候改了什麼」。第九章就是用 CloudTrail 找到刪 80 埠規則的那筆紀錄。
-
-- 白板左上角還有 Prometheus → 圖表，是對照之前上過的 Prometheus，跟 CloudWatch 做的是同一類事情。
-
----
-
-## 第二部分　AWS 課堂白板（二）（12/25）
+## 三、AWS 課堂白板（二）（12/25）
 
 同一門課的另外 3 張白板：一張用大樓比喻 VPC 的核心名詞（請求怎麼一關一關走，看第一部分的 03），兩張講在 S3 上搭儲存架構。
 
@@ -678,7 +605,7 @@ flowchart LR
 
 ---
 
-## 第三部分　課程回顧白板（12/25）
+## 四、課程回顧白板（12/25）
 
 老師在課程回顧時用同一塊白板一邊講一邊往上加，把這幾週學的 AWS、CloudFormation 和 DevOps 串成一條線，7 張照片整理成 6 個主題。
 
@@ -772,7 +699,7 @@ flowchart LR
 > 2. 往上看 **Parameters**，找出哪些值可以換。往下看 **Outputs**，確認部署完成後會顯示哪些結果。
 > 3. 範本寫的是預期配置。要清點真正建好的資源，可以到 CloudFormation 的堆疊裡查看資源清單。變更前怎麼確認影響，接著看 03。
 >
-> 以建立 EC2 為例，Parameters 讓你選主機規格，Resources 描述要開的主機，Outputs 顯示主機 ID。完整 YAML 和 S3 範例放在 [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation#課程回顧白板|指令速查的課程回顧第 02 節]]。
+> 以建立 EC2 為例，Parameters 讓你選主機規格，Resources 描述要開的主機，Outputs 顯示主機 ID。完整 YAML 和 S3 範例放在 [[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation#三、課程回顧白板|指令速查的課程回顧第 02 節]]。
 
 #### 容易搞混的地方
 
@@ -1060,7 +987,7 @@ flowchart LR
 
 ---
 
-## 第四部分　自己畫的 AWS 架構和部署流程圖
+## 五、自己畫的 AWS 架構和部署流程圖
 
 不是白板，是我自己整理的三張圖：地端搬上 AWS 的基本架構、DevOps 的工作循環，以及拿暖身賽的 Luanti 伺服器當例子，看設定怎麼從 GitHub 自動部署到 EC2。
 
@@ -1281,7 +1208,7 @@ permissions:
 
 ---
 
-## 第五部分　自己畫的工作環境架構圖
+## 六、自己畫的工作環境架構圖
 
 上課用到的工具越來越多，常搞不清楚「現在在哪一台、哪個環境操作」。這部分先畫出我自己的學習環境，再對照一般公司的開發、測試、正式三套環境。
 
@@ -1444,6 +1371,96 @@ flowchart LR
 ---
 
 %% AI 管理區：開始 %%
+
+## 本章重點
+
+- EC2 就是雲端上的虛擬機，由映像檔、執行個體類型、儲存、網路和安全群組組成。
+- VPC 可以用大樓來想：大門是 Internet Gateway、樓層指示牌是路由表、房門的鎖是安全群組。
+- S3 適合放靜態檔案和備份，搭配權限設定決定誰能讀。
+- 課程回顧把上雲、CloudFormation、DevSecOps、Trivy 和團隊協作串成一條線。
+- 自己畫的工作環境圖，用來分清楚現在是在哪一台、哪個環境操作。
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
+#### 流程圖
+
+```mermaid
+flowchart LR
+  dev([工程師]):::person -->|add、commit| local[本機分支]:::local
+  local -->|PR 合併| gh[(GitHub)]:::cloud
+  gh --> ci[測試、打包、儲存]:::step --> deploy[部署]:::step
+  subgraph acct [AWS Account]
+    prod[EC2 正式]:::local
+    test[EC2 測試]:::local
+    role[IAM Role 權限]:::cloud
+    s3[(S3 資料)]:::cloud
+  end
+  deploy --> prod
+  deploy --> test
+  role --> prod
+  role --> s3
+  out([外人]):::person -->|只開必要的門| prod
+  prod --> cw[CloudWatch<br/>硬體指標、軟體 Log、Filter、Dashboard]:::cloud
+  acct --> ct[CloudTrail<br/>行為紀錄]:::step
+  tag[預算、項目 Tag]:::cloud --> acct
+  manager([有權限的人]):::person -.->|Email 通知| acct
+  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
+  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
+  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+```
+
+> [!tip]- 圖上的名詞看不懂？點開看註解
+> - **AWS Account（AWS 帳號）**：在 AWS 上的一個帳號，所有資源和帳單都算在這個帳號底下；公司常把開發和正式環境放在不同帳號
+> - **EC2**：Elastic Compute Cloud，AWS 的虛擬主機，可以想成租一台雲端上的電腦
+> - **S3**：Simple Storage Service，放檔案的雲端倉庫，照片、備份、網站檔案都可以放，不用開主機
+> - **IAM**：Identity and Access Management，管「誰可以對哪些資源做什麼事」，例如只能讀 S3、不能刪
+> - **IAM Role（角色）**：一組可以「暫時借用」的權限，不用帳號密碼；例如讓 EC2 或 GitHub Actions 扮演這個角色去存取 S3
+> - **CloudWatch**：AWS 的監控服務，收集 CPU、記憶體、Log 這些數字，超過門檻就發警報
+> - **CloudTrail**：記錄「誰在什麼時候對 AWS 做了什麼操作」，例如誰刪了主機，出事時拿來查
+> - **Metric（指標）**：一直在變的數字，例如 CPU 使用率、在線人數，可以畫成折線圖
+> - **Log（日誌）**：程式一行一行寫下的紀錄，例如誰連進來、哪裡出錯
+> - **Dashboard（儀表板）**：把好幾個指標的圖表放在同一頁，一眼看出系統狀態
+> - **Filter（篩選）**：從一大堆 Log 裡挑出符合條件的，例如只看狀態碼 404 的
+> - **Tag（標籤）**：貼在資源上的「名稱＝值」標記，例如 Project=course-site，可以用來找資源、分攤帳單
+> - **commit／push／pull**：commit 是在本機存一個版本，push 是把版本推上 GitHub，pull 是把 GitHub 上的新版本拉下來
+> - **GitHub**：放 Git 儲存庫的網站，可以多人一起改、審查、備份程式碼
+> - **branch（分支）**：從主線分出一條支線來改東西，改好再合併回 main，不會影響正在用的版本
+> - **PR（Pull Request）**：「請把我分支上的修改合併進 main」的申請，組員可以先審查再按合併
+> - **部署（Deploy）**：把做好的程式或網站放到伺服器上，讓使用者可以用
+
+> [!abstract]- 流程步驟解說（點開看每一步）
+> 1. 工程師在本機開分支、`add`、`commit`，再用 PR 合併回 GitHub。
+>
+> 2. GitHub 那邊自動做測試、打包、儲存，接著部署到 EC2。
+>
+> 3. 部署分兩台：**正式**和**測試**。
+>
+> 4. EC2 要讀 S3 這類資源，靠 **IAM Role** 給權限，不在機器上放金鑰。
+>
+> 5. 外面的人只能從開放的門進來（安全群組）。
+>
+> 6. 機器的狀況送到 **CloudWatch**：硬體看指標，軟體看 Log，用 Filter 挑出錯誤，再做 Dashboard。
+>
+> 7. 帳號裡誰做了什麼，**CloudTrail** 都會留下紀錄。
+>
+> 8. 整個帳號用**預算**和**項目 Tag** 管錢，出事時寄 Email 給有權限的人。
+
+#### 容易搞混的地方
+
+- **IAM Role 給的是機器的權限，不是人的**：第六章的 course-site-role 就是讓 EC2 讀 S3 照片用的。
+
+- **CloudWatch 和 CloudTrail 名字很像**：CloudWatch 看「機器現在好不好」；CloudTrail 記「誰在什麼時候改了什麼」。第九章就是用 CloudTrail 找到刪 80 埠規則的那筆紀錄。
+
+- 白板左上角還有 Prometheus → 圖表，是對照之前上過的 Prometheus，跟 CloudWatch 做的是同一類事情。
+
+---
+
+## 系列導覽
+
+- 上一篇：[[雲端 5 DevOps 課堂白板圖解]]
+- 下一篇：[[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]
+- 回到目錄：[[1 觀念筆記/3 雲端/2 白板圖解/index|白板圖解]]
+
 ## 相關筆記
 
 - [[雲端 7 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：把這篇和其他白板圖解串成一張大流程圖

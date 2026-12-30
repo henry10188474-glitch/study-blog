@@ -11,13 +11,12 @@ aliases:
 draft: false
 ---
 
-## 實作狀況
-
-- deploy.yml 換成課程的版本：分支用 main、用 node quartz/bootstrap-cli.mjs 建置，build → test → deploy 三站。
-- test 站一開始拿檔名比對網頁標題，遇到 frontmatter 有寫 title 的文章就失敗，後來改成先讀 title 再比對。
-
-> [!abstract] 這節在做什麼
+> [!abstract] 這篇在做什麼
 > 前面已經會把文章 push 到 GitHub，但網站還是不會自己更新。這節是放一份「流程檔」進儲存庫，讓 GitHub 每次收到 push 就自動把筆記做成網站、放上 GitHub Pages。
+
+> [!info]- 實作狀況
+> - deploy.yml 換成課程的版本：分支用 main、用 node quartz/bootstrap-cli.mjs 建置，build → test → deploy 三站。
+> - test 站一開始拿檔名比對網頁標題，遇到 frontmatter 有寫 title 的文章就失敗，後來改成先讀 title 再比對。
 
 **流程：** 36～37 複製官方流程檔 改三個地方 ➜ 38 存成一筆 commit ➜ 39 Pages 來源 選 GitHub Actions ➜ 40～41 push 看 Actions 跑 ➜ 42～43 打開網站驗收 看懂有幾站
 
@@ -174,17 +173,23 @@ notepad .github/workflows/deploy.yml
 >
 > 出事的時候，先看是哪一站紅叉，就知道去哪裡找原因：build 紅叉是網頁做不出來，deploy 紅叉是放不上 Pages。
 
-## 本節重點
+## 本章重點
 
 - 流程檔一定要放在 `.github/workflows/`，GitHub 才找得到。
 - 官方範例要改三個地方：分支 v5 → main、兩行 npx quartz → node quartz/bootstrap-cli.mjs。
 - Settings → Pages 的 Source 要選 GitHub Actions。
 - needs 決定順序：前一站沒過，後面就不會跑，網站也不會被換成壞掉的版本。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[實作 2-1 把本機的部落格版控資料夾推上 GitHub 遠端儲存庫]]
 - 下一篇：[[實作 3-2 從 GitHub Actions 紀錄找出網站沒有更新的原因]]
 - 回到目錄：[[部落格實作紀錄總覽]]
+
+## 相關筆記
+
+- [[雲端 4 DevOps 簡單介紹]]
+- [[雲端 5 DevOps 課堂白板圖解]]
+- [[雲端 6 AWS 課堂白板圖解]]
 %% AI 管理區：結束 %%

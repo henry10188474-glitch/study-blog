@@ -10,34 +10,51 @@ description: "Cisco 課程的觀念整理：IOS、交換器、VLAN、路由、RI
 ## 閱讀順序
 
 ```mermaid
-flowchart LR
-  subgraph P1["第一部分：路由與交換"]
-    a["1 IOS<br/>和開機"]:::b --> b["2 交換器"]:::b --> c["3 VLAN<br/>和 Trunk"]:::b --> d["4 路由基礎"]:::b --> e["5 RIP<br/>和 OSPF"]:::b
+flowchart TB
+  subgraph R0[" "]
+    direction LR
+    n0["Cisco 1<br/>IOS 和設備開機"]:::a
+    n1["Cisco 2<br/>交換器怎麼運作"]:::a
+    n2["Cisco 3<br/>VLAN、Trunk 和 In…"]:::a
+    n3["Cisco 4<br/>路由基礎"]:::a
+    n0 --> n1 --> n2 --> n3
   end
-  subgraph P2["第二部分：網路資安"]
-    f["6 ACL"]:::r --> g["7 NAT"]:::r --> h["8 IPSec VPN"]:::r
+  subgraph R1[" "]
+    direction LR
+    n4["Cisco 5<br/>動態路由"]:::a
+    n5["Cisco 6<br/>ACL 存取控制清單"]:::a
+    n6["Cisco 7<br/>NAT 和 PAT 位址轉換"]:::a
+    n7["Cisco 8<br/>Site-to-Site IP…"]:::a
+    n4 --> n5 --> n6 --> n7
   end
-  e --> f
-  classDef b fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-  classDef r fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+  n3 --> n4
+  style R0 fill:none,stroke:none
+  style R1 fill:none,stroke:none
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef f fill:#fef3c7,stroke:#d97706,color:#78350f
 ```
 
-| 文章 | 重點 | 小遊戲 |
+## 文章列表
+
+| 文章 | 重點 | 動畫／小遊戲 |
 |---|---|---|
-| [[Cisco 1 IOS 和設備開機，記憶體和操作模式\|1. IOS 和開機]] | 四種記憶體、開機流程、操作模式、存檔 | 機房實習生 |
-| [[Cisco 2 交換器怎麼運作，學 MAC 和 Port Security\|2. 交換器]] | 學 MAC、洪泛、碰撞和廣播網域、Port Security | 我是交換器 |
-| [[Cisco 3 VLAN、Trunk 和 Inter-VLAN 路由\|3. VLAN 和 Trunk]] | 802.1Q、Native VLAN、VTP、單臂路由 | 大樓網管（拓樸送封包） |
-| [[Cisco 4 路由基礎，路由表、靜態路由和 AD\|4. 路由基礎]] | 查路由表、最長前綴、靜態和預設路由、AD | 封包快遞員（拓樸送封包） |
-| [[Cisco 5 動態路由，RIP 和 OSPF\|5. 動態路由]] | RIP、OSPF 鄰居狀態、cost、Area、Router ID | OSPF 導航員（找最低 cost） |
-| [[Cisco 6 ACL 存取控制清單\|6. ACL]] | 比對規則、標準和擴充、Wildcard Mask | 防火牆守門員 |
-| [[Cisco 7 NAT 和 PAT 位址轉換\|7. NAT]] | 私有 IP、Static、Dynamic、PAT | NAT 櫃檯 |
-| [[Cisco 8 Site-to-Site IPSec VPN 五步驟\|8. IPSec VPN]] | 五步驟、IKE 兩階段、DMVPN | 機密專線特派員 |
+| [[Cisco 1 IOS 和設備開機，記憶體和操作模式]] | Cisco 路由器和交換器開機時做了什麼、四種記憶體各放什麼、提示字元代表哪個模式…… | 🎬🎮 |
+| [[Cisco 2 交換器怎麼運作，學 MAC 和 Port Security]] | 交換器怎麼從來源 MAC 學位址、什麼時候洪泛、碰撞網域和廣播網域的差別…… | 🎬🎮 |
+| [[Cisco 3 VLAN、Trunk 和 Inter-VLAN 路由]] | VLAN 怎麼把一台交換器切成好幾個廣播網域、Trunk 和 802.1Q 標籤…… | 🎬🎮 |
+| [[Cisco 4 路由基礎，路由表、靜態路由和 AD]] | 路由器怎麼一跳一跳送封包、最長前綴比對、靜態路由和預設路由、路由協定的分類…… | 🎬🎮 |
+| [[Cisco 5 動態路由，RIP 和 OSPF]] | 距離向量和鏈路狀態的差別、RIP 怎麼互傳路由表、OSPF 怎麼變成鄰居…… | 🎬🎮 |
+| [[Cisco 6 ACL 存取控制清單]] | ACL 從上往下比對、比到就停、最後隱含全部拒絕；標準型和擴充型的差別…… | 🎬🎮 |
+| [[Cisco 7 NAT 和 PAT 位址轉換]] | 為什麼需要 NAT、私有 IP 範圍、Static NAT、Dynamic NAT…… | 🎬🎮 |
+| [[Cisco 8 Site-to-Site IPSec VPN 五步驟]] | VPN 的分類、Site-to-Site 和 Remote Access 的差別…… | 🎬🎮 |
+
+> [!tip] 怎麼看這張表
+> 🎬 有互動動畫，🎮 有小遊戲。每篇文章都是同一個順序：開頭「這篇在整理什麼」→ 一、二、三的內文 → 本章重點 → 系列導覽和相關筆記。
 
 ## 跟其他分類的關係
 
 | 想看什麼 | 去哪裡 |
 |---|---|
 | MAC、ARP、乙太網路訊框 | [[2-1 乙太網路]] |
-| VLAN 基本觀念、子網路切割、VLSM | [[3-1 VLAN 與子網路切割]] |
+| VLAN 基本觀念、子網路切割 | [[3-1 VLAN 與子網路切割]] |
 | IPSec 原理：加密、HMAC、AH 和 ESP | [[VPN]] |
-| 雲端上的路由表、NACL、NAT Gateway | [[VPC 1 怎麼運作，封包從網際網路走到 EC2]] |
+| 雲端上的路由表、NACL、NAT Gateway | [[1 觀念筆記/4 VPC/index\|VPC 網路]] |

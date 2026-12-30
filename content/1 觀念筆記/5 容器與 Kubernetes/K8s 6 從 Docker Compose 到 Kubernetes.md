@@ -156,20 +156,23 @@ spec:
 > [!tip] 有轉換工具
 > 有一個叫 Kompose 的工具，可以把 compose.yaml 自動轉成 Kubernetes 的 YAML。轉出來的通常還要自己調整，但拿來對照學習很方便。
 
-## 相關筆記
+## 本章重點
 
-- [[容器 5-3 用 compose 讓兩個服務互相找到]]：原本的 compose 版本
-- [[K8s 4 Kubernetes 常用物件和 kubectl 指令]]
-- [[K8s 2 Kubernetes 入門，架構和為什麼需要它]]
+- compose.yaml 的每個設定在 Kubernetes 裡都有對應的物件，例如 services 對應 Deployment 加 Service。
+- 拿容器 5-3 的網站和檢查服務改寫，服務名稱一樣可以拿來互相連線。
+- 只有一台主機、服務不多時 Compose 就夠了，要跨多台、要自我修復時再換 Kubernetes。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[K8s 4 Kubernetes 常用物件和 kubectl 指令]]
 - 下一篇：[[K8s 3 Kubernetes 安裝方式比較，minikube、kubeadm、kind 和 Vagrant]]
 - 回到目錄：[[1 觀念筆記/5 容器與 Kubernetes/index|容器與 Kubernetes]]
 
-## 延伸閱讀
+## 相關筆記
 
+- [[容器 5-3 用 compose 讓兩個服務互相找到]]：原本的 compose 版本
+- [[K8s 4 Kubernetes 常用物件和 kubectl 指令]]
+- [[K8s 2 Kubernetes 入門，架構和為什麼需要它]]
 - [[K8s 7 在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]：另一個兩個服務互連的例子：WordPress＋MariaDB
 %% AI 管理區：結束 %%

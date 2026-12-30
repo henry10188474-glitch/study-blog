@@ -11,7 +11,10 @@ draft: false
 description: VPN 是在公共網路上建立加密通道；整理 IPSec 三大安全特色、對稱與非對稱加密、HMAC、AH 與 ESP，以及 Cisco 和 AWS 的差別
 ---
 
-## VPN 是什麼
+> [!abstract] 這篇在整理什麼
+> VPN 是在公共網路上建立加密通道；整理 IPSec 三大安全特色、對稱與非對稱加密、HMAC、AH 與 ESP，以及 Cisco 和 AWS 的差別。
+
+## 一、VPN 是什麼
 
 [[VPN概念|VPN]]（Virtual Private Network，虛擬私人網路）：在**公共網路**（Internet）上，建立一條**加密的虛擬通道**（Tunnel），讓私人網路之間可以安全地互通。
 
@@ -26,7 +29,7 @@ description: VPN 是在公共網路上建立加密通道；整理 IPSec 三大�
 - **Site-to-Site VPN**：公司 ↔ 公司，例如總公司和分公司互通
 - **Remote Access VPN**：人 ↔ 公司，例如在家遠端連回公司
 
-## 封包怎麼走
+## 二、封包怎麼走
 
 ```mermaid
 flowchart LR
@@ -45,7 +48,7 @@ flowchart LR
 
 Tunnel 是通道，加密是保護通道裡的資料，兩個不是同一件事。
 
-## IPSec 三大安全特色
+## 三、IPSec 三大安全特色
 
 口訣：**防偷看、防竄改、防冒充**
 
@@ -57,14 +60,14 @@ Tunnel 是通道，加密是保護通道裡的資料，兩個不是同一件事�
 
 另外，**DH（Diffie-Hellman）** 負責金鑰交換：兩邊各自算出同一把金鑰，金鑰本身不用在網路上傳。
 
-## 對稱加密和非對稱加密
+## 四、對稱加密和非對稱加密
 
 VPN 會**同時用到**這兩種，不是把 VPN 分成兩類。
 
 - **對稱加密**：加密、解密用同一把金鑰，速度快，拿來加密大量資料（例如 AES）
 - **非對稱加密**：公鑰、私鑰一對，速度慢，拿來交換金鑰和做數位簽章（例如 RSA）
 
-## HMAC：怎麼確認資料沒被改
+## 五、HMAC：怎麼確認資料沒被改
 
 ```mermaid
 sequenceDiagram
@@ -82,7 +85,7 @@ sequenceDiagram
 
 Hash 是**單向**的，不能還原，只能重新算、再比對。HMAC 比一般 Hash 多了金鑰，所以駭客就算改了資料，也做不出正確的 Digest。
 
-## AH 和 ESP
+## 六、AH 和 ESP
 
 | | AH | ESP |
 | ---- | ---- | ---- |
@@ -92,7 +95,7 @@ Hash 是**單向**的，不能還原，只能重新算、再比對。HMAC 比一
 
 AH、ESP 是 IP Protocol 編號，不是 TCP／UDP Port。記法：**AH 不加密，ESP 會加密**。
 
-## IKE 兩個階段
+## 七、IKE 兩個階段
 
 ```mermaid
 flowchart LR
@@ -108,7 +111,7 @@ flowchart LR
 - **Phase 1**：雙方先確認身分、談好規則，建立 IKE SA
 - **Phase 2**：再決定實際資料要怎麼保護，建立 IPSec SA
 
-## 相關協定 Port
+## 八、相關協定 Port
 
 | 協定 | 編號 | 用途 |
 | ---- | ---- | ---- |
@@ -117,12 +120,20 @@ flowchart LR
 | ESP | IP Protocol 50 | 加密資料 |
 | AH | IP Protocol 51 | 驗證資料 |
 
-## Cisco 和 AWS 的差別
+## 九、Cisco 和 AWS 的差別
 
 > [!note]- 點開看 Cisco 和 AWS 的差別
 > - **觀念一樣**：[[雲端 2 AWS 常用服務整理|AWS]] Site-to-Site VPN 也是用 IKE 協商、IPSec 加密，上面的觀念都適用
 > - **設定方式不同**：Cisco 是在 Router 上打指令；AWS 是在 Console 上建立連線、勾選選項
 > - **演算法比較新**：AWS 加密只能選 AES 系列，沒有 DES、3DES；講義 LAB 用的舊參數（例如 DH Group 2）只是上課練習用，實際環境要選比較新的
+
+## 本章重點
+
+- VPN 是在公共網路上建一條加密的通道，讓兩邊好像在同一個私有網路裡。
+- IPSec 三大特色：機密性（防偷看）、完整性（防竄改）、來源驗證（防冒充）。
+- 對稱加密速度快，拿來加密大量資料；非對稱加密拿來交換金鑰和驗證身分。
+- ESP 有加密也有完整性檢查，AH 只檢查完整性、不加密。
+- IKE 分兩個階段：先建管理用的安全通道，再談真正保護資料的參數。
 
 %% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽

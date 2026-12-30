@@ -12,7 +12,7 @@ draft: false
 > [!abstract] 這篇在整理什麼
 > Linux 基礎課後半的 10 個單元，每個單元只留重點和最常用的指令。
 
-## 5-1　帳號和群組
+## 一、5-1　帳號和群組
 
 - **帳號種類**：root（UID 0）、系統帳號（給服務用，不能登入）、一般帳號（Ubuntu 從 1000 開始）。
 
@@ -29,7 +29,7 @@ draft: false
 >
 > - **群組**：`groupadd`、`usermod -aG 群組 帳號`（加入群組，`-a` 不能漏，不然會把原本的群組洗掉）、`id 帳號` 查詢。
 
-## 5-2　查帳號、切換身分、sudo
+## 二、5-2　查帳號、切換身分、sudo
 
 - **查詢**：`who`、`w`（誰在線上）、`last`（登入紀錄）、`lastb`（登入失敗紀錄）。
 
@@ -38,7 +38,7 @@ draft: false
 >
 > - **sudo**：用自己的密碼暫時借 root 權限，誰能用寫在 `/etc/sudoers`，要用 `visudo` 改，存檔時會先檢查語法。
 
-## 6-1　磁碟、檔案系統、掛載
+## 三、6-1　磁碟、檔案系統、掛載
 
 - **一顆硬碟變成能用的空間**：分割 → 格式化 → 掛載。
 
@@ -49,7 +49,7 @@ draft: false
 >
 > - **掛載**：`mount /dev/sdb1 /data`、`umount /data`。要開機自動掛載，就寫進 `/etc/fstab`（靜態掛載），寫錯可能開不了機，建議加 `nofail`。
 
-## 6-2　磁碟檢查和 LVM
+## 四、6-2　磁碟檢查和 LVM
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,7 @@ flowchart LR
 >
 > - 加大：`lvextend -r -L +5G /dev/vg/lv`（`-r` 會順便把檔案系統一起放大）。
 
-## 7-1　開機流程、核心、systemd
+## 五、7-1　開機流程、核心、systemd
 
 - **GRUB 2**：開機選單，設定改 `/etc/default/grub`，改完要重新產生設定檔才生效。
 
@@ -97,7 +97,7 @@ flowchart LR
 > | 開機自動啟動 | `systemctl enable 服務` |
 > | 看狀態 | `systemctl status 服務` |
 
-## 7-2　系統狀態、日誌、程序
+## 六、7-2　系統狀態、日誌、程序
 
 - **記憶體**：`free -h`；記憶體不夠時會用到 **swap**（拿硬碟當記憶體，比較慢）。
 
@@ -112,7 +112,7 @@ flowchart LR
 >
 > - **工作控制**：指令後面加 `&` 放背景、`Ctrl + Z` 暫停、`jobs` 查看、`fg`、`bg` 切換前景和背景。
 
-## 8-1　PAM、shell、別名、連結
+## 七、8-1　PAM、shell、別名、連結
 
 ```mermaid
 flowchart LR
@@ -144,7 +144,7 @@ flowchart LR
 >
 > - **登出後讓程式繼續跑**：`nohup 指令 &`，或用 `screen`。
 
-## 8-2　網路工具
+## 八、8-2　網路工具
 
 | 用途 | 工具 |
 |---|---|
@@ -157,7 +157,7 @@ flowchart LR
 | 掃描 | `nmap` |
 | 看連線、測速 | `ss`、`iftop`、speedtest |
 
-## 9-1　排程和 rsync
+## 九、9-1　排程和 rsync
 
 - **單次排程** `at`：`at 18:00` 指定時間跑一次，`atq` 查詢、`atrm` 取消。
 
@@ -166,7 +166,7 @@ flowchart LR
 >
 > - **rsync 同步**：只傳有變動的部分，比 `cp` 快。三種模式：本機同步、透過 SSH 同步、透過 rsync 服務同步。常用 `rsync -av 來源/ 目的/`。
 
-## 9-2　SSH、chrony、NFS
+## 十、9-2　SSH、chrony、NFS
 
 - **SSH**：遠端登入，設定在 `/etc/ssh/sshd_config`，常見調整是禁止 root 直接登入、改用金鑰登入（`ssh-keygen`、`ssh-copy-id`）。
 
@@ -175,14 +175,22 @@ flowchart LR
 >
 > - **NFS**：把伺服器的目錄分享給其他 Linux 掛載。伺服器寫 `/etc/exports`，再 `exportfs -ra`；用戶端 `showmount -e 伺服器` 查詢、`mount` 掛載。
 
-%% AI 管理區：開始 %%
+## 本章重點
+
+- 帳號分 root、系統帳號和一般帳號，平常用一般帳號，要管理時用 sudo。
+- 一顆硬碟要分割、格式化、掛載才能用；LVM 可以之後再調整空間大小。
+- 開機流程是 BIOS/UEFI → GRUB → 核心 → systemd，服務由 systemctl 管。
+- 排程用 cron，備份同步用 rsync。
+- SSH 遠端登入建議禁止 root 直接登入、改用金鑰；chrony 對時、NFS 共用資料夾。
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[Linux 1 基礎（上），從認識 Linux 到檔案權限]]
 - 下一篇：[[Linux 3 Shell Script，從變數到函式]]
 - 回到目錄：[[1 觀念筆記/2 Linux 系統/index|Linux 系統]]
 
-## 相關文章
+## 相關筆記
 
 - [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：fstab、systemctl enable、swap、OOM Killer 在真實維運遇到的情況
 - [[K8s 7 在 Kubernetes 上架 WordPress，ConfigMap、Secret、HostPath 和 Service 怎麼串]]：一樣用到 NFS 讓每台節點看到同一份資料

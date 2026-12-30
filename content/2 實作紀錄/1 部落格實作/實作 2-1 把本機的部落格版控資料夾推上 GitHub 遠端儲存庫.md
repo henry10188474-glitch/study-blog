@@ -11,13 +11,12 @@ aliases:
 draft: false
 ---
 
-## 實作狀況
-
-- 部落格一開始就已經推上 GitHub，動作 29～35（開遠端、連 origin、push、pull）等於早就做完了。
-- 這篇是照講義把流程整理一遍，標「範例」的輸出是示意。
-
-> [!abstract] 這節在做什麼
+> [!abstract] 這篇在做什麼
 > 在 GitHub 開一個遠端儲存庫，把電腦裡的紀錄推上去；也練習反過來：在 GitHub 網頁上改了東西，要怎麼拉回電腦。
+
+> [!info]- 實作狀況
+> - 部落格一開始就已經推上 GitHub，動作 29～35（開遠端、連 origin、push、pull）等於早就做完了。
+> - 這篇是照講義把流程整理一遍，標「範例」的輸出是示意。
 
 **流程：** 29～30 開遠端儲存庫 登記成 origin ➜ 31～32 push -u 上 GitHub 確認 ➜ 33 在網頁上 直接修改 ➜ 34～35 fetch 問一下 pull 拉回來
 
@@ -150,17 +149,22 @@ git log --oneline -1
 > > [!note] pull 時雙方都有新紀錄
 > > 圖 5 那次，雲端多了一筆（DevOps 改版），我電腦也多了一筆（VPN 筆記），所以 pull 會出現 `Merge made by the 'ort' strategy`，Git 自動把兩邊合在一起，多一筆合併紀錄，再 push 就成功了。如果沒先 pull 就 push，GitHub 會拒絕。
 
-## 本節重點
+## 本章重點
 
 - 遠端儲存庫要開空的；用 git remote add origin 網址 登記。
 - 第一次推用 git push -u origin main，-u 綁定之後就只要打 git push、git pull。
 - 推完上 GitHub 確認：紀錄都在，raw、wiki 沒有被推上去。
 - 在網頁上改過東西，回電腦先 git fetch + git status 看落後幾筆，再 git pull。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[實作 1-2 用 Git 追蹤一篇讀後筆記的每一次修改]]
 - 下一篇：[[實作 3-1 用 GitHub Actions 讓部落格自動建置並上線]]
 - 回到目錄：[[部落格實作紀錄總覽]]
+
+## 相關筆記
+
+- [[雲端 9 Git、Docker 和 GitHub Actions 指令速查]]
+- [[P01-3 Git GUI 和 Git 指令對照]]
 %% AI 管理區：結束 %%

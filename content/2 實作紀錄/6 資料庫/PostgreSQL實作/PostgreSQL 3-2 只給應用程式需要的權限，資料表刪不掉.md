@@ -92,7 +92,7 @@ SELECT current_database(), current_user, to_regclass('reviews');
 
 這次只有三筆練習資料，重新建表、新增回去就好。如果是正式環境，沒有備份就救不回來。
 
-## 學到的事
+## 本章重點
 
 - 執行會刪東西的指令之前，先看視窗上方的 `資料庫/帳號@連線名稱`，或先打 `SELECT current_user;` 確認。
 
@@ -100,14 +100,14 @@ SELECT current_database(), current_user, to_regclass('reviews');
 
 - 人和程式各用各的帳號，出事時才分得出是誰做的，也才能單獨收回權限。
 
-%% AI 管理區：開始 %%
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[PostgreSQL 3-1 改錯資料能反悔，容器重建資料還在]]
 - 下一篇：[[PostgreSQL 4-1 找出查詢慢在哪，用索引和數字證明變快了]]
 - 回到目錄：[[2 實作紀錄/6 資料庫/PostgreSQL實作/index|PostgreSQL 實作]]
 
-## 相關文章
+## 相關筆記
 
 - [[PostgreSQL 2-1 用 pgAdmin 確認連線，交出別人連得上的資訊]]：第一次在 pgAdmin 加連線
 %% AI 管理區：結束 %%

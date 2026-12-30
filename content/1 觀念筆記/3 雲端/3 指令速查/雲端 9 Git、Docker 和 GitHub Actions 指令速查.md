@@ -12,6 +12,9 @@ aliases:
 draft: false
 ---
 
+> [!abstract] 這篇在整理什麼
+> DevOps 課堂白板圖解每一張對應的指令：Git、GitHub Actions、Docker、Docker Compose 和部落格發布。
+
 從 [[雲端 5 DevOps 課堂白板圖解]] 拆出來的指令和設定範例。白板圖解只留看懂觀念需要的東西，要動手做的時候來這裡查。
 
 > [!note] 怎麼用這篇
@@ -20,7 +23,7 @@ draft: false
 
 ---
 
-## DevOps 白板
+## 一、DevOps 白板
 
 觀念在 [[雲端 5 DevOps 課堂白板圖解]]。
 
@@ -148,7 +151,18 @@ volumes:
 
 我在 [[容器 4-2 用 compose 管理寫作環境]] 用過 compose，不過那次只有一個服務，這張白板講的是好幾個服務一起跑的情況。
 
-%% AI 管理區：開始 %%
+## 本章重點
+
+- 這篇是指令速查，照 DevOps 白板的順序排，每張白板對應一組指令。
+- 涵蓋 Git、GitHub Actions、Docker、Docker Compose 和部落格發布。
+- 觀念先看雲端 5，要實際操作時再回來查指令。
+
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
+## 系列導覽
+
+- 上一篇：[[雲端 8 AWS 指令速查，EC2、VPC、S3、CloudWatch 和 CloudFormation]]
+- 回到目錄：[[1 觀念筆記/3 雲端/3 指令速查/index|指令速查]]
+
 ## 相關筆記
 
 - [[雲端 5 DevOps 課堂白板圖解]]

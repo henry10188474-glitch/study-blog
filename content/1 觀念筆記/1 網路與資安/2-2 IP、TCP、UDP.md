@@ -10,6 +10,7 @@ draft: false
 description: IP 的特性與 IPv4 位址分類、私有 IP、特殊位址、Ping 與 ICMP，UDP 和 TCP 的差別、三次交握，以及 DHCP、DNS、HTTP 和 IPv6 入門
 ---
 
+> [!abstract] 這篇在整理什麼
 > 網路概論第二天下午的筆記：網路層的 IP，和傳輸層的 TCP、UDP。
 
 ## 先分清楚幾個常被搞混的詞
@@ -183,6 +184,12 @@ DNS 的兩種查法：**正解**是網址 → IP，**反解**是 IP → 網址�
 - **沒有廣播**，改用群播。
 - 常見位址：`::1` 是本機（等於 127.0.0.1）、`FE80::/10` 是同一條線上用的 Link-Local、`2000::/3` 是公網用的 Global Unicast。
 
+## 小遊戲：掛號還是平信
+
+🎮 你是遊戲公司的後端工程師：檢查交握流程、把功能拖到 TCP 或 UDP，最後限時面試考題。
+
+<iframe src="../../static/animations/tcp-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="TCP 和 UDP 小遊戲"></iframe>
+
 ## 本章重點
 
 - IP 是 L3、不保證送到；可靠要靠 L4 的 TCP。
@@ -190,17 +197,16 @@ DNS 的兩種查法：**正解**是網址 → IP，**反解**是 IP → 網址�
 - TCP 可靠但慢（三次交握），UDP 快但不保證。
 - Ping 由近到遠測，IP 通、網址不通就是 DNS。
 
-## 小遊戲：掛號還是平信
-
-🎮 你是遊戲公司的後端工程師：檢查交握流程、把功能拖到 TCP 或 UDP，最後限時面試考題。
-
-<iframe src="../../static/animations/tcp-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="TCP 和 UDP 小遊戲"></iframe>
-
-%% AI 管理區：開始 %%
-
+%% AI 管理區：開始（這段由 AI 助手維護，內文以外的地方它不會動） %%
 ## 系列導覽
 
 - 上一篇：[[2-1 乙太網路]]
 - 下一篇：[[3-1 VLAN 與子網路切割]]
 - 回到目錄：[[1 觀念筆記/1 網路與資安/index|網路與資安]]
+
+## 相關筆記
+
+- [[Linux 4 網路服務整合，防火牆到監控和備份]]
+- [[VPC 1 怎麼運作，封包從網際網路走到 EC2]]
+- [[VPC 2 自己建一個 VPC，從規劃網段到連不上時怎麼查]]
 %% AI 管理區：結束 %%
