@@ -42,7 +42,6 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源 | 4 |
 | [[資料庫/index\|資料庫（SQL 和 RDS）]] | 白板觀念、PostgreSQL 實作、RDS 實作和兩者差異 | 11 |
 | [[資安實作/index\|資安實作]] | Trivy 上線前資安檢查 | 2 |
-| [[暖身賽/index\|暖身賽]] | Luanti 伺服器維運 | 2 |
 
 ## 📖 觀念筆記
 
@@ -215,13 +214,6 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 - [[Trivy 上線前資安檢查（上），系統層把映像檔漏洞從 66 個降到 0]]：掃映像檔，換新版基底映像檔再用 apk upgrade 補修補，系統層漏洞從 66 個降到 0
 - [[Trivy 上線前資安檢查（下），軟體專案層和封裝層]]：掃專案資料夾抓出 .env 金鑰、檢查 Dockerfile 補上 HEALTHCHECK，三層都歸零
-
-### 🎮 暖身賽（Luanti 遊戲伺服器維運）
-
-考前暖身課，分組在 AWS 維運遊戲伺服器，我負責 R2 主機工程師。分類：[[tags/雲端|雲端]]
-
-- [[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]：CloudFormation 開 EC2、Docker 跑 Luanti、拿掉 SSH、驗收 T02～T05，再開 Prometheus 指標給監控用
-- [[暖身賽 R2 演練篇，主機被刪、重建、停機和灌記憶體]]：主機開打前被刪，用 CloudTrail 查原因、接回舊存檔碟重建，再處理三次停機和一次灌記憶體
 
 ## 🙋 關於
 
