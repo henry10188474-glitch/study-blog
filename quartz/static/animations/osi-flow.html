@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSI 七層：封裝和解封裝｜互動動畫</title>
+<style>
+  :root{
+    --bg:#faf8f8; --card:#fff; --text:#2b2b2b; --sub:#5b5b5b; --line:#d6d3d1; --accent:#284b63;
+    --l7:#7c3aed; --l6:#a855f7; --l5:#c026d3; --l4:#2563eb; --l3:#16a34a; --l2:#d97706; --l1:#64748b;
+    --row:#ffffff; --rowhi:#eef2ff; --data:#f1f5f9;
+  }
+  html.dark{
+    --bg:#161618; --card:#1f1f22; --text:#ebebec; --sub:#a8a8ad; --line:#3a3a3f; --accent:#7b97aa;
+    --l7:#a78bfa; --l6:#c084fc; --l5:#e879f9; --l4:#60a5fa; --l3:#4ade80; --l2:#fbbf24; --l1:#94a3b8;
+    --row:#232327; --rowhi:#1e2440; --data:#2c2c31;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
+  .wrap{max-width:840px;margin:0 auto;padding:10px}
+  svg{width:100%;height:auto;display:block}
+  .layer{cursor:pointer}
+  .layer rect{transition:fill .3s,stroke-width .3s}
+  .layer.hi rect{fill:var(--rowhi);stroke-width:3}
+  .lt{font-size:13.5px;font-weight:700;fill:var(--text);pointer-events:none}
+  .ls{font-size:11px;fill:var(--sub);pointer-events:none}
+  .dev{cursor:pointer}
+  .dev.hi rect{stroke-width:3.5;filter:url(#glow)}
+  .seg text{font-size:11.5px;font-weight:700;fill:#fff}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-top:8px;min-height:96px}
+  .panel h3{margin:0 0 5px;font-size:16px}
+  .panel p{margin:0;line-height:1.7}
+  .ctrl{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 11px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .steps{flex:1;display:flex;gap:3px;min-width:120px}
+  .steps i{flex:1;height:7px;border-radius:99px;background:var(--line);cursor:pointer}
+  .steps i.done{background:var(--accent)}
+  .hint{color:var(--sub);font-size:12.5px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg id="svg" viewBox="0 0 820 470" role="img" aria-label="OSI 七層封裝和解封裝：左邊是送出的電腦，右邊是收到的伺服器，中間經過交換器和路由器">
+    <defs><filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <text x="105" y="22" text-anchor="middle" font-weight="700" font-size="14" fill="var(--text)">💻 你的電腦（送出）</text>
+    <text x="715" y="22" text-anchor="middle" font-weight="700" font-size="14" fill="var(--text)">🖥️ 網站伺服器（收到）</text>
+    <g id="stacks"></g>
+    <line x1="190" y1="414" x2="630" y2="414" stroke="var(--l1)" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <g id="devs"></g>
+    <g id="pkt"></g>
+  </svg>
+  <div class="panel" aria-live="polite"><h3 id="pTitle"></h3><p id="pText"></p></div>
+  <div class="ctrl">
+    <button id="prev">⏮ 上一步</button>
+    <button id="play" class="primary">▶ 播放</button>
+    <button id="next">下一步 ⏭</button>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="hint">點左右兩邊任何一層，或中間的交換器、路由器，可以看它負責什麼。</div>
+</div>
+<script>
+(function(){
+  try{ if((localStorage.getItem('theme')||'')==='dark' || (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); }catch(e){}
+  const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+  const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+
+  const L=[ // index 0 = L7
+    {n:'L7 應用層',e:'Application',c:'--l7',pdu:'Data',d:'使用者和網路互動的介面。瀏覽器送出 HTTP 請求、查 DNS，都在這一層。'},
+    {n:'L6 表現層',e:'Presentation',c:'--l6',pdu:'Data',d:'格式轉換、編碼、加解密、壓縮。例如 TLS 加密、JPEG 圖片格式。'},
+    {n:'L5 會議層',e:'Session',c:'--l5',pdu:'Data',d:'建立、維持、結束一段連線（會話）。像視訊會議從開始到掛斷這一整段。'},
+    {n:'L4 傳輸層',e:'Transport',c:'--l4',pdu:'Segment',d:'程序到程序。用 Port 號分辨是哪個程式的資料，TCP 可靠、UDP 快。單位叫 Segment（區段）。'},
+    {n:'L3 網路層',e:'Network',c:'--l3',pdu:'Packet',d:'用 IP 位址找到目的地、選路徑。Router 在這一層工作。單位叫 Packet（封包）。'},
+    {n:'L2 資料連結層',e:'Data Link',c:'--l2',pdu:'Frame',d:'用 MAC 位址送到直接相連的下一站，用 CRC 檢查有沒有錯。Switch 在這一層。單位叫 Frame（訊框）。'},
+    {n:'L1 實體層',e:'Physical',c:'--l1',pdu:'Bit',d:'把 0 和 1 變成電、光、電波送出去。網路線、光纖、Hub、Repeater。單位叫 Bit（位元）。'}
+  ];
+  const ROW=(i)=>48+i*52, SX=105, RX=715, W=170;
+  const rows={s:[],r:[]};
+  ['s','r'].forEach(side=>{
+    const cx= side==='s'?SX:RX;
+    L.forEach((l,i)=>{
+      const g=mk('g',{class:'layer',tabindex:0,role:'button','aria-label':l.n},$('stacks'));
+      mk('rect',{x:cx-W/2,y:ROW(i),width:W,height:44,rx:8,fill:'var(--row)',stroke:`var(${l.c})`,'stroke-width':1.6},g);
+      mk('rect',{x:cx-W/2,y:ROW(i),width:7,height:44,rx:3,fill:`var(${l.c})`},g);
+      mk('text',{x:cx-W/2+16,y:ROW(i)+19,class:'lt'},g).textContent=l.n;
+      mk('text',{x:cx-W/2+16,y:ROW(i)+35,class:'ls'},g).textContent=l.e+'　'+l.pdu;
+      const show=()=>{pause();$('pTitle').textContent=l.n+'　'+l.e;$('pText').textContent=l.d+'　PDU：'+l.pdu;hi(side,i);};
+      g.addEventListener('click',show); g.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();show();}});
+      rows[side].push(g);
+    });
+  });
+  const DEV={sw:{x:315,lbl:'Switch',sub:'看到 L2',c:'--l2',d:'交換器只看到 L2：讀 MAC 位址，從對的埠送出去，不用拆到 IP。'},
+             rt:{x:465,lbl:'Router',sub:'看到 L3',c:'--l3',d:'路由器拆到 L3：看目的 IP、查路由表決定下一站，再包上新的 MAC 表頭送出去。'}};
+  const devEl={};
+  for(const k in DEV){ const d=DEV[k]; const g=mk('g',{class:'dev',tabindex:0,role:'button'},$('devs'));
+    mk('rect',{x:d.x-44,y:392,width:88,height:44,rx:9,fill:'var(--card)',stroke:`var(${d.c})`,'stroke-width':2},g);
+    mk('text',{x:d.x,y:410,'text-anchor':'middle',class:'lt'},g).textContent=d.lbl;
+    mk('text',{x:d.x,y:427,'text-anchor':'middle',class:'ls'},g).textContent=d.sub;
+    const show=()=>{pause();$('pTitle').textContent=d.lbl;$('pText').textContent=d.d;hi(null,null,k);};
+    g.addEventListener('click',show); devEl[k]=g; }
+
+  // 封包的組成：由外到內
+  const SEG={mac:['MAC 表頭','--l2',62],ip:['IP 表頭','--l3',58],tcp:['TCP 表頭','--l4',64],tls:['🔒 加密','--l6',58],data:['GET /','--l7',58],crc:['CRC','--l2',36]};
+  // 每一步：[side, layerIndex 或 裝置, 封包組成, 標題, 說明]
+  const S=[
+    ['s',0,['data'],'L7 應用層：產生資料','你在瀏覽器打網址，瀏覽器產生一個 HTTP 請求「GET /」。這時候還只是單純的資料（Data）。'],
+    ['s',1,['tls'],'L6 表現層：加密','網址是 https，所以資料先用 TLS 加密。外人就算攔到，也看不懂內容。'],
+    ['s',2,['tls'],'L5 會議層：建立會話','建立並維持這一段跟網站的連線，之後的請求都在同一個會話裡。'],
+    ['s',3,['tcp','tls'],'L4 傳輸層：加 TCP 表頭','加上 TCP 表頭：來源 Port 和目的 Port 443，還有序號。現在叫 Segment（區段）。'],
+    ['s',4,['ip','tcp','tls'],'L3 網路層：加 IP 表頭','加上 IP 表頭：來源 IP 和網站的 IP。現在叫 Packet（封包）。'],
+    ['s',5,['mac','ip','tcp','tls','crc'],'L2 資料連結層：加 MAC 表頭和 CRC','加上 MAC 表頭（下一站的 MAC，也就是預設閘道），後面加 CRC 檢查碼。現在叫 Frame（訊框）。'],
+    ['s',6,'bits','L1 實體層：變成 0 和 1','整個訊框變成一串 0 和 1，用電訊號從網路線送出去。'],
+    ['d','sw',['mac','ip','tcp','tls','crc'],'交換器：只看 MAC','Switch 收到後只拆到 L2，看目的 MAC，從對的埠送出去。它不知道裡面的 IP，也不需要知道。'],
+    ['d','rt',['mac','ip','tcp','tls','crc'],'路由器：看 IP、換 MAC','Router 拆到 L3，看目的 IP、查路由表決定下一站，再換上新的 MAC 表頭送出去。IP 表頭從頭到尾不會變，MAC 每一站都換。'],
+    ['r',6,'bits','L1：收到訊號','網站伺服器的網卡收到電訊號，變回一串 0 和 1。從這裡開始一層一層往上拆，叫做解封裝。'],
+    ['r',5,['ip','tcp','tls'],'L2：檢查 CRC、拆 MAC','用 CRC 檢查有沒有傳錯，目的 MAC 是自己的，就把 MAC 表頭和 CRC 拆掉往上交。'],
+    ['r',4,['tcp','tls'],'L3：IP 是自己的，拆 IP','目的 IP 是自己，拆掉 IP 表頭交給傳輸層。'],
+    ['r',3,['tls'],'L4：看 Port 交給程式','目的 Port 是 443，交給網頁伺服器程式。TCP 還會回一個 ACK 告訴對方「收到了」。'],
+    ['r',2,['tls'],'L5：同一個會話','確認這是哪一段會話的資料。'],
+    ['r',1,['data'],'L6：解密','用 TLS 解密，變回原本的資料。'],
+    ['r',0,['data'],'L7：網站收到請求','網頁伺服器收到「GET /」，準備把首頁送回去。回程一樣：伺服器從 L7 往下封裝，你的電腦從 L1 往上解封裝。']
+  ];
+
+  const pk=$('pkt'); let step=-1, playing=false, timer=null;
+  function hi(side,i,dev){ ['s','r'].forEach(sd=>rows[sd].forEach((g,j)=>g.classList.toggle('hi',sd===side&&j===i))); for(const k in devEl) devEl[k].classList.toggle('hi',k===dev); }
+  function drawPkt(parts,x,y,anchor){
+    pk.innerHTML='';
+    if(parts==='bits'){ const w=170; const x0= anchor==='left'?x:anchor==='right'?x-w:x-w/2;
+      mk('rect',{x:x0,y:y,width:w,height:26,rx:6,fill:'var(--l1)'},pk);
+      mk('text',{x:x0+w/2,y:y+18,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#fff','font-family':'ui-monospace,Consolas,monospace'},pk).textContent='01001011 0110…';
+      return; }
+    const tot=parts.reduce((a,k)=>a+SEG[k][2],0); let cx= anchor==='left'?x:anchor==='right'?x-tot:x-tot/2;
+    parts.forEach(k=>{ const [t,c,w]=SEG[k]; const g=mk('g',{class:'seg'},pk);
+      mk('rect',{x:cx,y:y,width:w-2,height:26,rx:5,fill:`var(${c})`},g);
+      mk('text',{x:cx+w/2-1,y:y+17,'text-anchor':'middle'},g).textContent=t; cx+=w; });
+  }
+  function render(){
+    $('steps').innerHTML=S.map((_,i)=>`<i class="${i<=step?'done':''}" data-i="${i}"></i>`).join('');
+    [...$('steps').children].forEach(el=>el.onclick=()=>{pause();go(+el.dataset.i);});
+    if(step<0){ pk.innerHTML=''; hi(); $('pTitle').textContent='一個網頁請求，怎麼走過七層'; $('pText').textContent='送出時從 L7 往下，每一層加上自己的表頭（封裝）；收到時從 L1 往上，每一層拆掉自己的表頭（解封裝）。按播放開始。'; return; }
+    const [side,idx,parts,title,txt]=S[step];
+    $('pTitle').textContent=`${step+1} / ${S.length}　${title}`; $('pText').textContent=txt;
+    if(side==='d'){ hi(null,null,idx); drawPkt(parts,DEV[idx].x,350,'center'); }
+    else{ hi(side,idx); const y=ROW(idx)+9; if(side==='s') drawPkt(parts,SX+W/2+14,y,'left'); else drawPkt(parts,RX-W/2-14,y,'right'); }
+    pk.style.opacity=0; requestAnimationFrame(()=>{pk.style.transition='opacity .35s';pk.style.opacity=1;});
+  }
+  function go(i){ step=Math.max(-1,Math.min(S.length-1,i)); render(); }
+  function tick(){ if(step>=S.length-1){pause();$('play').textContent='↺ 重播';return;} go(step+1); timer=setTimeout(tick,3400); }
+  function play(){ if(step>=S.length-1) step=-1; playing=true; $('play').textContent='⏸ 暫停'; tick(); }
+  function pause(){ playing=false; clearTimeout(timer); $('play').textContent='▶ 播放'; }
+  $('play').onclick=()=>playing?pause():play(); $('next').onclick=()=>{pause();go(step+1);}; $('prev').onclick=()=>{pause();go(step-1);};
+  go(-1);
+  try{ const fe=window.frameElement; if(fe){ const fit=()=>fe.style.height=(document.documentElement.scrollHeight+4)+'px'; new ResizeObserver(fit).observe(document.body); fit(); } }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -44,3 +44,10 @@ plugins:
         focusOnHover: true
         enableRadial: true
         opacityScale: 2
+
+  # 左邊目錄：資料夾在前，照檔名排（資料夾和文章名稱前面的編號決定順序）
+  - source: "@quartz-community/explorer"
+    options:
+      sort:
+        - folder
+        - name

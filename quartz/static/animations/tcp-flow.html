@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP 三次交握和 UDP｜互動動畫</title>
+<style>
+  :root{--bg:#faf8f8;--card:#fff;--text:#2b2b2b;--sub:#5b5b5b;--line:#d6d3d1;--accent:#284b63;
+    --c:#2563eb;--s:#16a34a;--syn:#2563eb;--ack:#16a34a;--data:#7c3aed;--fin:#d97706;--udp:#db2777;--bad:#dc2626}
+  html.dark{--bg:#161618;--card:#1f1f22;--text:#ebebec;--sub:#a8a8ad;--line:#3a3a3f;--accent:#7b97aa;
+    --c:#60a5fa;--s:#4ade80;--syn:#60a5fa;--ack:#4ade80;--data:#a78bfa;--fin:#fbbf24;--udp:#f472b6;--bad:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
+  .wrap{max-width:840px;margin:0 auto;padding:10px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 11px;cursor:pointer}
+  button:hover{border-color:var(--accent)} button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  svg{width:100%;height:auto;display:block}
+  .msg text{font-size:13px;font-weight:700}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-top:8px;min-height:96px}
+  .panel h3{margin:0 0 5px;font-size:16px} .panel p{margin:0;line-height:1.7}
+  .ctrl{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+  .steps{flex:1;display:flex;gap:4px;min-width:120px}
+  .steps i{flex:1;height:7px;border-radius:99px;background:var(--line);cursor:pointer} .steps i.done{background:var(--accent)}
+  .hint{color:var(--sub);font-size:12.5px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <svg id="svg" viewBox="0 0 820 400" role="img" aria-label="用戶端和伺服器之間傳送的訊息">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+    </defs>
+    <rect x="70" y="10" width="150" height="44" rx="10" fill="var(--card)" stroke="var(--c)" stroke-width="2"/>
+    <text x="145" y="38" text-anchor="middle" font-weight="700" fill="var(--text)">💻 用戶端</text>
+    <rect x="600" y="10" width="150" height="44" rx="10" fill="var(--card)" stroke="var(--s)" stroke-width="2"/>
+    <text x="675" y="38" text-anchor="middle" font-weight="700" fill="var(--text)">🖥️ 伺服器</text>
+    <line x1="145" y1="54" x2="145" y2="392" stroke="var(--c)" stroke-width="2" stroke-dasharray="5 5"/>
+    <line x1="675" y1="54" x2="675" y2="392" stroke="var(--s)" stroke-width="2" stroke-dasharray="5 5"/>
+    <g id="msgs"></g>
+    <text id="stateC" x="20" y="80" font-size="12" fill="var(--sub)"></text>
+    <text id="stateS" x="800" y="80" font-size="12" fill="var(--sub)" text-anchor="end"></text>
+  </svg>
+  <div class="panel" aria-live="polite"><h3 id="pTitle"></h3><p id="pText"></p></div>
+  <div class="ctrl">
+    <button id="prev">⏮ 上一步</button><button id="play" class="primary">▶ 播放</button><button id="next">下一步 ⏭</button>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="hint">上面切換四種情境：TCP 開始連線、傳資料遇到掉封包、UDP 直接送、TCP 結束連線。</div>
+</div>
+<script>
+(function(){
+  try{ if((localStorage.getItem('theme')||'')==='dark' || (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); }catch(e){}
+  const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+  const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+  const CX=145, SX=675;
+  // 每一步：[方向 c2s / s2c / none, 標籤, 顏色, 說明, {lost, 狀態}]
+  const SC=[
+    {name:'① 三次交握（建立連線）',steps:[
+      ['c2s','SYN　seq=100','--syn','用戶端想連線，送出 SYN，附上自己的起始序號 100。意思是「我想跟你連線」。',{c:'SYN-SENT',s:'LISTEN'}],
+      ['s2c','SYN + ACK　seq=300, ack=101','--ack','伺服器回 SYN + ACK：ACK=101 表示「你的 100 我收到了，下一個要 101」，同時送出自己的起始序號 300。',{c:'SYN-SENT',s:'SYN-RECEIVED'}],
+      ['c2s','ACK　ack=301','--ack','用戶端回 ACK=301：「你的 300 我也收到了」。雙方都確認對方收得到、也送得出去。',{c:'ESTABLISHED',s:'ESTABLISHED'}],
+      ['none','','','連線建立好了，接下來才開始傳資料。三次交握就是這三步：SYN → SYN+ACK → ACK。',{c:'ESTABLISHED',s:'ESTABLISHED'}]]},
+    {name:'② 傳資料和重傳',steps:[
+      ['c2s','資料 1　seq=101','--data','連線建好後開始傳資料。每一段都有序號，對方才能排順序、知道有沒有漏。',{c:'ESTABLISHED',s:'ESTABLISHED'}],
+      ['s2c','ACK　ack=201','--ack','伺服器收到 100 bytes，回 ACK=201：「101～200 收到了，下一個要 201」。',{}],
+      ['c2s','資料 2　seq=201','--data','送第二段資料……途中封包掉了！',{lost:true}],
+      ['none','⏱ 等不到 ACK','','用戶端在時間內沒等到 ACK，判斷這段可能掉了。這就是 TCP 可靠的地方：沒收到確認就重送。',{}],
+      ['c2s','重送 資料 2　seq=201','--data','重送同一段資料，序號還是 201。',{}],
+      ['s2c','ACK　ack=301','--ack','這次收到了，回 ACK=301。下載檔案、開網頁用 TCP，就是不能容許資料少一塊。',{}]]},
+    {name:'③ UDP 直接送',steps:[
+      ['c2s','UDP 影像 1','--udp','UDP 不用交握，一開始就直接送。像視訊會議的畫面。',{c:'',s:''}],
+      ['c2s','UDP 影像 2','--udp','繼續送……這一段掉了。',{lost:true}],
+      ['c2s','UDP 影像 3','--udp','UDP 不會重送，也不會等 ACK，直接送下一段。',{}],
+      ['none','','','畫面可能閃一下，但不會卡住。即時影音、線上遊戲、DNS 查詢用 UDP：寧可掉一點，也不要等。UDP 像寄平信，TCP 像寄掛號。',{}]]},
+    {name:'④ 四次交握（結束連線）',steps:[
+      ['c2s','FIN','--fin','用戶端資料傳完了，送 FIN：「我這邊沒有要送的了」。',{c:'FIN-WAIT-1',s:'ESTABLISHED'}],
+      ['s2c','ACK','--ack','伺服器回 ACK：「知道了」。但伺服器可能還有資料沒送完，所以先不關。',{c:'FIN-WAIT-2',s:'CLOSE-WAIT'}],
+      ['s2c','FIN','--fin','伺服器也送完了，送出自己的 FIN。',{c:'FIN-WAIT-2',s:'LAST-ACK'}],
+      ['c2s','ACK','--ack','用戶端回最後一個 ACK，連線結束。雙方各送一次 FIN、各回一次 ACK，所以是四次。',{c:'TIME-WAIT',s:'CLOSED'}]]}
+  ];
+  let sc=0, step=-1, playing=false, timer=null, anim=null;
+  const g=$('msgs');
+  function arrow(i,dir,label,col,lost,animate){
+    const y=88+i*48, x1= dir==='c2s'?CX:SX, x2= dir==='c2s'?SX:CX, xm=(CX+SX)/2;
+    const grp=mk('g',{class:'msg'},g);
+    if(dir==='none'){ mk('text',{x:xm,y:y+4,'text-anchor':'middle',fill:'var(--sub)','font-size':13,'font-weight':700},grp).textContent=label; return; }
+    const end= lost? xm+(dir==='c2s'?20:-20) : x2;
+    const ln=mk('line',{x1:x1,y1:y,x2:x1,y2:y+12,stroke:`var(${col})`,'stroke-width':3,'marker-end':lost?'':'url(#arr)'},grp);
+    const tx=mk('text',{x:xm,y:y-6,'text-anchor':'middle',fill:`var(${col})`},grp); tx.textContent=label;
+    const Y2=y+16, D=matchMedia('(prefers-reduced-motion: reduce)').matches||!animate?1:800, t0=performance.now();
+    const tick=now=>{const p=Math.min(1,(now-t0)/D);ln.setAttribute('x2',x1+(end-x1)*p);ln.setAttribute('y2',y+(Y2-y)*p);
+      if(p<1) anim=requestAnimationFrame(tick); else if(lost){ const c=mk('g',{},grp); mk('circle',{cx:end+(dir==='c2s'?14:-14),cy:Y2,r:12,fill:'var(--bad)'},c);
+        const X=end+(dir==='c2s'?14:-14); mk('path',{d:`M${X-5},${Y2-5} L${X+5},${Y2+5} M${X+5},${Y2-5} L${X-5},${Y2+5}`,stroke:'#fff','stroke-width':2.5,'stroke-linecap':'round'},c);} };
+    requestAnimationFrame(tick);
+  }
+  function render(){
+    const S=SC[sc]; [...$('tabs').children].forEach((b,i)=>b.classList.toggle('on',i===sc));
+    $('steps').innerHTML=S.steps.map((_,i)=>`<i class="${i<=step?'done':''}" data-i="${i}"></i>`).join('');
+    [...$('steps').children].forEach(el=>el.onclick=()=>{pause();go(+el.dataset.i);});
+    g.innerHTML=''; let st={c:'',s:''};
+    for(let i=0;i<=step;i++){ const [dir,label,col,,o]=S.steps[i]; arrow(i,dir,label,col,o.lost,i===step); if(o.c!==undefined) st={c:o.c,s:o.s}; }
+    $('stateC').textContent=st.c?'狀態：'+st.c:''; $('stateS').textContent=st.s?'狀態：'+st.s:'';
+    if(step<0){ $('pTitle').textContent=S.name; $('pText').textContent='按播放看訊息怎麼來回，或按「下一步」一步一步看。'; return; }
+    $('pTitle').textContent=`${S.name}　第 ${step+1} / ${S.steps.length} 步`; $('pText').textContent=S.steps[step][3];
+  }
+  function go(i){ step=Math.max(-1,Math.min(SC[sc].steps.length-1,i)); render(); }
+  function tick(){ if(step>=SC[sc].steps.length-1){pause();$('play').textContent='↺ 重播';return;} go(step+1); timer=setTimeout(tick,3200); }
+  function play(){ if(step>=SC[sc].steps.length-1) step=-1; playing=true; $('play').textContent='⏸ 暫停'; tick(); }
+  function pause(){ playing=false; clearTimeout(timer); $('play').textContent='▶ 播放'; }
+  SC.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>{pause();sc=i;go(-1);};$('tabs').appendChild(b);});
+  $('play').onclick=()=>playing?pause():play(); $('next').onclick=()=>{pause();go(step+1);}; $('prev').onclick=()=>{pause();go(step-1);};
+  go(-1);
+  try{ const fe=window.frameElement; if(fe){ const fit=()=>fe.style.height=(document.documentElement.scrollHeight+4)+'px'; new ResizeObserver(fit).observe(document.body); fit(); } }catch(e){}
+})();
+</script>
+</body>
+</html>
