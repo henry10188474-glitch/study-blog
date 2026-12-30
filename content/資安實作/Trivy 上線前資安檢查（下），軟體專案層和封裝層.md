@@ -165,5 +165,5 @@ trivy config web/
 - [[Trivy 上線前資安檢查（上），系統層把映像檔漏洞從 66 個降到 0]]
 - [[容器 4-2 用 compose 管理寫作環境]]
 - [[Kubernetes Pod 進階觀念，生命週期、探針、標籤和調度]]：K8s 的探針跟 HEALTHCHECK 是同一個觀念
-- [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]
+- [[AWS 課堂白板圖解|AWS 課堂白板圖解・第三部分]]
 %% AI 管理區：結束 %%

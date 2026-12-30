@@ -17,13 +17,13 @@ draft: false
 
 | 區塊 | 內容 | 細節在哪一篇 |
 |---|---|---|
-| ① 寫程式和版本控制 | Git 的四個位置、分支和 PR，人和 Agent 用 Issue 分工 | [[DevOps 課堂白板圖解]] 02、03、[[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 06 |
+| ① 寫程式和版本控制 | Git 的四個位置、分支和 PR，人和 Agent 用 Issue 分工 | [[DevOps 課堂白板圖解]] 02、03、[[AWS 課堂白板圖解]] 第三部分 06 |
 | ② 自動化建置 | GitHub Actions、Docker 映像檔 | [[DevOps 課堂白板圖解]] 04、05 |
-| ③ 部署上線 | GitHub Pages、主機拉映像檔、SSM 部署到 EC2 | [[DevOps 課堂白板圖解]] 07～09、[[AWS 課堂白板圖解]] 05 |
-| ④ 網路 | 請求怎麼走進 VPC | [[AWS 課堂白板圖解]] 03、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 01 |
-| ⑤ 主機和儲存 | EC2 的組成、Elastic IP、S3 | [[AWS 課堂白板圖解]] 01、02、[[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構\|白板圖解（二）]] 02 |
-| ⑥ 監控和稽核 | CloudWatch、SNS、CloudTrail、AWS Config、預算 | [[AWS 課堂白板圖解]] 04、05、[[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 06 |
-| ⑦ IaC 和 DevSecOps | CloudFormation 範本、堆疊、漂移、變更集，上線前用 Trivy 檢查成品 | [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps\|課程回顧白板圖解]] 01～05 |
+| ③ 部署上線 | GitHub Pages、主機拉映像檔、SSM 部署到 EC2 | [[DevOps 課堂白板圖解]] 07～09、[[AWS 課堂白板圖解]] 第一部分 05 |
+| ④ 網路 | 請求怎麼走進 VPC | [[AWS 課堂白板圖解]] 第一部分 03、第二部分 01 |
+| ⑤ 主機和儲存 | EC2 的組成、Elastic IP、S3 | [[AWS 課堂白板圖解]] 第一部分 01、02、第二部分 02 |
+| ⑥ 監控和稽核 | CloudWatch、SNS、CloudTrail、AWS Config、預算 | [[AWS 課堂白板圖解]] 第一部分 04、05、第三部分 06 |
+| ⑦ IaC 和 DevSecOps | CloudFormation 範本、堆疊、漂移、變更集，上線前用 Trivy 檢查成品 | [[AWS 課堂白板圖解]] 第三部分 01～05 |
 | ⑧ 資料庫 | Compose 架 PostgreSQL、pgAdmin 連線、SQL 的 CRUD 和交易，搬上雲改用 RDS | [[資料庫課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|資料庫課堂白板圖解]] 01～04 |
 
 ---
@@ -211,9 +211,6 @@ flowchart TB
 ## 相關筆記
 
 - [[DevOps 課堂白板圖解]]
-- [[AWS 課堂白板圖解]]
-- [[AWS 課堂白板圖解（二），VPC 用大樓來比喻、在 S3 上搭儲存架構]]
-- [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]
-- [[AWS 架構和部署流程圖，從地端上雲到 GitHub 自動部署]]
+- [[AWS 課堂白板圖解]]：AWS 的白板和架構圖，五個部分都在這一篇
 - [[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]
 %% AI 管理區：結束 %%

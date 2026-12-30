@@ -194,5 +194,5 @@ docker compose up -d
 - [[Trivy 上線前資安檢查（下），軟體專案層和封裝層]]：接著掃專案資料夾和 Dockerfile
 - [[容器 4-1 把映像檔推上 Docker Hub]]
 - [[DevOps 課堂白板圖解]]
-- [[AWS 課程回顧白板圖解，從架構、CloudFormation 到 DevSecOps]]：DevSecOps 的「每一關都檢查安全」
+- [[AWS 課堂白板圖解|AWS 課堂白板圖解・第三部分]]：DevSecOps 的「每一關都檢查安全」
 %% AI 管理區：結束 %%
