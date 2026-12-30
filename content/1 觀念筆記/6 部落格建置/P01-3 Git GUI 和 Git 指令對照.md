@@ -21,9 +21,10 @@ draft: false
 
 1. Obsidian 左下角點儲存庫名稱，選「管理儲存庫」➜「開啟資料夾作為儲存庫」，選桌面的「網工班」資料夾（圖 1）。
 
-2. 到「設定 ➜ 模板」，把模板資料夾設成 `content/templates`（圖 2），之後新文章可以直接套用範本。
-
-3. 在 GitHub 按右上角「+」➜「New repository」，選 Public，不要勾 README。免費帳號的 GitHub Pages 需要公開的儲存庫。
+> [!note]- 點開看細節
+> 2. 到「設定 ➜ 模板」，把模板資料夾設成 `content/templates`（圖 2），之後新文章可以直接套用範本。
+>
+> 3. 在 GitHub 按右上角「+」➜「New repository」，選 Public，不要勾 README。免費帳號的 GitHub Pages 需要公開的儲存庫。
 
 ![[附件/實作/P01/Obsidian檔案結構.png]]
 *圖 1　Obsidian 開啟「網工班」資料夾後的檔案結構*
@@ -66,12 +67,13 @@ git init
 
 GUI：第一次 commit 跳出「Please tell me who you are」，到 Edit ➜ Options 填帳號名稱和信箱（圖 5）。信箱用 GitHub 的隱藏信箱，真正的 email 不會公開。
 
-```powershell
-git config user.name "帳號"
-git config user.email "帳號@users.noreply.github.com"
-```
-
-→ 設定 commit 上的作者名字和信箱。加上 `--global` 的話，整台電腦都用這個設定。
+> [!note]- 點開看細節
+> ```powershell
+> git config user.name "帳號"
+> git config user.email "帳號@users.noreply.github.com"
+> ```
+>
+> → 設定 commit 上的作者名字和信箱。加上 `--global` 的話，整台電腦都用這個設定。
 
 ![[附件/實作/P01/GUI-使用者設定.png]]
 *圖 5　在 Options 設定 User Name 和 Email*
@@ -80,12 +82,13 @@ git config user.email "帳號@users.noreply.github.com"
 
 GUI：按「Stage Changed」，問要不要加入 21 個新檔案，按「是」（圖 6）。跳出「LF will be replaced by CRLF」是換行符號的警告，按 Continue 就好。
 
-```powershell
-git add .
-git status
-```
-
-→ `git add .` 把所有改過的檔案放進暫存區；`git status` 看哪些改過、哪些已經 add，就是 Git GUI 左邊那兩格。
+> [!note]- 點開看細節
+> ```powershell
+> git add .
+> git status
+> ```
+>
+> → `git add .` 把所有改過的檔案放進暫存區；`git status` 看哪些改過、哪些已經 add，就是 Git GUI 左邊那兩格。
 
 ![[附件/實作/P01/GUI-StageChanged.png]]
 *圖 6　Stage Changed，把 21 個檔案加入暫存區*
@@ -120,12 +123,13 @@ git branch -M main
 
 GUI：Remote ➜ Add，Name 填 origin，Location 填儲存庫網址（圖 9）。
 
-```powershell
-git remote add origin https://github.com/帳號/儲存庫.git
-git remote -v
-```
-
-→ 幫 GitHub 儲存庫取代號 origin，只要設定一次。`git remote -v` 用來確認 origin 指向哪個網址。
+> [!note]- 點開看細節
+> ```powershell
+> git remote add origin https://github.com/帳號/儲存庫.git
+> git remote -v
+> ```
+>
+> → 幫 GitHub 儲存庫取代號 origin，只要設定一次。`git remote -v` 用來確認 origin 指向哪個網址。
 
 ![[附件/實作/P01/GUI-加遠端.png]]
 *圖 9　新增遠端 origin*
@@ -147,13 +151,14 @@ git push -u origin main
 
 deploy.yml 是在 GitHub 網頁上加的，GitHub 比電腦多一個版本，直接 push 會被拒絕。
 
-GUI 要做兩步：Remote ➜ Fetch from ➜ origin（圖 11），再 Merge ➜ Local Merge 選 origin/main（圖 12）。
-
-```powershell
-git pull origin main
-```
-
-→ 一行就等於 fetch + merge。只想先看看、還不想合併時，才分開打 `git fetch` 和 `git merge origin/main`。
+> [!note]- 點開看細節
+> GUI 要做兩步：Remote ➜ Fetch from ➜ origin（圖 11），再 Merge ➜ Local Merge 選 origin/main（圖 12）。
+>
+> ```powershell
+> git pull origin main
+> ```
+>
+> → 一行就等於 fetch + merge。只想先看看、還不想合併時，才分開打 `git fetch` 和 `git merge origin/main`。
 
 ![[附件/實作/P01/GUI-fetch.png]]
 *圖 11　fetch 成功，抓到 GitHub 上新的 commit*

@@ -34,9 +34,10 @@ flowchart TB
 
 - Kubernetes 能管理的**最小單位**，裡面放一個（偶爾多個）容器。
 
-- 同一個 Pod 裡的容器共用網路，可以用 localhost 互連。
-
-- Pod 是「用完就丟」的，掛了不會修，是開一個新的取代，**IP 也會變**。所以通常不直接開 Pod，交給 Deployment 管。
+> [!note]- 點開看細節
+> - 同一個 Pod 裡的容器共用網路，可以用 localhost 互連。
+>
+> - Pod 是「用完就丟」的，掛了不會修，是開一個新的取代，**IP 也會變**。所以通常不直接開 Pod，交給 Deployment 管。
 
 **ReplicaSet**
 
@@ -50,13 +51,14 @@ flowchart TB
 
 - Pod 的 IP 會一直變，Service 給它們一個**固定的名字和 IP**，再把流量分給後面的 Pod。
 
-- 叢集裡的程式直接用 Service 名稱就連得到，跟 compose 用服務名稱互連的概念一樣。
-
-| Service 類型 | 誰連得到 | 用在哪 |
-|---|---|---|
-| ClusterIP（預設） | 只有叢集裡面 | 後端、資料庫 |
-| NodePort | 每台節點開一個埠（30000～32767） | 練習、測試 |
-| LoadBalancer | 雲端幫你開一個負載平衡器 | 在 EKS、GKE 上對外服務 |
+> [!note]- 點開看細節
+> - 叢集裡的程式直接用 Service 名稱就連得到，跟 compose 用服務名稱互連的概念一樣。
+>
+> | Service 類型 | 誰連得到 | 用在哪 |
+> |---|---|---|
+> | ClusterIP（預設） | 只有叢集裡面 | 後端、資料庫 |
+> | NodePort | 每台節點開一個埠（30000～32767） | 練習、測試 |
+> | LoadBalancer | 雲端幫你開一個負載平衡器 | 在 EKS、GKE 上對外服務 |
 
 **Ingress**
 
@@ -77,13 +79,14 @@ flowchart TB
 
 - 把叢集切成好幾個區域，例如 `dev`、`prod`，名稱不會互相撞到，權限也可以分開設。
 
-**儲存：PersistentVolume 和 PersistentVolumeClaim**
-
-- Pod 刪掉，裡面的檔案就不見，跟容器一樣（[[容器 2-2 重建容器與掛載主機資料夾]] 遇過）。
-
-- **PV（PersistentVolume）**：一塊真正的儲存空間，例如雲端硬碟。
-
-- **PVC（PersistentVolumeClaim）**：Pod 用來「申請」儲存空間的單子，寫要多大，Kubernetes 幫你找合適的 PV。
+> [!note]- 點開看細節
+> **儲存：PersistentVolume 和 PersistentVolumeClaim**
+>
+> - Pod 刪掉，裡面的檔案就不見，跟容器一樣（[[容器 2-2 重建容器與掛載主機資料夾]] 遇過）。
+>
+> - **PV（PersistentVolume）**：一塊真正的儲存空間，例如雲端硬碟。
+>
+> - **PVC（PersistentVolumeClaim）**：Pod 用來「申請」儲存空間的單子，寫要多大，Kubernetes 幫你找合適的 PV。
 
 **其他會看到的**
 
@@ -94,51 +97,52 @@ flowchart TB
 | Job / CronJob | 跑一次就結束的工作，CronJob 是定時跑，例如每天半夜備份 |
 
 ## 三、YAML 範例：一個 nginx 網站
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: web
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: web
-  template:
-    metadata:
-      labels:
-        app: web
-    spec:
-      containers:
-        - name: nginx
-          image: nginx:alpine
-          ports:
-            - containerPort: 80
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: web
-spec:
-  selector:
-    app: web
-  ports:
-    - port: 80
-      targetPort: 80
-```
+> [!note]- 點開看細節
+> ```yaml
+> apiVersion: apps/v1
+> kind: Deployment
+> metadata:
+>   name: web
+> spec:
+>   replicas: 3
+>   selector:
+>     matchLabels:
+>       app: web
+>   template:
+>     metadata:
+>       labels:
+>         app: web
+>     spec:
+>       containers:
+>         - name: nginx
+>           image: nginx:alpine
+>           ports:
+>             - containerPort: 80
+> ---
+> apiVersion: v1
+> kind: Service
+> metadata:
+>   name: web
+> spec:
+>   selector:
+>     app: web
+>   ports:
+>     - port: 80
+>       targetPort: 80
+> ```
 
 - `apiVersion`、`kind`：這是哪一種物件。
 
-- `metadata.name`：物件的名字。
-
-- `replicas: 3`：要 3 個 Pod。
-
-- `selector` 和 `labels`：用標籤配對。Deployment 靠 `app: web` 認得自己的 Pod，Service 也靠同一個標籤找到要送流量給誰。**標籤寫不一樣，Service 就找不到 Pod**，這是新手最常錯的地方。
-
-- `---`：一個檔案裡放好幾個物件，用三條線隔開。
-
-- Service 的 `port` 是 Service 自己的埠，`targetPort` 是 Pod 裡容器的埠。
+> [!note]- 點開看細節
+> - `metadata.name`：物件的名字。
+>
+> - `replicas: 3`：要 3 個 Pod。
+>
+> - `selector` 和 `labels`：用標籤配對。Deployment 靠 `app: web` 認得自己的 Pod，Service 也靠同一個標籤找到要送流量給誰。**標籤寫不一樣，Service 就找不到 Pod**，這是新手最常錯的地方。
+>
+> - `---`：一個檔案裡放好幾個物件，用三條線隔開。
+>
+> - Service 的 `port` 是 Service 自己的埠，`targetPort` 是 Pod 裡容器的埠。
 
 ## 四、常用 kubectl 指令
 
@@ -157,8 +161,9 @@ spec:
 | 從自己電腦連進叢集測試 | `kubectl port-forward svc/web 8080:80` |
 | 指定 Namespace | 指令後面加 `-n 名稱` |
 
-> [!tip] 跟 Docker 指令對照
-> `docker ps` → `kubectl get pods`；`docker logs` → `kubectl logs`；`docker exec -it` → `kubectl exec -it`。大部分都是換個開頭。
+> [!note]- 點開看細節
+> > [!tip] 跟 Docker 指令對照
+> > `docker ps` → `kubectl get pods`；`docker logs` → `kubectl logs`；`docker exec -it` → `kubectl exec -it`。大部分都是換個開頭。
 
 ## 五、常見的 Pod 狀態
 

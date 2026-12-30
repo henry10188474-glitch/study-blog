@@ -29,19 +29,20 @@ draft: false
 
 點左邊的 Dockerfile，只有 5 行：
 
-```dockerfile
-FROM nginx:stable-alpine
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY site/ /usr/share/nginx/html/
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
-```
-
-- `FROM`：用 nginx 的 alpine 版當底，比較小。
-
-- 兩行 `COPY`：把 nginx 設定檔和 site 裡的網頁複製進去。
-
-- `EXPOSE 80`：容器裡的網站開在 80 埠。
+> [!note]- 點開看細節
+> ```dockerfile
+> FROM nginx:stable-alpine
+> COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+> COPY site/ /usr/share/nginx/html/
+> EXPOSE 80
+> CMD ["nginx", "-g", "daemon off;"]
+> ```
+>
+> - `FROM`：用 nginx 的 alpine 版當底，比較小。
+>
+> - 兩行 `COPY`：把 nginx 設定檔和 site 裡的網頁複製進去。
+>
+> - `EXPOSE 80`：容器裡的網站開在 80 埠。
 
 ![[附件/實作/aws-ch3/02-dockerfile.jpg]]
 *圖 2　Dockerfile*
@@ -50,11 +51,12 @@ CMD ["nginx", "-g", "daemon off;"]
 
 依序點 site → data → courses.json。裡面有 AWS 和 GCP 兩門課，每門課有：
 
-- `sessions`：開課梯次、時間、上課方式。
-
-- `reviews`：學員評價。
-
-- `photos`：課堂照片的路徑，例如 `photos/aws-saa/class-01.jpg`。這兩張照片之後會放到 S3。
+> [!note]- 點開看細節
+> - `sessions`：開課梯次、時間、上課方式。
+>
+> - `reviews`：學員評價。
+>
+> - `photos`：課堂照片的路徑，例如 `photos/aws-saa/class-01.jpg`。這兩張照片之後會放到 S3。
 
 ![[附件/實作/aws-ch3/03-courses.json.jpg]]
 *圖 3　courses.json，紅框是梯次和評價*
@@ -72,18 +74,20 @@ git log
 ![[附件/實作/aws-ch3/04-git-log.jpg]]
 *圖 4　git log，最新一筆在 main 上*
 
-> [!tip] 這裡有個伏筆
-> 第二筆提交的說明有寫到：長的 list-buckets 那行指令被貼上時斷成 `--outp` 和 `ut text`，照片同步就失敗了。後來我在 [[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]] 真的遇到一模一樣的問題。
+> [!note]- 點開看細節
+> > [!tip] 這裡有個伏筆
+> > 第二筆提交的說明有寫到：長的 list-buckets 那行指令被貼上時斷成 `--outp` 和 `ut text`，照片同步就失敗了。後來我在 [[AWS 第 6 章 用 EC2 把課程網站跑起來，排除連不上和照片不見]] 真的遇到一模一樣的問題。
 
 ## 五、建置映像檔
 
 在專案根目錄執行：
 
-```bash
-docker build -t coures-site .
-```
-
-最後的 `.` 是「用目前這個資料夾」的意思。畫面會跑過載入 Dockerfile、下載 nginx、複製設定和網頁這幾步。
+> [!note]- 點開看細節
+> ```bash
+> docker build -t coures-site .
+> ```
+>
+> 最後的 `.` 是「用目前這個資料夾」的意思。畫面會跑過載入 Dockerfile、下載 nginx、複製設定和網頁這幾步。
 
 ![[附件/實作/aws-ch3/05-docker-build.jpg]]
 *圖 5　docker build*

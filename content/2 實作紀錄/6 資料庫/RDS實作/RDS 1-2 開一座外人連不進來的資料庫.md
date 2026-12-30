@@ -99,9 +99,9 @@ flowchart TB
 *圖 12　取消啟用儲存自動擴展*
 
 ## 六、放進外面連不到的地方（動作 6）
-
-> [!bug] VPC 預設選錯
-> 圖 13 是還沒改之前的畫面，VPC 預設選到之前 AWS 實作的 `course-site-vpc`，要改成 `cxcxc-rds-vpc`。**資料庫建好之後 VPC 就不能改了**，選錯只能砍掉重建。
+> [!note]- 點開看細節
+> > [!bug] VPC 預設選錯
+> > 圖 13 是還沒改之前的畫面，VPC 預設選到之前 AWS 實作的 `course-site-vpc`，要改成 `cxcxc-rds-vpc`。**資料庫建好之後 VPC 就不能改了**，選錯只能砍掉重建。
 
 ![[附件/實作/rds/1-2-13.jpg]]
 *圖 13　還沒改之前的 VPC；公開存取選「否」*
@@ -147,14 +147,15 @@ flowchart TB
 
 連進 `cxcxc-app-host`：
 
-```bash
-getent hosts 端點
-pg_isready -h 端點 -p 5432
-```
-
-- `getent hosts`：查端點對應到哪個 IP，得到 `10.20.11.103`，是自己 VPC 裡的私有 IP。
-
-- `pg_isready`：只問資料庫「準備好了嗎」，不用帳號密碼。回 `accepting connections` 就是連得到。
+> [!note]- 點開看細節
+> ```bash
+> getent hosts 端點
+> pg_isready -h 端點 -p 5432
+> ```
+>
+> - `getent hosts`：查端點對應到哪個 IP，得到 `10.20.11.103`，是自己 VPC 裡的私有 IP。
+>
+> - `pg_isready`：只問資料庫「準備好了嗎」，不用帳號密碼。回 `accepting connections` 就是連得到。
 
 ![[附件/實作/rds/1-2-20.jpg]]
 *圖 20　從主機測試，連得到*

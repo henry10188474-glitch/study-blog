@@ -20,23 +20,24 @@ draft: false
 
 範本 `v1_s3_vpc.yaml` 分成三塊：
 
-- **Parameters（參數）**：`ProjectName`，預設是 `course-site`，用來當資源名稱的開頭和標籤
-
-- **Resources（資源）**：要建的 10 個東西，S3 桶子、VPC、Internet Gateway、兩個子網路、路由表和路由、安全群組
-
-- **Outputs（輸出）**：建好之後要顯示的 4 個值
-
-範本裡最常出現兩個寫法：
-
-```yaml
-BucketName: !Sub "${ProjectName}-photos-${AWS::AccountId}"
-```
-→ `!Sub` 是把 `${ }` 裡的東西換成實際的值，桶子名稱會變成 `course-site-photos-帳號ID`，因為 S3 名稱全世界不能重複，加上帳號 ID 就不會撞名
-
-```yaml
-VpcId: !Ref AppVPC
-```
-→ `!Ref` 是拿另一個資源的 ID，子網路要知道自己屬於哪個 VPC，就用這個把它們接起來
+> [!note]- 點開看細節
+> - **Parameters（參數）**：`ProjectName`，預設是 `course-site`，用來當資源名稱的開頭和標籤
+>
+> - **Resources（資源）**：要建的 10 個東西，S3 桶子、VPC、Internet Gateway、兩個子網路、路由表和路由、安全群組
+>
+> - **Outputs（輸出）**：建好之後要顯示的 4 個值
+>
+> 範本裡最常出現兩個寫法：
+>
+> ```yaml
+> BucketName: !Sub "${ProjectName}-photos-${AWS::AccountId}"
+> ```
+> → `!Sub` 是把 `${ }` 裡的東西換成實際的值，桶子名稱會變成 `course-site-photos-帳號ID`，因為 S3 名稱全世界不能重複，加上帳號 ID 就不會撞名
+>
+> ```yaml
+> VpcId: !Ref AppVPC
+> ```
+> → `!Ref` 是拿另一個資源的 ID，子網路要知道自己屬於哪個 VPC，就用這個把它們接起來
 
 ## 二、進入 CloudFormation，建立堆疊
 

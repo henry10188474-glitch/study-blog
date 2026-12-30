@@ -35,49 +35,50 @@ draft: false
 
 GitHub 只會去 `.github/workflows/` 這個資料夾找流程檔，放錯地方就不會動。
 
-```powershell
-mkdir -p .github/workflows
-```
-
-→ 建立 .github 底下的 workflows 資料夾。-p 是連上一層一起建，已經有的話也不會報錯（講義 PowerShell 版是 mkdir .github\workflows）。
-
-```powershell
-notepad .github/workflows/deploy.yml
-```
-
-→ 用記事本開一個新檔，把剛剛複製的範例貼進去。
-
-貼上之後要改三個地方：
-
-| 位置 | 官方範例寫 | 改成 |
-|---|---|---|
-| `on: push: branches:` | `- v5` | `- main` |
-| Install Quartz plugins | `npx quartz plugin install` | `node quartz/bootstrap-cli.mjs plugin install` |
-| Build Quartz | `npx quartz build` | `node quartz/bootstrap-cli.mjs build` |
-
-```powershell
-on:
-  push:
-    branches:
-      - main
-```
-
-→ 只要有東西 push 到 main，流程就開工。範例寫 v5 是 Quartz 作者自己的分支名稱，我的主線叫 main，不改的話永遠不會觸發（圖 2）。
-
-```powershell
-run: node quartz/bootstrap-cli.mjs plugin install
-```
-
-→ 安裝 Quartz 的外掛。
-
-```powershell
-run: node quartz/bootstrap-cli.mjs build
-```
-
-→ 把 content 裡的筆記建置成網頁，放進 public 資料夾（圖 3）。
-
-> [!note] 為什麼不用 npx quartz
-> 在 Windows 存檔時，quartz 這個啟動檔會失去「可以執行」的標記，第一次推剛好會過，之後 Actions 就會紅叉，紀錄寫 `quartz: Permission denied`。直接用 node 跑同一個檔，就不需要那個標記。
+> [!note]- 點開看細節
+> ```powershell
+> mkdir -p .github/workflows
+> ```
+>
+> → 建立 .github 底下的 workflows 資料夾。-p 是連上一層一起建，已經有的話也不會報錯（講義 PowerShell 版是 mkdir .github\workflows）。
+>
+> ```powershell
+> notepad .github/workflows/deploy.yml
+> ```
+>
+> → 用記事本開一個新檔，把剛剛複製的範例貼進去。
+>
+> 貼上之後要改三個地方：
+>
+> | 位置 | 官方範例寫 | 改成 |
+> |---|---|---|
+> | `on: push: branches:` | `- v5` | `- main` |
+> | Install Quartz plugins | `npx quartz plugin install` | `node quartz/bootstrap-cli.mjs plugin install` |
+> | Build Quartz | `npx quartz build` | `node quartz/bootstrap-cli.mjs build` |
+>
+> ```powershell
+> on:
+>   push:
+>     branches:
+>       - main
+> ```
+>
+> → 只要有東西 push 到 main，流程就開工。範例寫 v5 是 Quartz 作者自己的分支名稱，我的主線叫 main，不改的話永遠不會觸發（圖 2）。
+>
+> ```powershell
+> run: node quartz/bootstrap-cli.mjs plugin install
+> ```
+>
+> → 安裝 Quartz 的外掛。
+>
+> ```powershell
+> run: node quartz/bootstrap-cli.mjs build
+> ```
+>
+> → 把 content 裡的筆記建置成網頁，放進 public 資料夾（圖 3）。
+>
+> > [!note] 為什麼不用 npx quartz
+> > 在 Windows 存檔時，quartz 這個啟動檔會失去「可以執行」的標記，第一次推剛好會過，之後 Actions 就會紅叉，紀錄寫 `quartz: Permission denied`。直接用 node 跑同一個檔，就不需要那個標記。
 
 ![[附件/實作/3-1/s37_branch_r.png]]
 *圖 2　我的 deploy.yml：第 7～8 行分支改成 main*
@@ -93,25 +94,27 @@ git add .github/workflows/deploy.yml
 
 → 只把流程檔放進存檔清單。一件事一筆，以後想撤回自動部署，也不會連文章一起撤掉。
 
-```powershell
-git commit -m "加上自動部署"
-```
-
-→ 存成一筆紀錄。
-
-```powershell
-git log --oneline
-```
-
-→ 確認最上面多了「加上自動部署」這一筆。
+> [!note]- 點開看細節
+> ```powershell
+> git commit -m "加上自動部署"
+> ```
+>
+> → 存成一筆紀錄。
+>
+> ```powershell
+> git log --oneline
+> ```
+>
+> → 確認最上面多了「加上自動部署」這一筆。
 
 ## 四、開啟 GitHub Pages（動作 39）
 
 流程檔會把網站做出來，但 GitHub 還不知道網站要由流程檔來發布，要自己去設定：
 
-1. GitHub 儲存庫頁 → 上面的 **Settings**。
-2. 左邊選 **Pages**。
-3. Build and deployment 的 **Source** 選 **GitHub Actions**，下面的卡片都不用按（圖 4）。
+> [!note]- 點開看細節
+> 1. GitHub 儲存庫頁 → 上面的 **Settings**。
+> 2. 左邊選 **Pages**。
+> 3. Build and deployment 的 **Source** 選 **GitHub Actions**，下面的卡片都不用按（圖 4）。
 
 ![[附件/實作/3-1/s39_pages_r.png]]
 *圖 4　Settings → Pages：Source 選 GitHub Actions，上面顯示網站網址*
@@ -124,12 +127,13 @@ git push
 
 → 這次推上去的紀錄裡有流程檔，GitHub 一收到 push 到 main，就照著流程檔開工。
 
-```
-To https://github.com/henry10188474-glitch/study-blog
-   dfc5df5..a0a628b  main -> main
-```
-
-→ 看到 main -> main 就是推上去了（這是我推三站筆記那次的畫面）。
+> [!note]- 點開看細節
+> ```
+> To https://github.com/henry10188474-glitch/study-blog
+>    dfc5df5..a0a628b  main -> main
+> ```
+>
+> → 看到 main -> main 就是推上去了（這是我推三站筆記那次的畫面）。
 
 ## 六、看網站在雲端被做出來（動作 41）
 
@@ -138,8 +142,9 @@ To https://github.com/henry10188474-glitch/study-blog
 ![[附件/實作/3-1/s41_run_r.png]]
 *圖 5　Actions 的執行紀錄：左邊和中間紅框是每一站，全部綠勾代表成功*
 
-> [!note] 我的流程是三站
-> 講義 3-1 只有 build、deploy 兩站。我的流程檔已經先加了 4-1 才會教的 test 站，所以是 build → test → deploy 三站。
+> [!note]- 點開看細節
+> > [!note] 我的流程是三站
+> > 講義 3-1 只有 build、deploy 兩站。我的流程檔已經先加了 4-1 才會教的 test 站，所以是 build → test → deploy 三站。
 
 ## 七、打開網站驗收（動作 42）
 
@@ -148,8 +153,9 @@ To https://github.com/henry10188474-glitch/study-blog
 ![[附件/實作/3-1/s42_home_r.png]]
 *圖 6　部落格首頁：紅框是已經發布的文章*
 
-> [!note] 我踩過的坑
-> 網址一定要帶 `/study-blog/`。一開始 `quartz.config.yaml` 沒設 `baseUrl`，點文章全部 404，要寫成 `baseUrl: henry10188474-glitch.github.io/study-blog` 才正常。
+> [!note]- 點開看細節
+> > [!note] 我踩過的坑
+> > 網址一定要帶 `/study-blog/`。一開始 `quartz.config.yaml` 沒設 `baseUrl`，點文章全部 404，要寫成 `baseUrl: henry10188474-glitch.github.io/study-blog` 才正常。
 
 ## 八、打開流程檔，看有哪幾站（動作 43）
 
@@ -159,13 +165,14 @@ notepad .github/workflows/deploy.yml
 
 → 只看不改，關掉時選「不要儲存」。
 
-| 站 | 什麼時候跑 | 做什麼 |
-|---|---|---|
-| build | 一收到 push 就跑 | npm ci 裝套件 → 裝外掛 → 建置網頁 → 打包成 artifact |
-| test | build 成功才跑（needs: build） | 檢查首頁和每篇文章的網頁都有產生 |
-| deploy | test 成功才跑（needs: test） | 把打包好的網頁放上 GitHub Pages |
-
-出事的時候，先看是哪一站紅叉，就知道去哪裡找原因：build 紅叉是網頁做不出來，deploy 紅叉是放不上 Pages。
+> [!note]- 點開看細節
+> | 站 | 什麼時候跑 | 做什麼 |
+> |---|---|---|
+> | build | 一收到 push 就跑 | npm ci 裝套件 → 裝外掛 → 建置網頁 → 打包成 artifact |
+> | test | build 成功才跑（needs: build） | 檢查首頁和每篇文章的網頁都有產生 |
+> | deploy | test 成功才跑（needs: test） | 把打包好的網頁放上 GitHub Pages |
+>
+> 出事的時候，先看是哪一站紅叉，就知道去哪裡找原因：build 紅叉是網頁做不出來，deploy 紅叉是放不上 Pages。
 
 ## 本節重點
 

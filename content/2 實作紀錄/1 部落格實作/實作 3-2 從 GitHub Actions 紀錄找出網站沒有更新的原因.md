@@ -39,17 +39,18 @@ git add content/文章/三站筆記.md
 
 → 只把這篇放進存檔清單。
 
-```powershell
-git commit -m "新增:三站筆記"
-```
-
-→ 存一筆紀錄。
-
-```powershell
-git push
-```
-
-→ 推到 GitHub，推完 GitHub 就會自己開始跑流程（圖 2）。
+> [!note]- 點開看細節
+> ```powershell
+> git commit -m "新增:三站筆記"
+> ```
+>
+> → 存一筆紀錄。
+>
+> ```powershell
+> git push
+> ```
+>
+> → 推到 GitHub，推完 GitHub 就會自己開始跑流程（圖 2）。
 
 ![[附件/實作/3-2/45-推送後的commit紀錄.jpg]]
 *圖 2　存檔列表裡的「新增:三站筆記」，旁邊綠勾 3/3 是三站都過了*
@@ -95,18 +96,19 @@ date: 2026-12-16
 
 Git 不會檢查文章內容，壞掉的文章一樣存得進去、推得上去。
 
-```powershell
-git add .\content\文章\練習壞掉.md
-```
-
-→ 會跳出 LF will be replaced by CRLF，是換行符號的提醒，不是錯誤。
-
-```powershell
-git commit -m "練習:壞掉的標題"
-git push
-```
-
-→ 推完去 GitHub，存檔列表這一筆旁邊變成紅叉 0/3（圖 6）。
+> [!note]- 點開看細節
+> ```powershell
+> git add .\content\文章\練習壞掉.md
+> ```
+>
+> → 會跳出 LF will be replaced by CRLF，是換行符號的提醒，不是錯誤。
+>
+> ```powershell
+> git commit -m "練習:壞掉的標題"
+> git push
+> ```
+>
+> → 推完去 GitHub，存檔列表這一筆旁邊變成紅叉 0/3（圖 6）。
 
 ![[附件/實作/3-2/49-推送後存檔列表出現紅叉.jpg]]
 *圖 6　倉庫的存檔列表，「練習:壞掉的標題」這筆是紅叉*
@@ -122,17 +124,18 @@ git push
 
 點 build → 展開紅叉的 Build Quartz。最下面那行 `Error: Process completed with exit code 1` 只是說這一步失敗了，真正的原因要往上看（圖 8）：
 
-```powershell
-Failed to process markdown `content/文章/練習壞掉.md`: Invalid frontmatter: deficient indentation (5:1)
-```
-
-→ 練習壞掉.md 的 frontmatter 有問題。
-
-```powershell
-3 | title: "壞掉的標題
-```
-
-→ 第 3 行的引號沒有關起來，Quartz 一直讀到第 5 行才發現不對，所以錯誤寫 (5:1)。
+> [!note]- 點開看細節
+> ```powershell
+> Failed to process markdown `content/文章/練習壞掉.md`: Invalid frontmatter: deficient indentation (5:1)
+> ```
+>
+> → 練習壞掉.md 的 frontmatter 有問題。
+>
+> ```powershell
+> 3 | title: "壞掉的標題
+> ```
+>
+> → 第 3 行的引號沒有關起來，Quartz 一直讀到第 5 行才發現不對，所以錯誤寫 (5:1)。
 
 ![[附件/實作/3-2/51-從紀錄找出錯誤.jpg]]
 *圖 8　錯誤訊息寫出是哪個檔案、哪一行*
@@ -145,17 +148,18 @@ notepad .\content\文章\練習壞掉.md
 
 → 把第 3 行補上結尾引號，變成 title: "壞掉的標題"（圖 9）。
 
-```powershell
-git commit -am "修好引號"
-```
-
-→ -a 會把所有改過的檔案一起存，不用先 add。但也會把其他不小心改到的檔案一起存進去，要注意。
-
-```powershell
-git push
-```
-
-→ 推完回 Actions 看，這次三站全綠（圖 10）。
+> [!note]- 點開看細節
+> ```powershell
+> git commit -am "修好引號"
+> ```
+>
+> → -a 會把所有改過的檔案一起存，不用先 add。但也會把其他不小心改到的檔案一起存進去，要注意。
+>
+> ```powershell
+> git push
+> ```
+>
+> → 推完回 Actions 看，這次三站全綠（圖 10）。
 
 ![[附件/實作/3-2/52a-補上結尾引號.jpg]]
 *圖 9　title 補上結尾引號*

@@ -71,11 +71,12 @@ git commit -m "新增：關於我"
 
 → 中括號裡寫的是 update-about，代表這筆只存在這條 branch 上（圖 3）。
 
-```powershell
-git log --oneline --graph --all -3
-```
-
-→ HEAD 和 update-about 在新的那一筆，main 和 origin/main 還留在上一筆（圖 4）。
+> [!note]- 點開看細節
+> ```powershell
+> git log --oneline --graph --all -3
+> ```
+>
+> → HEAD 和 update-about 在新的那一筆，main 和 origin/main 還留在上一筆（圖 4）。
 
 ![[附件/實作/5-1/63-在branch上存一筆.png]]
 *圖 3　commit 存在 update-about 上*
@@ -148,16 +149,17 @@ PR 頁面顯示 No conflicts with base branch，可以直接合併（圖 12）�
 > [!warning]
 > **要注意的地方：**按下 Merge pull request 之後，確認畫面寫著 `This commit will be authored by （自己的 Gmail）`，在網頁上合併會把私人信箱寫進公開的紀錄。所以這次按 Cancel，改用指令合併，作者用的是 GitHub 的 noreply 信箱（圖 13）。推上去之後 GitHub 一樣會把 PR 標成 Merged（圖 14）。想在網頁直接合併的話，可以先到 GitHub 的 Settings → Emails 打開「Keep my email addresses private」。
 
-```powershell
-git switch main
-git merge --no-ff update-about -m "Merge pull request #1 from henry10188474-glitch/update-about"
-```
-
-→ --no-ff 是一定要留下一筆「合併」紀錄，跟網頁按 Merge 的效果一樣。
-
-```powershell
-git push origin main
-```
+> [!note]- 點開看細節
+> ```powershell
+> git switch main
+> git merge --no-ff update-about -m "Merge pull request #1 from henry10188474-glitch/update-about"
+> ```
+>
+> → --no-ff 是一定要留下一筆「合併」紀錄，跟網頁按 Merge 的效果一樣。
+>
+> ```powershell
+> git push origin main
+> ```
 
 ![[附件/實作/5-1/69b-合併PR.png]]
 *圖 13　用指令合併並推上 main*
@@ -193,17 +195,18 @@ git branch -d update-about
 
 → 刪掉電腦上的 update-about。-d 只會刪已經合併過的 branch，比較安全。
 
-```powershell
-git fetch --prune
-```
-
-→ 請 Git 把 GitHub 上已經刪掉的 branch 紀錄也清掉。
-
-```powershell
-git log --oneline --graph -5
-```
-
-→ 可以看到線從 e2b15cd 分出去，在 7437dbe 合回來（圖 18）。
+> [!note]- 點開看細節
+> ```powershell
+> git fetch --prune
+> ```
+>
+> → 請 Git 把 GitHub 上已經刪掉的 branch 紀錄也清掉。
+>
+> ```powershell
+> git log --oneline --graph -5
+> ```
+>
+> → 可以看到線從 e2b15cd 分出去，在 7437dbe 合回來（圖 18）。
 
 ![[附件/實作/5-1/71-刪掉用完的branch.png]]
 *圖 18　branch 刪掉了，但分出去又合回來的紀錄還留在 main 裡*

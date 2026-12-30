@@ -18,24 +18,26 @@ draft: false
 
 **Kubernetes**（常寫成 **K8s**，K 和 s 中間有 8 個字母）是一個**容器編排（Container Orchestration）** 系統，原本是 Google 開發，現在由 CNCF 維護。
 
-用一句話分：
-
-- **Docker / Docker Compose**：在**一台**主機上開容器。
-
-- **Kubernetes**：在**一群**主機（叢集，Cluster）上管理容器，決定放哪台、壞了重開、不夠就加。
+> [!note]- 點開看細節
+> 用一句話分：
+>
+> - **Docker / Docker Compose**：在**一台**主機上開容器。
+>
+> - **Kubernetes**：在**一群**主機（叢集，Cluster）上管理容器，決定放哪台、壞了重開、不夠就加。
 
 ## 二、為什麼需要它
 
 只用 Docker 的話，這些事都要自己來：
 
-| 狀況 | 只用 Docker | 用 Kubernetes |
-|---|---|---|
-| 容器掛了 | 要有人發現、手動重開 | 自動重開（自我修復） |
-| 整台主機掛了 | 上面的容器全部不見 | 自動搬到其他主機 |
-| 流量變大 | 手動多開幾個 | 改一個數字，或設定自動擴展 |
-| 更新版本 | 停舊的、開新的，中間會斷線 | 滾動更新，一個一個換，不停機 |
-| 新版有問題 | 手動換回來 | 一行指令回到上一版 |
-| 容器之間要互相找 | 記 IP 或用 compose 的服務名稱 | Service 給一個固定名字，自動分流 |
+> [!note]- 點開看細節
+> | 狀況 | 只用 Docker | 用 Kubernetes |
+> |---|---|---|
+> | 容器掛了 | 要有人發現、手動重開 | 自動重開（自我修復） |
+> | 整台主機掛了 | 上面的容器全部不見 | 自動搬到其他主機 |
+> | 流量變大 | 手動多開幾個 | 改一個數字，或設定自動擴展 |
+> | 更新版本 | 停舊的、開新的，中間會斷線 | 滾動更新，一個一個換，不停機 |
+> | 新版有問題 | 手動換回來 | 一行指令回到上一版 |
+> | 容器之間要互相找 | 記 IP 或用 compose 的服務名稱 | Service 給一個固定名字，自動分流 |
 
 ## 三、最核心的觀念：期望狀態（Desired State）
 
@@ -84,26 +86,27 @@ flowchart TB
   API --> KL
 ```
 
-**控制平面（Control Plane）**：大腦，負責做決定。
-
-- **kube-apiserver**：所有操作都要經過它，`kubectl` 也是在跟它講話。
-
-- **etcd**：一個鍵值資料庫，存整個叢集現在的狀態和設定。它壞了整個叢集就失憶，所以一定要備份。
-
-- **kube-scheduler**：新的 Pod 要放哪一台節點，看哪台還有空間。
-
-- **kube-controller-manager**：跑各種控制器，就是上面說的調和迴圈。
-
-**工作節點（Worker Node）**：手腳，真的跑容器的機器。
-
-- **kubelet**：每台節點上的管家，接到 apiserver 的指示就開容器，並回報狀態。
-
-- **kube-proxy**：設定網路規則，讓流量能送到對的 Pod。
-
-- **容器執行環境（Container Runtime）**：真的負責開容器的程式，現在常見的是 containerd。
-
-> [!note] Kubernetes 還吃 Docker 的映像檔嗎？
-> 吃。新版 Kubernetes 不再直接用 Docker 引擎開容器，改用 containerd 這類執行環境，但用 Docker 建出來的映像檔格式是共通的標準，一樣可以用。
+> [!note]- 點開看細節
+> **控制平面（Control Plane）**：大腦，負責做決定。
+>
+> - **kube-apiserver**：所有操作都要經過它，`kubectl` 也是在跟它講話。
+>
+> - **etcd**：一個鍵值資料庫，存整個叢集現在的狀態和設定。它壞了整個叢集就失憶，所以一定要備份。
+>
+> - **kube-scheduler**：新的 Pod 要放哪一台節點，看哪台還有空間。
+>
+> - **kube-controller-manager**：跑各種控制器，就是上面說的調和迴圈。
+>
+> **工作節點（Worker Node）**：手腳，真的跑容器的機器。
+>
+> - **kubelet**：每台節點上的管家，接到 apiserver 的指示就開容器，並回報狀態。
+>
+> - **kube-proxy**：設定網路規則，讓流量能送到對的 Pod。
+>
+> - **容器執行環境（Container Runtime）**：真的負責開容器的程式，現在常見的是 containerd。
+>
+> > [!note] Kubernetes 還吃 Docker 的映像檔嗎？
+> > 吃。新版 Kubernetes 不再直接用 Docker 引擎開容器，改用 containerd 這類執行環境，但用 Docker 建出來的映像檔格式是共通的標準，一樣可以用。
 
 ### 動畫：開 Pod 和自我修復
 

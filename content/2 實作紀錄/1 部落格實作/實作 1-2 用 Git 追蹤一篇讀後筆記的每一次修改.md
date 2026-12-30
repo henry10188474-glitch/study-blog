@@ -32,26 +32,27 @@ draft: false
 | 19 | `content/文章/` | 自己寫的讀後筆記〈SAA和ACE差在哪〉 | **會**，這篇要放上網站 |
 | 20 | `wiki/` | 概念卡「AWS SAA」、「Google Cloud ACE」 | 不會，被 .gitignore 擋住 |
 
-原文是別人的作品，不能出現在網站上；自己的心得才可以公開。我的 raw 裡現在放的是網路概論的講義 PPT，wiki 裡是 VLAN、AWS 這些概念卡，用法一樣。
-
-讀後筆記的 frontmatter：
-
-```powershell
----
-title: SAA 和 ACE 差在哪：我的讀後筆記
-date: 2026-12-16
-tags: [證照, AWS, GoogleCloud]
-draft: false
----
-```
-
-→ 冒號是半形，冒號後面空一格；日期用半形數字。我的部落格要多一行 draft: false 才會上網站。
-
-```powershell
-延伸閱讀：[[P01-1 一篇文章怎麼變成學習部落格]]
-```
-
-→ 雙中括號是 Obsidian 的連結寫法，Quartz 也看得懂，會變成可以點的連結。
+> [!note]- 點開看細節
+> 原文是別人的作品，不能出現在網站上；自己的心得才可以公開。我的 raw 裡現在放的是網路概論的講義 PPT，wiki 裡是 VLAN、AWS 這些概念卡，用法一樣。
+>
+> 讀後筆記的 frontmatter：
+>
+> ```powershell
+> ---
+> title: SAA 和 ACE 差在哪：我的讀後筆記
+> date: 2026-12-16
+> tags: [證照, AWS, GoogleCloud]
+> draft: false
+> ---
+> ```
+>
+> → 冒號是半形，冒號後面空一格；日期用半形數字。我的部落格要多一行 draft: false 才會上網站。
+>
+> ```powershell
+> 延伸閱讀：[[P01-1 一篇文章怎麼變成學習部落格]]
+> ```
+>
+> → 雙中括號是 Obsidian 的連結寫法，Quartz 也看得懂，會變成可以點的連結。
 
 ## 二、存之前先看 Git 看到了什麼，只存讀後筆記（動作 21～22）
 
@@ -84,33 +85,34 @@ git commit -m "新增：SAA 和 ACE 差在哪"
 
 把標籤「證照」改成「雲端證照」，改完要確定只動到標籤，沒有手滑改到別的地方。
 
-```powershell
-git diff
-```
-
-→ 比對「現在的檔案」和「上一次存的版本」差在哪。
-
-```
--tags: [證照, AWS, GoogleCloud]
-+tags: [雲端證照, AWS, GoogleCloud]
-```
-
-→ （範例）前面是 - 的是舊的、+ 的是新的。只有這兩行，代表只改了標籤。畫面最下面出現 (END) 或冒號時，按 q 離開。
-
-```powershell
-git commit -am "修正標籤：雲端證照"
-```
-
-→ -a 是把「已經在追蹤的檔案」改過的部分直接放進存檔清單，-m 寫說明，等於 add + commit 一次做完。新檔案不會被 -a 加進去。
-
-```powershell
-git log --oneline
-```
-
-→ 會看到「新增」和「修正標籤」是兩筆，以後想退回標籤，也不會連文章一起退掉。
-
-> [!note] 我要注意的
-> -a 會把所有改過的已追蹤檔案都帶進去。我的 `.obsidian/app.json` 常常被 Obsidian 自動改到，用 -am 之前要先 git status 看一下，不想帶的就改用 git add 指定檔名。
+> [!note]- 點開看細節
+> ```powershell
+> git diff
+> ```
+>
+> → 比對「現在的檔案」和「上一次存的版本」差在哪。
+>
+> ```
+> -tags: [證照, AWS, GoogleCloud]
+> +tags: [雲端證照, AWS, GoogleCloud]
+> ```
+>
+> → （範例）前面是 - 的是舊的、+ 的是新的。只有這兩行，代表只改了標籤。畫面最下面出現 (END) 或冒號時，按 q 離開。
+>
+> ```powershell
+> git commit -am "修正標籤：雲端證照"
+> ```
+>
+> → -a 是把「已經在追蹤的檔案」改過的部分直接放進存檔清單，-m 寫說明，等於 add + commit 一次做完。新檔案不會被 -a 加進去。
+>
+> ```powershell
+> git log --oneline
+> ```
+>
+> → 會看到「新增」和「修正標籤」是兩筆，以後想退回標籤，也不會連文章一起退掉。
+>
+> > [!note] 我要注意的
+> > -a 會把所有改過的已追蹤檔案都帶進去。我的 `.obsidian/app.json` 常常被 Obsidian 自動改到，用 -am 之前要先 git status 看一下，不想帶的就改用 git add 指定檔名。
 
 ## 四、故意存一筆錯的，撤回前先確認錯在哪（動作 25～26）
 
@@ -120,29 +122,30 @@ notepad "content/文章/SAA和ACE差在哪.md"
 
 → 在文章最後加一行「測試用，等一下拿掉」，存檔關掉。
 
-```powershell
-git commit -am "測試：加一行"
-```
-
-→ 故意存成一筆錯的。
-
-```powershell
-git log --oneline -3
-```
-
-→ 只看最新 3 筆，最上面就是錯的那一筆。
-
-```powershell
-git show HEAD
-```
-
-→ 看最新那一筆到底改了什麼，前面有 + 的就是這一筆加的。HEAD 是「我現在所在的那一筆」。
-
-```powershell
-tail -n 3 "content/文章/SAA和ACE差在哪.md"
-```
-
-→ 看文章最後 3 行，確認「測試用」真的在（PowerShell 是 Get-Content ... -Tail 3 -Encoding UTF8）。
+> [!note]- 點開看細節
+> ```powershell
+> git commit -am "測試：加一行"
+> ```
+>
+> → 故意存成一筆錯的。
+>
+> ```powershell
+> git log --oneline -3
+> ```
+>
+> → 只看最新 3 筆，最上面就是錯的那一筆。
+>
+> ```powershell
+> git show HEAD
+> ```
+>
+> → 看最新那一筆到底改了什麼，前面有 + 的就是這一筆加的。HEAD 是「我現在所在的那一筆」。
+>
+> ```powershell
+> tail -n 3 "content/文章/SAA和ACE差在哪.md"
+> ```
+>
+> → 看文章最後 3 行，確認「測試用」真的在（PowerShell 是 Get-Content ... -Tail 3 -Encoding UTF8）。
 
 ## 五、撤回錯的那一筆，確認舊紀錄還在（動作 27～28）
 
@@ -152,31 +155,32 @@ git revert HEAD --no-edit
 
 → 新增一筆紀錄，內容剛好把上一筆做的事反過來。--no-edit 是直接用預設的說明，不會跳出編輯器。
 
-```powershell
-tail -n 3 "content/文章/SAA和ACE差在哪.md"
-```
-
-→ 「測試用」那行不見了。
-
-```powershell
-git log --oneline -3
-```
-
-→ 錯的那一筆和撤回的那一筆都在：
-
-```
-e4f5a6b Revert "測試：加一行"
-c3d4e5f 測試：加一行
-a1b2c3d 修正標籤：雲端證照
-```
-
-→ （範例，版本號每個人不同）撤回不是刪除，做錯過的事也查得到。
-
-```powershell
-git show HEAD
-```
-
-→ 看撤回那一筆做了什麼：這次前面是 - 的那行就是被拿掉的「測試用」。
+> [!note]- 點開看細節
+> ```powershell
+> tail -n 3 "content/文章/SAA和ACE差在哪.md"
+> ```
+>
+> → 「測試用」那行不見了。
+>
+> ```powershell
+> git log --oneline -3
+> ```
+>
+> → 錯的那一筆和撤回的那一筆都在：
+>
+> ```
+> e4f5a6b Revert "測試：加一行"
+> c3d4e5f 測試：加一行
+> a1b2c3d 修正標籤：雲端證照
+> ```
+>
+> → （範例，版本號每個人不同）撤回不是刪除，做錯過的事也查得到。
+>
+> ```powershell
+> git show HEAD
+> ```
+>
+> → 看撤回那一筆做了什麼：這次前面是 - 的那行就是被拿掉的「測試用」。
 
 ### revert 和 reset 差在哪
 
@@ -186,8 +190,9 @@ git show HEAD
 | 舊紀錄 | 還在，查得到 | 不見了 |
 | 什麼時候用 | 已經 push 過的，一定用 revert | 只能用在還沒 push 的 |
 
-> [!note] 我用過的
-> 我曾經不小心把作業 PDF commit 進去，還好還沒 push，就用 `git reset HEAD~2` 退回兩筆再重做。如果已經推上 GitHub，就不能 reset，要用 revert，因為別人可能已經拉過那一筆了。
+> [!note]- 點開看細節
+> > [!note] 我用過的
+> > 我曾經不小心把作業 PDF commit 進去，還好還沒 push，就用 `git reset HEAD~2` 退回兩筆再重做。如果已經推上 GitHub，就不能 reset，要用 revert，因為別人可能已經拉過那一筆了。
 
 ## 本節重點
 

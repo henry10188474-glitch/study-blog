@@ -17,13 +17,14 @@ draft: false
 
 照片在 S3 是私有的，EC2 要有權限才能拿。做法是給 EC2 一個角色，不是把金鑰放到機器上。
 
-1. 到 IAM 的「角色」，按建立角色。
-
-2. 可信實體選「AWS 服務」，服務和使用案例都選 EC2。
-
-3. 權限選 AWS 受管的 `AmazonS3ReadOnlyAccess`，只能讀、不能改。
-
-4. 角色名字取 `course-site-role`，確認信任政策是允許 EC2 來扮演這個角色。
+> [!note]- 點開看細節
+> 1. 到 IAM 的「角色」，按建立角色。
+>
+> 2. 可信實體選「AWS 服務」，服務和使用案例都選 EC2。
+>
+> 3. 權限選 AWS 受管的 `AmazonS3ReadOnlyAccess`，只能讀、不能改。
+>
+> 4. 角色名字取 `course-site-role`，確認信任政策是允許 EC2 來扮演這個角色。
 
 ![[附件/實作/aws-ch6/01-iam角色清單.jpg]]
 *圖 1　IAM 角色清單，按建立角色*
@@ -44,11 +45,12 @@ draft: false
 
 1. AMI 選 Amazon Linux 2023（x86），類型選 t3.micro。
 
-2. 網路選 course-site-vpc，子網路我選到了 **private1**。
-
-3. 進階詳細資訊的 IAM 執行個體設定檔選 `course-site-role`。
-
-4. User Data 貼上講義的啟動腳本：裝 Docker 和 Git、下載課程網站、從 S3 同步照片。
+> [!note]- 點開看細節
+> 2. 網路選 course-site-vpc，子網路我選到了 **private1**。
+>
+> 3. 進階詳細資訊的 IAM 執行個體設定檔選 `course-site-role`。
+>
+> 4. User Data 貼上講義的啟動腳本：裝 Docker 和 Git、下載課程網站、從 S3 同步照片。
 
 ![[附件/實作/aws-ch6/06-第一次ami與類型.jpg]]
 *圖 6　Amazon Linux 2023、t3.micro*
@@ -70,10 +72,11 @@ draft: false
 ![[附件/實作/aws-ch6/11-還在private1.jpg]]
 *圖 11　摘要顯示在 private1*
 
-> [!failure] 為什麼選到 private1 就連不到
-> 就算「自動分配公有 IP」有開，private1 的路由表只有 `10.0.0.0/16 → local`，沒有往網際網路閘道的路（[[AWS 第 5 章 核對網站要用的 VPC 和安全群組]] 第五節）。封包回不去，瀏覽器就連不上。
-
-所以我把這台終止掉，重開一台。
+> [!note]- 點開看細節
+> > [!failure] 為什麼選到 private1 就連不到
+> > 就算「自動分配公有 IP」有開，private1 的路由表只有 `10.0.0.0/16 → local`，沒有往網際網路閘道的路（[[AWS 第 5 章 核對網站要用的 VPC 和安全群組]] 第五節）。封包回不去，瀏覽器就連不上。
+>
+> 所以我把這台終止掉，重開一台。
 
 ![[附件/實作/aws-ch6/12-舊主機終止.jpg]]
 *圖 12　舊的那台已終止*
@@ -82,13 +85,14 @@ draft: false
 
 1. 名稱和標籤：`Name = course-site-web`、`Project = course-site`。
 
-2. 一樣是 Amazon Linux 2023（x86）和 t3.micro。
-
-3. 子網路改選 **public1**，自動分配公有 IP 啟用，安全群組選現有的 `course-site-web`。
-
-4. IAM 設定檔一樣選 `course-site-role`。
-
-5. User Data 貼一樣的啟動腳本。
+> [!note]- 點開看細節
+> 2. 一樣是 Amazon Linux 2023（x86）和 t3.micro。
+>
+> 3. 子網路改選 **public1**，自動分配公有 IP 啟用，安全群組選現有的 `course-site-web`。
+>
+> 4. IAM 設定檔一樣選 `course-site-role`。
+>
+> 5. User Data 貼一樣的啟動腳本。
 
 ![[附件/實作/aws-ch6/13-名稱與標籤.jpg]]
 *圖 13　Name 和 Project 標籤*
@@ -120,45 +124,47 @@ draft: false
 ![[附件/實作/aws-ch6/20-連線逾時.jpg]]
 *圖 20　連線逾時*
 
-我照這個順序查：
-
-1. **機器在哪個子網路**：已經是 public1，有公有 IPv4。如果還是逾時，下一步就是看公有子網路的路由表，和安全群組有沒有開 HTTP 80。這次安全群組沒有改。
-
-2. **網站本身有沒有起來**：看 EC2 的系統日誌，Git 和 Docker 有裝好、網站映像檔有建好、容器是用 80:80 啟動的。
-
-3. **網址打對**：改用明確的 `http://` 加公有 IP 和頁面路徑，頁面就出來了。
-
-```text
-http://<EC2 公有 IPv4>/aws-saa.html
-```
-
-> [!note] 老實說
-> 從這些紀錄沒辦法確定那次逾時是哪一個原因造成的。我能確定的是：改用 `http://` 加完整路徑之後，頁面就打得開了。
+> [!note]- 點開看細節
+> 我照這個順序查：
+>
+> 1. **機器在哪個子網路**：已經是 public1，有公有 IPv4。如果還是逾時，下一步就是看公有子網路的路由表，和安全群組有沒有開 HTTP 80。這次安全群組沒有改。
+>
+> 2. **網站本身有沒有起來**：看 EC2 的系統日誌，Git 和 Docker 有裝好、網站映像檔有建好、容器是用 80:80 啟動的。
+>
+> 3. **網址打對**：改用明確的 `http://` 加公有 IP 和頁面路徑，頁面就出來了。
+>
+> ```text
+> http://<EC2 公有 IPv4>/aws-saa.html
+> ```
+>
+> > [!note] 老實說
+> > 從這些紀錄沒辦法確定那次逾時是哪一個原因造成的。我能確定的是：改用 `http://` 加完整路徑之後，頁面就打得開了。
 
 ## 五、排查二：網站開了，照片沒出來
 
 課程頁有了，可是「課堂照片」那邊是破圖。回去看系統日誌，有兩個錯誤：
 
-- AWS CLI 說 `--output` 這個參數少了值。
-
-- `ut: command not found`。
-
-用 EC2 Instance Connect 連進去，打開 `/usr/local/bin/sync-photos.sh`，發現 `--output text` 被拆成兩行：第一行最後是 `--outp`，下一行才是 `ut text`。是我從 PDF 複製貼上的時候被斷行了，跟 [[AWS 第 3 章 在 Codespaces 檢查工程師交來的課程網站]] 的 git log 寫的是同一個問題。
-
-修正的步驟：
-
-1. 先備份原本的腳本。
-
-2. 把 `--outp` 和 `ut text` 接回同一行。
-
-3. 用 `bash -n` 檢查語法，沒有錯才換上去。
-
-4. 重新跑一次同步，再確認兩張照片都在：
-
-```bash
-sudo /usr/local/bin/sync-photos.sh
-ls -lh /srv/course-site-photos/aws-saa/class-{01,02}.jpg
-```
+> [!note]- 點開看細節
+> - AWS CLI 說 `--output` 這個參數少了值。
+>
+> - `ut: command not found`。
+>
+> 用 EC2 Instance Connect 連進去，打開 `/usr/local/bin/sync-photos.sh`，發現 `--output text` 被拆成兩行：第一行最後是 `--outp`，下一行才是 `ut text`。是我從 PDF 複製貼上的時候被斷行了，跟 [[AWS 第 3 章 在 Codespaces 檢查工程師交來的課程網站]] 的 git log 寫的是同一個問題。
+>
+> 修正的步驟：
+>
+> 1. 先備份原本的腳本。
+>
+> 2. 把 `--outp` 和 `ut text` 接回同一行。
+>
+> 3. 用 `bash -n` 檢查語法，沒有錯才換上去。
+>
+> 4. 重新跑一次同步，再確認兩張照片都在：
+>
+> ```bash
+> sudo /usr/local/bin/sync-photos.sh
+> ls -lh /srv/course-site-photos/aws-saa/class-{01,02}.jpg
+> ```
 
 ## 六、驗證通過
 

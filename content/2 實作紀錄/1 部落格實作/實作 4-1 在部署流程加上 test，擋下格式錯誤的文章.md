@@ -29,15 +29,16 @@ draft: false
 
 等一下的規則是每篇都要有 date，首頁原本只有 title，不先補的話連首頁都會被擋。
 
-```powershell
-notepad .\content\index.md
-```
-
-→ 在 title 下面加一行 date: 2026-12-16。
-
-```powershell
-git commit -am "首頁補上date"
-```
+> [!note]- 點開看細節
+> ```powershell
+> notepad .\content\index.md
+> ```
+>
+> → 在 title 下面加一行 date: 2026-12-16。
+>
+> ```powershell
+> git commit -am "首頁補上date"
+> ```
 
 > [!warning]
 > **我卡住的地方：**第一次我打成 `date:2016-12-16`，冒號後面少一個空格，年份也打錯。推上去之後 build 直接紅叉，錯誤是 `expected ':' after a mapping key`。frontmatter 的冒號後面一定要空一格，改成 `date: 2026-12-16` 才過（圖 1）。
@@ -53,34 +54,35 @@ notepad .github\workflows\deploy.yml
 
 → 找到 test 站裡的 - uses: actions/checkout@v7，在下一行加上這段，空格要對齊：
 
-```
-      - name: 每篇都要有 title 和 date
-        run: |
-          find content -name '*.md' | while read -r f; do
-            grep -q '^title:' "$f" || { echo "::error::缺 title：$f"; exit 1; }
-            grep -q '^date:' "$f" || { echo "::error::缺 date：$f"; exit 1; }
-          done
-```
-
-逐行翻譯：
-
-```powershell
-find content -name '*.md' | while read -r f; do
-```
-
-→ 找出 content 裡所有 .md 檔，一個一個拿出來檢查，檔名放在 f。
-
-```powershell
-grep -q '^title:' "$f" || { echo "::error::缺 title：$f"; exit 1; }
-```
-
-→ 找這個檔案有沒有用 title: 開頭的一行；沒有的話印出錯誤，並且讓這一站失敗。
-
-```powershell
-grep -q '^date:' "$f" || { echo "::error::缺 date：$f"; exit 1; }
-```
-
-→ 一樣的方法檢查 date。
+> [!note]- 點開看細節
+> ```
+>       - name: 每篇都要有 title 和 date
+>         run: |
+>           find content -name '*.md' | while read -r f; do
+>             grep -q '^title:' "$f" || { echo "::error::缺 title：$f"; exit 1; }
+>             grep -q '^date:' "$f" || { echo "::error::缺 date：$f"; exit 1; }
+>           done
+> ```
+>
+> 逐行翻譯：
+>
+> ```powershell
+> find content -name '*.md' | while read -r f; do
+> ```
+>
+> → 找出 content 裡所有 .md 檔，一個一個拿出來檢查，檔名放在 f。
+>
+> ```powershell
+> grep -q '^title:' "$f" || { echo "::error::缺 title：$f"; exit 1; }
+> ```
+>
+> → 找這個檔案有沒有用 title: 開頭的一行；沒有的話印出錯誤，並且讓這一站失敗。
+>
+> ```powershell
+> grep -q '^date:' "$f" || { echo "::error::缺 date：$f"; exit 1; }
+> ```
+>
+> → 一樣的方法檢查 date。
 
 ## 三、推送前先看差異（動作 56）
 
@@ -105,8 +107,9 @@ git push
 
 → 推完去 Actions 看，build、test、deploy 三站依序變綠（圖 3）。
 
-> [!note] push 被拒絕的時候
-> 如果出現 `rejected (fetch first)`，是因為 GitHub 上有我電腦沒有的紀錄。先 `git pull --rebase` 再 push。以後開始改東西之前，先 `git pull` 一次比較保險。
+> [!note]- 點開看細節
+> > [!note] push 被拒絕的時候
+> > 如果出現 `rejected (fetch first)`，是因為 GitHub 上有我電腦沒有的紀錄。先 `git pull --rebase` 再 push。以後開始改東西之前，先 `git pull` 一次比較保險。
 
 ![[附件/實作/4-1/57-推送後三站依序變綠.jpg]]
 *圖 3　加上檢查之後，現有的文章都有 title 和 date，三站全綠*
@@ -119,18 +122,19 @@ notepad .\content\練習沒標題.md
 
 → frontmatter 只寫 date，故意不寫 title（圖 4）。
 
-```
----
-date: 2026-12-16
----
-
-這篇沒有標題。
-```
-```powershell
-git add .\content\練習沒標題.md
-git commit -m "練習：沒有標題"
-git push
-```
+> [!note]- 點開看細節
+> ```
+> ---
+> date: 2026-12-16
+> ---
+>
+> 這篇沒有標題。
+> ```
+> ```powershell
+> git add .\content\練習沒標題.md
+> git commit -m "練習：沒有標題"
+> git push
+> ```
 
 > [!warning]
 > **又被 Obsidian 弄壞：**這篇一開始我在 Obsidian 裡寫，`---` 又變成 `\---`。改 frontmatter 一定要用記事本。
@@ -166,18 +170,19 @@ git push
 ![[附件/實作/4-1/60b-補上標題後三站全綠.jpg]]
 *圖 7　補上標題後，Status 是 Success，三站都過了*
 
-```powershell
-git rm .\content\練習沒標題.md
-```
-
-→ 練習結束，刪掉檔案，同時把「刪除」放進存檔清單。
-
-```powershell
-git commit -m "刪除練習文章"
-git push
-```
-
-→ 一樣三站全綠，練習文章從網站上消失（圖 8）。
+> [!note]- 點開看細節
+> ```powershell
+> git rm .\content\練習沒標題.md
+> ```
+>
+> → 練習結束，刪掉檔案，同時把「刪除」放進存檔清單。
+>
+> ```powershell
+> git commit -m "刪除練習文章"
+> git push
+> ```
+>
+> → 一樣三站全綠，練習文章從網站上消失（圖 8）。
 
 ![[附件/實作/4-1/60c-刪掉練習文章.jpg]]
 *圖 8　「刪除練習文章」通過 3/3，練習沒標題.md 顯示 This file was deleted*
