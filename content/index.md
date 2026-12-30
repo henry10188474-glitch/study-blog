@@ -39,8 +39,8 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 | [[容器實作/index\|容器實作]] | Docker | 11 |
 | [[監控實作/index\|監控實作]] | Prometheus | 7 |
 | [[AWS實作/index\|AWS 實作]] | AWS 上雲 | 11 |
-| [[CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源 | 3 |
-| [[資料庫/index\|資料庫（SQL 和 RDS）]] | 白板觀念、PostgreSQL 實作、RDS 實作和兩者差異 | 10 |
+| [[CloudFormation實作/index\|CloudFormation 實作]] | 用範本建 AWS 資源 | 4 |
+| [[資料庫/index\|資料庫（SQL 和 RDS）]] | 白板觀念、PostgreSQL 實作、RDS 實作和兩者差異 | 11 |
 | [[資安實作/index\|資安實作]] | Trivy 上線前資安檢查 | 2 |
 | [[暖身賽/index\|暖身賽]] | Luanti 伺服器維運 | 2 |
 
@@ -187,6 +187,7 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 用範本建 AWS 資源（IaC），照 CloudFormation 講義的單元做。分類：[[tags/實作|實作]]
 
+- [[CloudFormation 的五種用途]]：建立、變更、稽核、復原、自動化五類，附流程圖，每一類連到做過的實作
 - [[CloudFormation 單元一 第一次部署，用一份範本建出 S3 和 VPC]]：上傳範本一次建出 S3 和整套 VPC，檢查 4 筆輸出，用 Template studio 看 10 項資源
 - [[CloudFormation 單元二 用變更集開版本控制，再用漂移偵測抓出手動修改]]：用變更集預覽並幫 S3 開版本控制，手動暫停後用漂移偵測抓出 MODIFIED，改回來恢復 IN_SYNC
 - [[CloudFormation 單元三 用變更集加上 IAM 角色和 EC2]]：用變更集加上 IAM 角色、Instance Profile 和 EC2，確認原本的 S3、VPC 不受影響，打開網頁驗證
@@ -211,8 +212,9 @@ description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，
 
 **③ AWS 代管：RDS 實作**（把課程評論的資料庫搬上 Amazon RDS。分類：[[tags/雲端/RDS|雲端/RDS]]）
 
-- [[RDS 實作總覽，還沒做完的部分先看功能和流程]]：還沒做完，先用一張流程圖說明七個步驟：建環境、建 RDS、搬資料、管權限、找慢查詢、救回資料、清理
-- [[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]：下載範本、確認在雪梨區，用 CloudFormation 建立放資料庫的網路和連線用的主機（動作 1～4，後面做完再補）
+- [[RDS 實作總覽，還沒做完的部分先看功能和流程]]：做到 1-2，先用一張流程圖說明七個步驟：建環境、建 RDS、搬資料、管權限、找慢查詢、救回資料、清理
+- [[RDS 1-1 用 CloudFormation 備好放資料庫的雲端環境]]：下載範本、確認在雪梨區，用 CloudFormation 建好放資料庫的網路和連線主機，再用 Session Manager 連進主機確認工具
+- [[RDS 1-2 開一座外人連不進來的資料庫]]：安全群組只放行主機、子網路群組放兩個私有子網路，開 RDS PostgreSQL 18.7；主機連得到、CloudShell 連不到
 
 ### 🛡️ 資安實作
 
