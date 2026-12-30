@@ -63,17 +63,16 @@ flowchart LR
 > - **root user**：資料庫的管理員帳號
 > - **volume**：Docker 用來存資料的地方，容器刪掉重建，資料還在
 
-### 流程步驟解說
-
-1. **從 GitHub 開 Codespace**：在 Codespace 裡跑容器，用連接埠轉送從瀏覽器打開。
-
-2. **docker-compose.yml 寫好兩個服務**：PostgreSQL 資料庫和管理介面 pgAdmin。
-
-3. **docker compose up**：開容器的時候，會讀 .env 裡的管理員帳號和密碼，設定到資料庫裡。
-
-4. **資料存在 volume**：資料庫的資料放在 volume，容器砍掉重開也不會不見。
-
-5. **使用者連進資料庫**：要帶著帳號密碼才進得去。
+> [!abstract]- 流程步驟解說（點開看每一步）
+> 1. **從 GitHub 開 Codespace**：在 Codespace 裡跑容器，用連接埠轉送從瀏覽器打開。
+>
+> 2. **docker-compose.yml 寫好兩個服務**：PostgreSQL 資料庫和管理介面 pgAdmin。
+>
+> 3. **docker compose up**：開容器的時候，會讀 .env 裡的管理員帳號和密碼，設定到資料庫裡。
+>
+> 4. **資料存在 volume**：資料庫的資料放在 volume，容器砍掉重開也不會不見。
+>
+> 5. **使用者連進資料庫**：要帶著帳號密碼才進得去。
 
 ### 容易搞混的地方
 
@@ -114,15 +113,14 @@ flowchart LR
 > - **depends_on**：compose 的設定，讓某個服務等另一個服務先啟動
 > - **Database／schema／table**：資料庫裡的三層，像是「一棟大樓／一個樓層／一個房間」
 
-### 流程步驟解說
-
-1. **先搭建資料庫（伺服器端）**：就是 01 用 compose 開起來的 PostgreSQL。
-
-2. **再連線（客戶端）**：打開 pgAdmin，填入資料庫的位址、5432 和帳號密碼連進去。
-
-3. **depends_on**：pgAdmin 要連資料庫，所以在 compose 裡設定它等資料庫先開。
-
-4. **看資料庫裡的層次**：一個 PostgreSQL 可以有好幾個 Database，Database 裡有 schema，schema 裡才是 table。
+> [!abstract]- 流程步驟解說（點開看每一步）
+> 1. **先搭建資料庫（伺服器端）**：就是 01 用 compose 開起來的 PostgreSQL。
+>
+> 2. **再連線（客戶端）**：打開 pgAdmin，填入資料庫的位址、5432 和帳號密碼連進去。
+>
+> 3. **depends_on**：pgAdmin 要連資料庫，所以在 compose 裡設定它等資料庫先開。
+>
+> 4. **看資料庫裡的層次**：一個 PostgreSQL 可以有好幾個 Database，Database 裡有 schema，schema 裡才是 table。
 
 ### 容易搞混的地方
 
@@ -177,19 +175,18 @@ flowchart TB
 > - **交易（Transaction）**：把幾個動作綁成一組，要嘛全部成功，要嘛全部取消
 > - **BEGIN／COMMIT／ROLLBACK**：開始交易／確認寫入／取消並回到開始前
 
-### 流程步驟解說
-
-1. **建表（CREATE TABLE）**：先有一張表，才能放資料。
-
-2. **插入資料（INSERT）**：把一筆一筆資料放進表裡。
-
-3. **查詢資料（SELECT）**：把資料讀出來，可以加條件只看想要的。
-
-4. **更新資料（UPDATE）**：修改已經存在的資料。
-
-5. **刪除資料（DELETE）**：把資料刪掉。
-
-6. **交易**：刪除這種很危險的動作，先下 `BEGIN` 再刪。確認沒問題就 `COMMIT`；發現刪錯了就 `ROLLBACK`，全部回到 BEGIN 之前的樣子。
+> [!abstract]- 流程步驟解說（點開看每一步）
+> 1. **建表（CREATE TABLE）**：先有一張表，才能放資料。
+>
+> 2. **插入資料（INSERT）**：把一筆一筆資料放進表裡。
+>
+> 3. **查詢資料（SELECT）**：把資料讀出來，可以加條件只看想要的。
+>
+> 4. **更新資料（UPDATE）**：修改已經存在的資料。
+>
+> 5. **刪除資料（DELETE）**：把資料刪掉。
+>
+> 6. **交易**：刪除這種很危險的動作，先下 `BEGIN` 再刪。確認沒問題就 `COMMIT`；發現刪錯了就 `ROLLBACK`，全部回到 BEGIN 之前的樣子。
 
 ### 容易搞混的地方
 

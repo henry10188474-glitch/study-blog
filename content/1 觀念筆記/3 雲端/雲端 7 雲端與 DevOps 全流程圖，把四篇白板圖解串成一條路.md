@@ -150,23 +150,22 @@ flowchart TB
 > - **CRUD**：對資料最基本的四個動作：新增、查詢、修改、刪除
 > - **交易**：把幾個動作綁成一組，確認才 COMMIT，出錯就 ROLLBACK
 
-### 流程步驟解說
-
-1. **① 寫程式**：團隊裡每個人帶著自己的 Agent 分工，每件工作開一張 Issue 追蹤進度。在自己電腦改檔案，`git add`、`git commit` 存成版本，再 `git push` 推上 GitHub，開分支發 PR，審查過才合併進 main。
-
-2. **② 自動化建置**：合併進 main 會觸發 GitHub Actions。先跑自動測試，沒過就停下來，不會上線；過了才建置映像檔、推到 Docker Hub，或把部落格轉成網頁。
-
-3. **③ 部署上線**：有三條路。部落格走路線 A 發布到 GitHub Pages；容器可以走路線 B，主機自己拉映像檔來跑；也可以走路線 C，用 OIDC 借 IAM Role，再用 SSM 叫 EC2 更新。
-
-4. **④ 網路**：使用者的請求從 Internet Gateway 進來，查路由表、過 NACL 和 Security Group，才到 EC2。私有子網路的機器要連外走 NAT Gateway，連 S3 走 VPC Endpoint。
-
-5. **⑤ 主機和儲存**：一台 EC2 由 AMI、EBS、ENI、Key pair 組成，開機用 User Data 自動安裝，用 IAM Role 拿權限；Elastic IP 讓 IP 固定。S3 在 VPC 外面，用來放檔案。
-
-6. **⑥ 監控和稽核**：EC2 把指標和 Log 送到 CloudWatch，超過門檻就響警報，透過 SNS 寄信。CloudTrail 記錄誰在幾點改了什麼，AWS Config 記錄資源設定的變化，預算和 Tag 管錢。
-
-7. **⑦ IaC**：上面這些 AWS 資源可以寫成 CloudFormation 範本，一次建成一個堆疊。有人直接在主控台改，就會漂移；正確的改法是改範本、建變更集，確認之後才套用。DevSecOps 則是在上線前用 Trivy 掃描成品，把映像檔、專案資料夾和 Dockerfile 都檢查過，有修補方法的嚴重問題先修好。
-
-8. **⑧ 資料庫**：用 docker-compose.yml 開 PostgreSQL，密碼放 .env、資料放 volume，再用 pgAdmin 透過 5432 連進去。用 SQL 建表，對資料做新增、查詢、修改、刪除，刪除這種危險動作先 BEGIN，確認才 COMMIT，出錯就 ROLLBACK。搬上雲端改用 RDS 時，SQL 一樣寫，機器、備份、高可用交給 AWS，權限和索引還是自己顧。
+> [!abstract]- 流程步驟解說（點開看每一步）
+> 1. **① 寫程式**：團隊裡每個人帶著自己的 Agent 分工，每件工作開一張 Issue 追蹤進度。在自己電腦改檔案，`git add`、`git commit` 存成版本，再 `git push` 推上 GitHub，開分支發 PR，審查過才合併進 main。
+>
+> 2. **② 自動化建置**：合併進 main 會觸發 GitHub Actions。先跑自動測試，沒過就停下來，不會上線；過了才建置映像檔、推到 Docker Hub，或把部落格轉成網頁。
+>
+> 3. **③ 部署上線**：有三條路。部落格走路線 A 發布到 GitHub Pages；容器可以走路線 B，主機自己拉映像檔來跑；也可以走路線 C，用 OIDC 借 IAM Role，再用 SSM 叫 EC2 更新。
+>
+> 4. **④ 網路**：使用者的請求從 Internet Gateway 進來，查路由表、過 NACL 和 Security Group，才到 EC2。私有子網路的機器要連外走 NAT Gateway，連 S3 走 VPC Endpoint。
+>
+> 5. **⑤ 主機和儲存**：一台 EC2 由 AMI、EBS、ENI、Key pair 組成，開機用 User Data 自動安裝，用 IAM Role 拿權限；Elastic IP 讓 IP 固定。S3 在 VPC 外面，用來放檔案。
+>
+> 6. **⑥ 監控和稽核**：EC2 把指標和 Log 送到 CloudWatch，超過門檻就響警報，透過 SNS 寄信。CloudTrail 記錄誰在幾點改了什麼，AWS Config 記錄資源設定的變化，預算和 Tag 管錢。
+>
+> 7. **⑦ IaC**：上面這些 AWS 資源可以寫成 CloudFormation 範本，一次建成一個堆疊。有人直接在主控台改，就會漂移；正確的改法是改範本、建變更集，確認之後才套用。DevSecOps 則是在上線前用 Trivy 掃描成品，把映像檔、專案資料夾和 Dockerfile 都檢查過，有修補方法的嚴重問題先修好。
+>
+> 8. **⑧ 資料庫**：用 docker-compose.yml 開 PostgreSQL，密碼放 .env、資料放 volume，再用 pgAdmin 透過 5432 連進去。用 SQL 建表，對資料做新增、查詢、修改、刪除，刪除這種危險動作先 BEGIN，確認才 COMMIT，出錯就 ROLLBACK。搬上雲端改用 RDS 時，SQL 一樣寫，機器、備份、高可用交給 AWS，權限和索引還是自己顧。
 
 ### 容易搞混的地方
 
