@@ -76,8 +76,7 @@ flowchart LR
 
 每一關給你一張真的會動的指標圖和一段事故描述，你要拉門檻、選比較方式和連續幾次，讓警報在出事時剛好響、平常不亂響。按「重播一天」看你的警報響了幾次。
 
-<iframe src="../../static/animations/cw-game.html" width="100%" height="700" style="border:0;border-radius:8px" loading="lazy" title="警報調校師小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[9 警報調校師|警報調校師]]
 ## 本章重點
 
 - CloudWatch 收指標和 Log，再用警報在出事時通知。

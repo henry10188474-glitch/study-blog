@@ -77,8 +77,7 @@ flowchart TB
 
 💂 封包一個一個從左邊飛向路由器，你要照上面那張 ACL，在撞到路由器之前按「放行」或「擋下」。四關越來越快：標準型、擴充型、規則順序寫錯、主管臨時在最上面插一條規則。答錯的封包會記下來，下次先出。
 
-<iframe src="../../static/animations/acl-game.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="ACL 防線小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[8 ACL 防線|ACL 防線]]
 ## 本章重點
 
 - 從上往下、比到就停、最後隱含全部拒絕

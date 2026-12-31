@@ -98,8 +98,7 @@ flowchart TB
 
 照路由表在拓樸上送封包、判斷最長前綴、翻牌配對 AD、派件前快問快答。
 
-<iframe src="../../static/animations/route-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="封包快遞員小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[6 封包快遞員|封包快遞員]]
 ## 本章重點
 
 - 每一跳都只看目的 IP、重新查一次表；查不到就丟

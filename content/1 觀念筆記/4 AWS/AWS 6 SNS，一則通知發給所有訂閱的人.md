@@ -70,8 +70,7 @@ flowchart LR
 
 左邊是會響的警報，右邊是要收通知的人，中間是主題。你要拉線把它們接起來，按「發生事故」看誰收到信、誰漏掉。漏掉該收的人、或吵到不該收的人都會扣分。
 
-<iframe src="../../static/animations/sns-game.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="通知配線員小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[10 通知配線員|通知配線員]]
 ## 本章重點
 
 - SNS 用主題發通知，誰要收就訂閱主題。

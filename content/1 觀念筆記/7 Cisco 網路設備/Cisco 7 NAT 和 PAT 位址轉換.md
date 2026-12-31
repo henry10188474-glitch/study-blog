@@ -73,8 +73,7 @@ flowchart LR
 
 看轉換表換地址、分三種 NAT、翻牌記私有 IP 範圍、下班前快問快答。
 
-<iframe src="../../static/animations/nat-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="NAT 櫃檯小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[9 NAT 櫃檯|NAT 櫃檯]]
 ## 本章重點
 
 - 私有 IP：10.x、172.16～31.x、192.168.x，出去要換成公有 IP

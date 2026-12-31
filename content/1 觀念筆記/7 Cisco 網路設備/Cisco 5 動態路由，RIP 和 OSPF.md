@@ -101,8 +101,7 @@ flowchart LR
 
 鄰居狀態排順序，接著在拓樸上**點出 cost 最低的路**，再來一條線斷掉要重算，最後分清楚 RIP 和 OSPF、選 Router ID。
 
-<iframe src="../../static/animations/ospf-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="OSPF 導航員小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[7 OSPF 導航員|OSPF 導航員]]
 ## 本章重點
 
 - 距離向量只知道方向和距離；鏈路狀態有整張地圖自己算

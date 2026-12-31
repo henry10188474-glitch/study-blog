@@ -100,8 +100,7 @@ flowchart TB
 
 👷 工地上有一個空的 VPC，你要把 Internet Gateway、NAT Gateway、路由表、Security Group、端點放到對的位置，再按「執行」看封包走不走得通，卡住的地方會亮紅色。四關需求：網站連得到、私有主機出得去、資料庫只給網站連、讀 S3 不走網際網路，每關都有預算。
 
-<iframe src="../../../static/animations/vpc-game.html" width="100%" height="760" style="border:0;border-radius:8px" loading="lazy" title="VPC 工地小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[8 VPC 工地|VPC 工地]]
 ## 本章重點
 
 - 建 VPC 的順序：網段 → 子網路 → IGW（要連接）→ 路由表（要關聯）→ NAT（需要時）→ 安全群組 → 開主機。

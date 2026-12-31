@@ -188,8 +188,7 @@ DNS 的兩種查法：**正解**是網址 → IP，**反解**是 IP → 網址�
 
 🎮 你是遊戲公司的後端工程師：檢查交握流程、把功能拖到 TCP 或 UDP，最後限時面試考題。
 
-<iframe src="../../static/animations/tcp-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="TCP 和 UDP 小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[2 TCP 和 UDP|TCP 和 UDP]]
 ## 本章重點
 
 - IP 是 L3、不保證送到；可靠要靠 L4 的 TCP。

@@ -215,8 +215,7 @@ flowchart TB
 
 拼 SQL、指令配對、快問快答、看錯誤訊息找原因。
 
-<iframe src="../../../static/animations/sql-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="SQL 小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[1 SQL 的 CRUD|SQL 的 CRUD]]
 ---
 
 ## 四、RDS 和自己架資料庫的差異

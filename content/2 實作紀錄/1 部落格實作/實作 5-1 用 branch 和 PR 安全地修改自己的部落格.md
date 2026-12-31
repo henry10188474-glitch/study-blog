@@ -214,8 +214,7 @@ git branch -d update-about
 
 👩‍💻 你是小組部落格的組長：示範一次 PR、翻牌做指令小抄，再幫組員解決各種求救。
 
-<iframe src="../../static/animations/git-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Git 分支和 PR 小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[4 Git 分支和 PR|Git 分支和 PR]]
 ## 本章重點
 
 - 改東西先開 branch，main 和網站完全不受影響，寫壞了也只壞在自己的 branch。

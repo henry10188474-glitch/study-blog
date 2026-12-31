@@ -113,8 +113,7 @@ flowchart LR
 
 你同時顧一座自己架的 PostgreSQL 和一座 RDS：先在拓樸圖上走一次兩邊的連線路線，再分清楚哪些事只有一邊做得到、兩邊的做法怎麼對照，最後回答主管的問題、破解大家對 RDS 的誤會。
 
-<iframe src="../../../static/animations/dbdiff-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="兩座資料庫的管理員小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[2 兩座資料庫的管理員|兩座資料庫的管理員]]
 ## 本章重點
 
 - SQL 是對資料庫下指令的語言，RDS 是 AWS 代管資料庫的服務，兩個不是同一層。

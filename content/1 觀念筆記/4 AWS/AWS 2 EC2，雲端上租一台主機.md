@@ -75,8 +75,7 @@ flowchart LR
 
 病人（網站）一個一個送進來，每個都有症狀。你手上有限的檢查次數，點封包路上的關卡做檢查，找出卡在哪一站再開藥。檢查得越少分數越高。
 
-<iframe src="../../static/animations/ec2-game.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="連不上急診室小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[5 連不上急診室|連不上急診室]]
 ## 本章重點
 
 - EC2 是雲端上的虛擬主機，開一台要選 AMI、機型、子網路、安全群組和 IAM 角色。

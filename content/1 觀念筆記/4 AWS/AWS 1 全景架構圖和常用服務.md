@@ -245,26 +245,22 @@ flowchart LR
 
 線索從模糊到明顯一條一條打開，從 24 個服務裡猜是哪一個，越早猜中分數越高。
 
-<iframe src="../../static/animations/aws-guess.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="AWS 猜猜我是誰小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[1 AWS 猜猜我是誰|AWS 猜猜我是誰]]
 ### 🗺️ AWS 請求的旅程
 
 在 AWS 架構圖上依序點出一個請求經過的服務：使用者看網頁、自動部署、警報通知、自動擴展、私有主機連外、讀 S3 不出 VPC、先拿密碼再連資料庫、用範本建環境。
 
-<iframe src="../../static/animations/aws-journey.html" width="100%" height="720" style="border:0;border-radius:8px" loading="lazy" title="AWS 請求的旅程小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[2 AWS 請求的旅程|AWS 請求的旅程]]
 ### ⚡ AWS 這件事交給誰
 
 需求一個一個跳出來，10 秒內點出負責的服務，連續答對有加分。
 
-<iframe src="../../static/animations/aws-who.html" width="100%" height="560" style="border:0;border-radius:8px" loading="lazy" title="AWS 這件事交給誰小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[3 AWS 這件事交給誰|AWS 這件事交給誰]]
 ### 📐 AWS 架構師接案
 
 幫三位客戶（課程網站、縮圖小工具、容器 API）挑服務，有時候答案是「不需要」，交件後每一格都會說明為什麼。
 
-<iframe src="../../static/animations/aws-architect.html" width="100%" height="900" style="border:0;border-radius:8px" loading="lazy" title="AWS 架構師接案小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[4 AWS 架構師接案|AWS 架構師接案]]
 ## 本章重點
 
 - 運算看 EC2、Lambda，儲存看 S3、EBS，網路看 VPC、Route 53、CloudFront。

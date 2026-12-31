@@ -75,8 +75,7 @@ flowchart LR
 
 每一關有一個工作要交給機器做。你從權限卡片裡挑出要給它的，按「上線測試」看結果：少給了工作會失敗，多給了稽核員會來找你。剛剛好才拿滿分。
 
-<iframe src="../../static/animations/iam-game.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="權限配給員小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[7 權限配給員|權限配給員]]
 ## 本章重點
 
 - IAM 管誰可以對哪個資源做什麼，預設全部拒絕。

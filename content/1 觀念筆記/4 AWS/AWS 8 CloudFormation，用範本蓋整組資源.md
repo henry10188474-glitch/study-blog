@@ -74,8 +74,7 @@ flowchart LR
 
 每一關給你一份範本改了哪幾行，你要在按下「執行」之前預言每個資源會 Add、Modify、Replace 還是 Remove。猜中 Replace 最重要，因為那代表資源會被砍掉重建。最後一關要抓漂移。
 
-<iframe src="../../static/animations/cfnplan-game.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="變更集預言家小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[12 變更集預言家|變更集預言家]]
 ## 本章重點
 
 - CloudFormation 把資源寫成範本，一次建成一個堆疊，刪堆疊整組一起收。

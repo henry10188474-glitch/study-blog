@@ -73,8 +73,7 @@ flowchart LR
 
 畫面是一個模擬的 S3 主控台，主管會一張一張丟工單給你：上傳到對的路徑、開版本控制、把刪錯的檔案救回來、判斷外人開網址會看到什麼。按錯按鈕會扣愛心。
 
-<iframe src="../../static/animations/s3-game.html" width="100%" height="660" style="border:0;border-radius:8px" loading="lazy" title="倉庫管理員小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[6 倉庫管理員|倉庫管理員]]
 ## 本章重點
 
 - S3 用儲存貯體放檔案，名字全世界唯一，檔案用 key（完整路徑）找。

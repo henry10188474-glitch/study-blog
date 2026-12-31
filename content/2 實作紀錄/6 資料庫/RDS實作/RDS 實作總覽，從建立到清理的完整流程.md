@@ -60,8 +60,7 @@ flowchart TB
 
 📟 RDS 值班十分鐘：課程網站開賣，儀表板上的 CPU、連線數、剩餘空間、網頁回應會一直變，狀況一個接一個跳出來（慢查詢、鎖、表被刪、看評論的人暴增……）。點狀況、選對策，有些要兩步才處理得完；選錯扣愛心，花錢的對策會用掉預算，放著不管滿意度會往下掉。
 
-<iframe src="../../../static/animations/rds-game.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="RDS 值班小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[4 RDS 值班十分鐘|RDS 值班十分鐘]]
 ## 本章重點
 
 - **RDS 幫你顧機器，不幫你顧資料**：備份、換機器由 AWS 做，權限、索引、核對資料還是自己的事。

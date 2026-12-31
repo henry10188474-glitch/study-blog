@@ -70,8 +70,7 @@ flowchart TB
 
 新玩法：在拓樸圖上**一站一站點**，把封包送到對的地方。接著設定埠、分配 VTP 角色，最後老闆驗收。
 
-<iframe src="../../static/animations/vlan-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="大樓網管的 VLAN 任務小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[5 大樓網管的 VLAN 任務|大樓網管的 VLAN 任務]]
 ## 本章重點
 
 - 一個 VLAN ＝ 一個廣播網域 ＝ 一個 IP 網段

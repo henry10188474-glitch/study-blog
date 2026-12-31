@@ -48,8 +48,7 @@ draft: false
 
 🚀 你是剛加入 DevOps 團隊的新人：走一遍八段流程、翻牌把工具和工作配對，再站立會議快問快答。
 
-<iframe src="../../../static/animations/cloud-devops-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="雲端與 DevOps 小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[3 雲端與 DevOps 全流程|雲端與 DevOps 全流程]]
 ### 完整流程圖
 
 ```mermaid

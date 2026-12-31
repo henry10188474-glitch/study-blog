@@ -68,8 +68,7 @@ flowchart LR
 
 每個案子給你一段出事描述和一大串 CloudTrail 事件。你只能下幾次篩選（事件名稱、資源、時間），找出造成問題的那一筆，再指認是誰做的。篩選次數用得越少分數越高。
 
-<iframe src="../../static/animations/trail-game.html" width="100%" height="660" style="border:0;border-radius:8px" loading="lazy" title="事件紀錄調查員小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[11 事件紀錄調查員|事件紀錄調查員]]
 ## 本章重點
 
 - CloudTrail 記下每一個 API 動作：誰、何時、從哪、對哪個資源做了什麼。

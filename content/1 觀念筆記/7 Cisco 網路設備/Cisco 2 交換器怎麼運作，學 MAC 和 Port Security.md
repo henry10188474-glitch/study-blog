@@ -83,8 +83,7 @@ flowchart LR
 
 你是一台剛上架的交換器：判斷封包要洪泛還是轉送、翻牌配對設備特色、抓可疑筆電、尖峰時段快問快答。
 
-<iframe src="../../static/animations/switch-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="我是交換器小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[4 我是交換器|我是交換器]]
 ## 本章重點
 
 - 交換器看**來源 MAC 學**、看**目的 MAC 送**

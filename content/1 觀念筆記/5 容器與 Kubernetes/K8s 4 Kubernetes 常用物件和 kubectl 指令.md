@@ -179,8 +179,7 @@ flowchart TB
 
 ☸️ 你是叢集維運新手：追蹤 Pod 怎麼生出來、把元件拖到控制平面或工作節點，再翻牌做物件小抄。
 
-<iframe src="../../static/animations/k8s-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="Kubernetes 小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[6 Kubernetes 物件|Kubernetes 物件]]
 ## 本章重點
 
 - Pod 是最小單位，Deployment 管 Pod 要幾個、怎麼更新，Service 給 Pod 一個固定的入口。

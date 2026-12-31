@@ -116,8 +116,7 @@ IEEE 多管 L1、L2；IETF 用 RFC 文件管 L3 以上的網際網路協定。
 
 🧑‍🔧 你是新進網管，要在下班前整理好七層：疊出七層、把名詞拖進對的層，再 30 秒快問快答。三顆愛心，答錯會扣。
 
-<iframe src="../../static/animations/osi-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="OSI 七層小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[1 OSI 七層|OSI 七層]]
 ## 本章重點
 
 - OSI 把網路通訊分成七層，每一層只管自己的事，出問題時可以一層一層查。

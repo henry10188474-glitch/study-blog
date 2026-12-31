@@ -255,8 +255,7 @@ flowchart LR
 
 狀況卡會一張一張掉下來，在掉到底之前丟進六條分支裡對的那一格。答錯的卡會記在這台瀏覽器，下次先出。
 
-<iframe src="../../../static/animations/rds6-game.html" width="100%" height="560" style="border:0;border-radius:8px" loading="lazy" title="值班分流台小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[3 值班分流台|值班分流台]]
 ## 九、串起來看
 
 先選好**資料庫引擎**把 RDS 搭起來（02），放進私有子網路的 Subnet group，只讓網站連得到（03），帳密交給 Secrets Manager 或改用 IAM 角色（04）。開起來之後，用 CloudWatch 看四種忙法、用 DB Insight 找慢的 SQL（05），慢就加索引、讀太多就做讀寫分離（06），再靠備份週期留快照和 Point In Time，出事時還原成新的一座再做域名切換（07）。

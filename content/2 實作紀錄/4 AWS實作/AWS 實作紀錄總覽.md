@@ -76,12 +76,10 @@ flowchart LR
 
 **🕵️ AWS 除錯偵探**：每個案件附上症狀和證據（警示紀錄、系統日誌、CloudTrail 事件），點出關鍵的那一行。像是警報設成「大於 1」永遠不響、EC2 開在私有子網路、User Data 被斷行、誰刪了 80 埠、記憶體指標放在哪、VPC 為什麼刪不掉。
 
-<iframe src="../../static/animations/aws-detective-game.html" width="100%" height="720" style="border:0;border-radius:8px" loading="lazy" title="AWS 除錯偵探小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[14 AWS 除錯偵探|AWS 除錯偵探]]
 **📟 AWS 值班十分鐘**：課程網站上線後的值班，儀表板上有 CPU、金絲雀成功率、錯誤次數和本月花費，狀況一個接一個跳出來（金絲雀逾時、CPU 警報、警報沒響、照片破圖、記憶體看不到、一堆 404、預算警示），先點狀況再選對策，有些要兩步。
 
-<iframe src="../../static/animations/aws-oncall-game.html" width="100%" height="680" style="border:0;border-radius:8px" loading="lazy" title="AWS 值班小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[15 AWS 值班十分鐘|AWS 值班十分鐘]]
 > [!tip] 想照章節看用到哪些服務
 > [[AWS 1 全景架構圖和常用服務|AWS 全景架構圖]]最上面按「🧭 照課程看 → AWS 實作 第 1～10 章」，一章一章亮出用到的服務。
 

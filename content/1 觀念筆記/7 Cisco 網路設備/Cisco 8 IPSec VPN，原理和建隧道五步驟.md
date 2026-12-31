@@ -131,8 +131,7 @@ flowchart LR
 
 排出五步驟和第一階段的流程、分第一和第二階段、翻牌配對術語、分辨駭客的假消息。
 
-<iframe src="../../static/animations/ipsec-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="機密專線特派員小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[10 機密專線特派員|機密專線特派員]]
 ## 本章重點
 
 - VPN 是在公共網路上建一條加密的通道；Site-to-Site 是據點對據點，Remote Access 是員工連回公司。

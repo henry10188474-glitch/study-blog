@@ -102,8 +102,7 @@ flowchart TB
 
 🧱 你接手了前同事的 AWS 環境：用變更集安全地改設定、限時檢查交接筆記，再抓出被手動改過的地方。
 
-<iframe src="../../static/animations/cfn-game.html" width="100%" height="460" style="border:0;border-radius:8px" loading="lazy" title="CloudFormation 小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[13 CloudFormation 五種用途|CloudFormation 五種用途]]
 ## 本章重點
 
 - CloudFormation 的用途可以分成建立、變更、稽核、復原、自動化五類。

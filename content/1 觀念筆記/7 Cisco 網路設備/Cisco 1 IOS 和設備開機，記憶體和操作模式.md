@@ -76,8 +76,7 @@ flowchart LR
 
 開機、記憶體、提示字元、快問快答四個任務，有 3 顆愛心。
 
-<iframe src="../../static/animations/cisco-ios-game.html" width="100%" height="520" style="border:0;border-radius:8px" loading="lazy" title="Cisco 機房實習生小遊戲"></iframe>
-
+> [!example] 🎮 到小遊戲區玩：[[3 Cisco 機房實習生|Cisco 機房實習生]]
 ## 本章重點
 
 - ROM 開機、Flash 放 IOS、NVRAM 放 startup-config、RAM 放 running-config
