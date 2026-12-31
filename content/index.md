@@ -1,81 +1,32 @@
 ---
 title: 網工班學習歷程
 date: 2026-12-16
-description: "雲端與資安工程師培訓班的學習筆記和實作紀錄，分成觀念筆記、實作紀錄和小遊戲三大類"
+description: "雲端、網路與資安的互動學習基地：觀念筆記、實作紀錄、35 款複習小遊戲和互動架構動畫"
 ---
 
-這裡記錄我在雲端與資安工程師培訓班的學習筆記和實作心得。文章分成三大類：**觀念筆記**是上課內容和白板的整理，**實作紀錄**是照講義一步一步動手做的過程。**小遊戲**是複習用的，全部集中在一起。
-
-> [!tip] 怎麼找文章
-> - 左邊的目錄照上課順序排，資料夾點開就是那一類的文章。手機或視窗比較窄時，目錄會收進左上角的「☰」。
-> - 右上角的搜尋可以找關鍵字；點文章上方的標籤，會列出同一類的所有文章，所有標籤在[[tags/|標籤總覽]]。
-> - 系列文章最下面有「系列導覽」，可以跳到上一篇、下一篇或回到目錄。
-
-## 🧑‍💻 玩家狀態
-
+<div class="home">
+<section class="hero">
+<p class="hero-tag">CLOUD · NETWORK · SECURITY</p>
+<p class="hero-line">雲端、網路與資安的<b>互動學習基地</b></p>
+<div class="stats">
+<a class="stat" href="1-觀念筆記/"><span class="stat-ic">📚</span><span class="stat-num">119</span><span class="stat-lb">篇觀念與實作筆記</span></a>
+<a class="stat" href="3-小遊戲/"><span class="stat-ic">🎮</span><span class="stat-num">35</span><span class="stat-lb">款複習小遊戲</span></a>
+<a class="stat" href="1-觀念筆記/4-aws/aws-1-全景架構圖和常用服務"><span class="stat-ic">🎬</span><span class="stat-num">28</span><span class="stat-lb">個互動架構動畫</span></a>
+</div>
+</section>
 <div id="player-status"></div>
-
-## 📖 觀念筆記
-
-| 分類 | 內容 | 篇數 |
-|---|---|---|
-| [[1 觀念筆記/1 網路與資安/index\|🌐 網路與資安]] | 網路概論 1-1～3-2、封包分析、資訊安全 | 8 |
-| [[1 觀念筆記/2 Linux 系統/index\|🐧 Linux 系統]] | Linux 基礎、Shell Script、網路服務整合 | 4 |
-| [[1 觀念筆記/3 雲端/index\|☁️ 雲端與 DevOps]] | 雲端觀念、白板圖解（DevOps、AWS）、全流程圖、指令速查 | 8 |
-| [[1 觀念筆記/4 AWS/index\|🟧 AWS]] | 全景架構圖、EC2、S3、IAM、CloudWatch、SNS、CloudTrail、CloudFormation，加上 VPC 和資料庫（RDS） | 13 |
-| [[1 觀念筆記/5 容器與 Kubernetes/index\|☸️ 容器與 Kubernetes]] | 虛擬機和容器、K8s 架構、物件、Pod、從 Compose 到 K8s | 7 |
-| [[1 觀念筆記/6 部落格建置/index\|📝 部落格建置]] | 這個部落格怎麼設計、怎麼分工 | 3 |
-| [[1 觀念筆記/7 Cisco 網路設備/index\|🛜 Cisco 網路設備]] | IOS、交換器、VLAN、路由、OSPF、ACL、NAT、VPN（原理和建隧道） | 8 |
-
-## 🛠️ 實作紀錄
-
-| 分類 | 內容 | 篇數 |
-|---|---|---|
-| [[2 實作紀錄/1 部落格實作/index\|🔀 部落格實作]] | Git、GitHub Actions、分支和 PR、小組協作 | 11 |
-| [[2 實作紀錄/2 容器實作/index\|🐳 容器實作]] | Docker、Dockerfile、compose、Trivy 資安檢查 | 13 |
-| [[2 實作紀錄/3 監控實作/index\|📈 監控實作]] | Prometheus 收指標、查詢、告警 | 7 |
-| [[2 實作紀錄/4 AWS實作/index\|🚀 AWS 實作]] | 企業新事業部上雲第 1～10 章、暖身賽遊戲伺服器 | 13 |
-| [[2 實作紀錄/5 CloudFormation實作/index\|🧱 CloudFormation 實作]] | 用範本建 AWS 資源、變更集、漂移偵測 | 4 |
-| [[2 實作紀錄/6 資料庫/index\|🗄️ 資料庫]] | PostgreSQL 實作、RDS 實作（1-1～8-1） | 20 |
-
-## 🎮 小遊戲
-
-小遊戲是複習用的，全部集中在 [[3 小遊戲/index|小遊戲]] 這個項目，一個遊戲一頁，每頁都連回它考的那篇筆記。答錯的題目會記在你的瀏覽器，下次先考。
-
-| 分類 | 有哪些 | 個數 |
-|---|---|---|
-| [[3 小遊戲/1 網路與 Cisco/index\|🌐 網路與 Cisco]] | OSI、TCP/UDP、我是交換器、VLAN、封包快遞員、OSPF 導航員、ACL 防線、NAT 櫃檯、IPSec | 10 |
-| [[3 小遊戲/2 AWS/index\|🟧 AWS]] | 猜猜我是誰、請求的旅程、這件事交給誰、架構師接案、連不上急診室、倉庫管理員、權限配給員、VPC 工地、警報調校師、通知配線員、事件紀錄調查員、變更集預言家、除錯偵探、值班十分鐘 | 15 |
-| [[3 小遊戲/3 資料庫/index\|🗄️ 資料庫]] | SQL 的 CRUD、兩座資料庫的管理員、值班分流台、RDS 值班十分鐘 | 4 |
-| [[3 小遊戲/4 雲端、DevOps 和容器/index\|☁️ 雲端、DevOps 和容器]] | 雲端服務模式、監控、DevOps 全流程、Git 分支和 PR、容器除錯偵探、Kubernetes | 6 |
-
-## 🎬 有互動動畫的文章
-
-看動畫懂流程，點方塊可以看說明：
-
-| 主題 | 動畫 |
-|---|---|
-| 網路 | [[1-2 OSI 七層模型\|OSI 七層]]、[[2-2 IP、TCP、UDP\|TCP 和 UDP]] |
-| 雲端 | [[雲端 1 雲端運算的服務模式與部署模式\|IaaS、PaaS、SaaS]]、[[雲端 6 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路\|全流程圖]]、[[AWS 1 全景架構圖和常用服務\|AWS 全景架構圖]] |
-| Cisco | 8 篇都有（[[Cisco 3 VLAN、Trunk 和 Inter-VLAN 路由\|VLAN]]、[[Cisco 4 路由基礎，路由表、靜態路由和 AD\|路由]]、[[Cisco 5 動態路由，RIP 和 OSPF\|OSPF]] 是在拓樸上送封包的新玩法） |
-| VPC | [[VPC 1 怎麼運作，封包從網際網路走到 EC2\|VPC 1]] |
-| 容器和 K8s | [[容器 3-2 建置快取、dockerignore 與正式版 v2\|Docker 分層快取]]、[[K8s 2 Kubernetes 入門，架構和為什麼需要它\|K8s 開 Pod 和自我修復]] |
-| Git | [[實作 5-1 用 branch 和 PR 安全地修改自己的部落格\|分支、PR、合併衝突]] |
-| 監控 | [[監控 3-1 網站掛了，不用等客訴就知道\|告警三種狀態]] |
-| SQL | [[資料庫 1 課堂白板圖解，用 Compose 架 PostgreSQL 和 SQL 的 CRUD\|CRUD、交易、索引、權限、鎖定]] |
-| AWS 各服務 | EC2、S3、IAM、CloudWatch、SNS、CloudTrail、CloudFormation 各一篇，從 [[1 觀念筆記/4 AWS/index\|AWS 目錄]] 進去 |
-| AWS 整體 | [[AWS 1 全景架構圖和常用服務\|全景圖＋照課程看（照上課順序一步一步亮）]] |
-| RDS | [[RDS 實作總覽，從建立到清理的完整流程\|還原、改名切換、讀寫分開、清理]]、[[資料庫 3 RDS 課堂白板圖解，建好之後要顧的六件事\|RDS 六條分支]] |
-| CloudFormation | [[CloudFormation 單元 2 用變更集開版本控制，再用漂移偵測抓出手動修改\|變更集和漂移]] |
-
-## 🧭 不知道從哪開始
-
-- AWS 一次看全部：[[AWS 1 全景架構圖和常用服務|AWS 全景架構圖]]，點任何一個服務看它的流程圖和實作，四個複習遊戲在 [[3 小遊戲/2 AWS/index|小遊戲 AWS]]
-- 想看整體：[[雲端 6 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路|雲端與 DevOps 全流程圖]]，把寫程式到上線的八段串成一條路
-- 網路基礎：從 [[1-1 網路的起源與組成]] 開始，照編號讀到 3-2，接著讀 [[1 觀念筆記/7 Cisco 網路設備/index|Cisco 網路設備]]
-- AWS 動手做：先看 [[AWS 實作紀錄總覽]]，再從第 1 章開始
-- 這個部落格怎麼來的：[[P01-1 一篇文章怎麼變成學習部落格]]
-
-## 🙋 關於
-
-- [[關於我]]：我是誰、在學什麼、這個部落格放什麼
+<h2 class="home-h">⚔️ 主線任務</h2>
+<div class="portals">
+<a class="portal p-blue" href="1-觀念筆記/"><span class="portal-ic">📖</span><span class="portal-tag">技能樹</span><span class="portal-t">觀念筆記</span><span class="portal-d">網路、Cisco、Linux、AWS、K8s 的核心圖解</span><span class="portal-go">進入 →</span></a>
+<a class="portal p-green" href="2-實作紀錄/"><span class="portal-ic">🛠️</span><span class="portal-tag">副本任務</span><span class="portal-t">實作紀錄</span><span class="portal-d">從零上雲、Docker、Prometheus 監控實戰</span><span class="portal-go">進入 →</span></a>
+<a class="portal p-purple" href="3-小遊戲/"><span class="portal-ic">🎮</span><span class="portal-tag">Boss 挑戰</span><span class="portal-t">小遊戲大廳</span><span class="portal-d">35 款情境題和除錯遊戲，答錯的題目下次先考</span><span class="portal-go">進入 →</span></a>
+</div>
+<h2 class="home-h">✨ 精選關卡 <small>不知道從哪開始？點了就能玩</small></h2>
+<div class="quests">
+<a class="quest" href="1-觀念筆記/4-aws/aws-1-全景架構圖和常用服務"><span class="quest-ic">🗺️</span><span><b>AWS 全景架構圖</b><small>動畫 · 點任何服務看流程</small></span></a>
+<a class="quest" href="3-小遊戲/1-網路與-cisco/6-封包快遞員"><span class="quest-ic">📦</span><span><b>Cisco 封包快遞員</b><small>遊戲 · 照路由表送封包</small></span></a>
+<a class="quest" href="3-小遊戲/3-資料庫/4-rds-值班十分鐘"><span class="quest-ic">📟</span><span><b>RDS 值班十分鐘</b><small>遊戲 · 突發狀況選對策</small></span></a>
+<a class="quest" href="1-觀念筆記/3-雲端/2-白板圖解/雲端-6-雲端與-devops-全流程圖，把四篇白板圖解串成一條路"><span class="quest-ic">🚀</span><span><b>雲端與 DevOps 全流程</b><small>動畫 · 從寫程式到上線</small></span></a>
+</div>
+<p class="home-foot"><a href="關於我">🙋 關於我</a><span>·</span><a href="tags/">🏷️ 標籤總覽</a><span>·</span><a href="1-觀念筆記/6-部落格建置/p01-1-一篇文章怎麼變成學習部落格">📝 這個部落格怎麼來的</a></p>
+</div>

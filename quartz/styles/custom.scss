@@ -279,3 +279,218 @@ article iframe {
     bottom: 8px;
   }
 }
+
+// ===== 首頁：玩家儀表板、主線任務、精選關卡 =====
+body[data-slug="index"] h1.article-title,
+body[data-slug="index"] .content-meta,
+body[data-slug="index"] .note-properties {
+  display: none;
+}
+.home a {
+  text-decoration: none;
+  background: none;
+}
+.hero {
+  position: relative;
+  margin: 0.4rem 0 1.2rem;
+  padding: 26px 24px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--lightgray);
+  background:
+    radial-gradient(500px 220px at 90% 0%, rgba(56, 189, 248, 0.18), transparent 70%),
+    radial-gradient(420px 220px at 0% 100%, rgba(167, 139, 250, 0.16), transparent 70%),
+    var(--light);
+  overflow: hidden;
+}
+.hero-tag {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  color: var(--secondary);
+  font-weight: 700;
+}
+.hero-line {
+  margin: 6px 0 18px;
+  font-size: clamp(1.35rem, 3.4vw, 2rem);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--dark);
+}
+.hero-line b {
+  background: linear-gradient(90deg, var(--secondary), var(--tertiary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--lightgray);
+  background: var(--highlight);
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+.stat:hover {
+  transform: translateY(-3px);
+  border-color: var(--secondary);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+}
+.stat-ic {
+  font-size: 1.5rem;
+}
+.stat-num {
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: var(--dark);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-lb {
+  font-size: 0.78rem;
+  color: var(--gray);
+  text-align: center;
+}
+.home-h {
+  margin: 2rem 0 0.8rem !important;
+  font-size: 1.2rem !important;
+}
+.home-h small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gray);
+  margin-left: 8px;
+}
+.portals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.portal {
+  --c: 56, 189, 248;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 18px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--c), 0.35);
+  background: linear-gradient(160deg, rgba(var(--c), 0.14), transparent 65%), var(--light);
+  transition: transform 0.2s, box-shadow 0.2s;
+  min-height: 190px;
+}
+.portal.p-green {
+  --c: 52, 211, 153;
+}
+.portal.p-purple {
+  --c: 167, 139, 250;
+}
+.portal:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 0 1px rgba(var(--c), 0.6), 0 10px 30px rgba(var(--c), 0.3);
+}
+.portal-ic {
+  font-size: 2.2rem;
+}
+.portal-tag {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 9px;
+  border-radius: 99px;
+  color: rgb(var(--c));
+  border: 1px solid rgba(var(--c), 0.5);
+}
+.portal-t {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--dark);
+  margin-top: 4px;
+}
+.portal-d {
+  font-size: 0.85rem;
+  color: var(--darkgray);
+  line-height: 1.55;
+  flex: 1;
+}
+.portal-go {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: rgb(var(--c));
+  margin-top: 8px;
+}
+.quests {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.quest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.quest:hover {
+  transform: translateX(4px);
+  border-color: var(--tertiary);
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.3);
+}
+.quest-ic {
+  font-size: 1.6rem;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--highlight);
+}
+.quest b {
+  display: block;
+  color: var(--dark);
+  font-size: 0.95rem;
+}
+.quest small {
+  color: var(--gray);
+  font-size: 0.78rem;
+}
+.home-foot {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--gray);
+}
+.home-foot a {
+  color: var(--secondary);
+}
+@media (max-width: 700px) {
+  .portals {
+    grid-template-columns: 1fr;
+  }
+  .portal {
+    min-height: 0;
+  }
+  .quests {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    gap: 8px;
+  }
+  .stat-num {
+    font-size: 1.35rem;
+  }
+}
