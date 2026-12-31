@@ -213,7 +213,7 @@ Switch 要支援 802.1Q（**網管型 Switch**）：
 ## 系列導覽
 
 - [[VPC 1 怎麼運作，封包從網際網路走到 EC2]]：在 AWS 上用 CIDR 切 VPC 和子網路
-- [[Cisco 3 VLAN、Trunk 和 Inter-VLAN 路由]]：Cisco 課的 VLAN：Trunk、VTP、單臂路由（附動畫和小遊戲）
+- [[Cisco 3 VLAN、Trunk 和 Inter-VLAN 路由]]：Cisco 課的 VLAN：Trunk、VTP、單臂路由（附動畫和演練）
 - 上一篇：[[2-2 IP、TCP、UDP]]
 - 下一篇：[[3-2 無線網路]]
 - 回到目錄：[[1 觀念筆記/1 網路與資安/index|網路與資安]]

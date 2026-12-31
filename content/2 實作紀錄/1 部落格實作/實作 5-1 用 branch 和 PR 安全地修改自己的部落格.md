@@ -210,11 +210,11 @@ git branch -d update-about
 ![[附件/實作/5-1/71-刪掉用完的branch.png]]
 *圖 18　branch 刪掉了，但分出去又合回來的紀錄還留在 main 裡*
 
-## 十三、小遊戲：用 branch 安全地改文章
+## 十三、演練：用 branch 安全地改文章
 
 👩‍💻 你是小組部落格的組長：示範一次 PR、翻牌做指令小抄，再幫組員解決各種求救。
 
-> [!example] 🎮 到小遊戲區玩：[[4 Git 分支和 PR|Git 分支和 PR]]
+> [!example] 🎮 到演練場玩：[[4 Git 分支和 PR|Git 分支和 PR]]
 ## 本章重點
 
 - 改東西先開 branch，main 和網站完全不受影響，寫壞了也只壞在自己的 branch。

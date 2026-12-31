@@ -211,11 +211,11 @@ flowchart TB
 
 <iframe src="../../../static/animations/sql-flow.html" width="100%" height="640" style="border:0;border-radius:8px" loading="lazy" title="SQL 怎麼動資料互動動畫"></iframe>
 
-### 玩小遊戲：資料庫管理員的一天
+### 做演練：資料庫管理員的一天
 
 拼 SQL、指令配對、快問快答、看錯誤訊息找原因。
 
-> [!example] 🎮 到小遊戲區玩：[[1 SQL 的 CRUD|SQL 的 CRUD]]
+> [!example] 🎮 到演練場玩：[[1 SQL 的 CRUD|SQL 的 CRUD]]
 ---
 
 ## 四、RDS 和自己架資料庫的差異
@@ -285,6 +285,6 @@ SQL 是語言、RDS 是服務，兩個不是同一層。
 - [[容器 5-3 用 compose 讓兩個服務互相找到]]：compose 裡的服務用名稱互相連線
 - [[容器 2-2 重建容器與掛載主機資料夾]]：為什麼資料要放 volume
 - [[容器 6-2 Trivy 上線前資安檢查（下），軟體專案層和封裝層]]：.env 金鑰被推上 GitHub 的例子
-- [[RDS 實作總覽，從建立到清理的完整流程]]：RDS 實作 1-1 到 8-1 的流程，有動畫和小遊戲
+- [[RDS 實作總覽，從建立到清理的完整流程]]：RDS 實作 1-1 到 8-1 的流程，有動畫和演練
 - [[雲端 6 雲端與 DevOps 全流程圖，把四篇白板圖解串成一條路]]：所有白板圖解串成的大流程圖
 %% AI 管理區：結束 %%

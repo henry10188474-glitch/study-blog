@@ -20,7 +20,7 @@ const CSS=`
 .pat{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;margin-bottom:6px}
 @media(max-width:560px){.arrow{display:none}.hop{flex:1 1 30%}}`;
 const K=GameKit({key:'ec2-er',title:'連不上急診室',hearts:3,css:CSS,
- story:{avatar:'🩺',role:'雲端急診室的值班醫生',
+ story:{avatar:'🩺',role:'雲端急診室的急診醫生',
   brief:'病人是一個一個連不上、或是怪怪的網站。每個病人只給你 <b>3 次檢查</b>，點封包路上的關卡就會做一次檢查。找到壞掉的那一站，再從三帖藥裡開對的一帖。先看症狀再決定從哪裡查，檢查越少分數越高。',
   win:'一整班的病人都救回來了，護理長說你查問題很有條理。',lose:'病人被你拖太久……回去看一次 EC2 動畫，記住「逾時」和「拒絕連線」差在哪。'}});
 const HOPS=[

@@ -98,11 +98,11 @@ flowchart TB
 >
 > - **練完要刪堆疊**：EC2、RDS 開著就一直計費。
 
-## 五、小遊戲：用範本管 AWS 資源
+## 五、演練：用範本管 AWS 資源
 
 🧱 你接手了前同事的 AWS 環境：用變更集安全地改設定、限時檢查交接筆記，再抓出被手動改過的地方。
 
-> [!example] 🎮 到小遊戲區玩：[[13 CloudFormation 五種用途|CloudFormation 五種用途]]
+> [!example] 🎮 到演練場玩：[[13 CloudFormation 五種用途|CloudFormation 五種用途]]
 ## 本章重點
 
 - CloudFormation 的用途可以分成建立、變更、稽核、復原、自動化五類。

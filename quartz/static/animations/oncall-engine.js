@@ -23,10 +23,10 @@ const CSS=`
 window.runOncall=function(cfg){
 const K=GameKit({key:cfg.key,title:cfg.title,hearts:cfg.hearts||3,css:CSS,story:cfg.story});
 const SHIFT=cfg.shift||120, PICK=cfg.pick||6, BUDGET=cfg.budget||8, ACTS=cfg.acts, EVENTS=cfg.events, BASE=cfg.base; let tm, sec, sat, money, active, sel, done, plan, metrics, over;
-function intro(){ clearInterval(tm); K.intro(`<div class="rule">怎麼玩：值班十分鐘（實際大約兩分鐘）。一次會挑 ${PICK} 個狀況出來。<b>先點紅色的狀況，再點下面的對策</b>。${cfg.rule||''}</div>`,start); }
+function intro(){ clearInterval(tm); K.intro(`<div class="rule">怎麼玩：救火十分鐘（實際大約兩分鐘）。一次會挑 ${PICK} 個狀況出來。<b>先點紅色的狀況，再點下面的對策</b>。${cfg.rule||''}</div>`,start); }
 function start(){ over=false; sec=0; sat=100; money=BUDGET; active=[]; sel=null; done=0; metrics=Object.assign({},BASE);
   const pool=K.prioritize(K.shuffle(EVENTS),e=>e.id).slice(0,PICK); plan=pool.map((e,i)=>({e,at:6+i*17}));
-  K.stage('值班中');
+  K.stage('救火中');
   K.main.innerHTML=`<div class="hud"><span class="clock" id="rClock">${cfg.clock||22}:00</span><div><div class="muted">使用者滿意度</div><div class="sat"><i id="rSat" style="width:100%"></i></div></div><span>預算 <span class="money" id="rMoney">$${BUDGET}</span></span></div>
    <div class="gauges">${cfg.gauges.map(g=>`<div class="g" id="g${g.k}"><b></b><small>${g.n}</small></div>`).join('')}</div>
    <div class="evs" id="rEvs"></div><div class="acts" id="rActs"></div><div class="log" id="rLog">一切正常，喝口咖啡……</div>`;

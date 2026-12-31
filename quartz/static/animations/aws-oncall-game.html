@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AWS 值班十分鐘</title></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AWS 十分鐘救火</title></head>
 <body><div id="game"></div><script src="game-kit.js"></script><script src="oncall-engine.js"></script><script>
-// AWS 實作第 1～10 章：課程網站上線後的值班
+// AWS 實作第 1～10 章：課程網站上線後的救火
 const ACTS={trail:['查 CloudTrail 誰改了什麼',0],sg80:['安全群組加回 HTTP 80',0],syslog:['看 EC2 系統日誌',0],fixsh:['把斷行的指令接回去',0],
  rt:['看子網路的路由表',0],pub:['改開在公有子網路',1],alarm:['警報條件改成「大於或等於」',0],metrics:['看 CloudWatch 指標',0],
  stop:['找出跑滿 CPU 的程式並停掉',0],perm:['主機角色加 CloudWatch 權限',0],agent:['安裝並啟動 CloudWatch Agent',0],logs:['用 Logs Insights 查狀態碼',0],
@@ -33,11 +33,11 @@ const EVENTS=[
   step:['課程用完的資源還開著。照順序刪掉不用的東西（先停金絲雀和警報、終止 EC2、刪日誌群組、VPC、儲存貯體、角色），花費就不會再長。'],
   no:{upgrade:'換大台只會更貴。',publicS3:'跟花費無關，而且很危險。',_:'預算警示是提醒你：用不到的資源要刪掉。'},src:'第 1、10 章'}
 ];
-runOncall({key:'aws-oncall',title:'AWS 值班十分鐘',acts:ACTS,events:EVENTS,base:BASE,budget:5,pick:6,lowBad:['canary'],clock:23,
+runOncall({key:'aws-oncall',title:'AWS 十分鐘救火',acts:ACTS,events:EVENTS,base:BASE,budget:5,pick:6,lowBad:['canary'],clock:23,
  rule:'預算只有 $5，改開主機、換大台這種要花錢的，要想清楚再用。',
  gauges:[{k:'cpu',n:'CPU',fmt:v=>Math.round(v)+'%',lvl:v=>v>80?'hot':v>50?'warn':''},{k:'canary',n:'金絲雀成功率',fmt:v=>Math.round(v)+'%',lvl:v=>v<50?'hot':v<90?'warn':''},
   {k:'err',n:'每分鐘錯誤',fmt:v=>Math.round(v),lvl:v=>v>30?'hot':v>5?'warn':''},{k:'cost',n:'本月花費',fmt:v=>'$'+(v/20).toFixed(2),lvl:v=>v>80?'hot':v>50?'warn':''}],
- story:{avatar:'📟',role:'課程網站上線第一週的值班工程師',
-  brief:'課程網站已經在 EC2 上跑起來了，今晚輪到你值班。儀表板上有 CPU、金絲雀成功率、錯誤次數和本月花費，狀況一個接一個跳出來，全部來自 AWS 實作第 1～10 章。<b>先點狀況，再選對策</b>，有些要兩步；選錯扣愛心，放著不管使用者滿意度會一直掉。',
-  win:'十分鐘撐過去了，網站一路沒倒，帳單也沒爆。主管在群組貼了一個讚。',lose:'網站撐不住了……回去看一次 AWS 實作紀錄總覽的踩過的坑，再來值班。'}});
+ story:{avatar:'📟',role:'課程網站上線第一週的救火工程師',
+  brief:'課程網站已經在 EC2 上跑起來了，今晚輪到你守著它。儀表板上有 CPU、金絲雀成功率、錯誤次數和本月花費，狀況一個接一個跳出來，全部來自 AWS 實作第 1～10 章。<b>先點狀況，再選對策</b>，有些要兩步；選錯扣愛心，放著不管使用者滿意度會一直掉。',
+  win:'十分鐘撐過去了，網站一路沒倒，帳單也沒爆。主管在群組貼了一個讚。',lose:'網站撐不住了……回去看一次 AWS 實作紀錄總覽的踩過的坑，再來救火。'}});
 </script></body></html>

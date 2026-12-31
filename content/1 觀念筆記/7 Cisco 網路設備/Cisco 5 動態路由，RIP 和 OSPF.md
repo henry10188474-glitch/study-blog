@@ -5,7 +5,7 @@ tags:
   - 網路
   - Cisco
   - 路由
-description: "距離向量和鏈路狀態的差別、RIP 怎麼互傳路由表、OSPF 怎麼變成鄰居、用 cost 選路、Area 和 Router ID，附動態路由動畫和 OSPF 導航員小遊戲"
+description: "距離向量和鏈路狀態的差別、RIP 怎麼互傳路由表、OSPF 怎麼變成鄰居、用 cost 選路、Area 和 Router ID，附動態路由動畫和 OSPF 導航員演練"
 draft: false
 ---
 
@@ -97,11 +97,11 @@ flowchart LR
 | 收斂 | 慢 | 快 |
 | AD | 120 | 110 |
 
-## 六、小遊戲：OSPF 導航員
+## 六、演練：OSPF 導航員
 
 鄰居狀態排順序，接著在拓樸上**點出 cost 最低的路**，再來一條線斷掉要重算，最後分清楚 RIP 和 OSPF、選 Router ID。
 
-> [!example] 🎮 到小遊戲區玩：[[7 OSPF 導航員|OSPF 導航員]]
+> [!example] 🎮 到演練場玩：[[7 OSPF 導航員|OSPF 導航員]]
 ## 本章重點
 
 - 距離向量只知道方向和距離；鏈路狀態有整張地圖自己算

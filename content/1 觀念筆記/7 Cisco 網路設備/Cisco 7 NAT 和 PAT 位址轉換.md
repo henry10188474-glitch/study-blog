@@ -5,7 +5,7 @@ tags:
   - 網路
   - Cisco
   - 資安
-description: "為什麼需要 NAT、私有 IP 範圍、Static NAT、Dynamic NAT、PAT 三種轉址的差別，PAT 怎麼靠埠號讓很多台電腦共用一個公有 IP，附 NAT 動畫和 NAT 櫃檯小遊戲"
+description: "為什麼需要 NAT、私有 IP 範圍、Static NAT、Dynamic NAT、PAT 三種轉址的差別，PAT 怎麼靠埠號讓很多台電腦共用一個公有 IP，附 NAT 動畫和 NAT 櫃檯演練"
 draft: false
 ---
 
@@ -69,11 +69,11 @@ flowchart LR
 > - NAT 跟 IPSec VPN 本質上不相容：位址被換掉，VPN 的完整性檢查會對不上，所以 VPN 流量通常要排除在 NAT 之外
 > - PAT 只認得「從裡面先出去」建立的紀錄，外面主動連進來找不到對應，所以順便有一點擋外人的效果，但它不是防火牆
 
-## 五、小遊戲：NAT 櫃檯
+## 五、演練：NAT 櫃檯
 
 看轉換表換地址、分三種 NAT、翻牌記私有 IP 範圍、下班前快問快答。
 
-> [!example] 🎮 到小遊戲區玩：[[9 NAT 櫃檯|NAT 櫃檯]]
+> [!example] 🎮 到演練場玩：[[9 NAT 櫃檯|NAT 櫃檯]]
 ## 本章重點
 
 - 私有 IP：10.x、172.16～31.x、192.168.x，出去要換成公有 IP

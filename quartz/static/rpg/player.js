@@ -10,7 +10,7 @@
     { k: 'aws', n: 'AWS', ic: '🟧', pre: ['1-觀念筆記/4-aws', '2-實作紀錄/4-aws實作', '2-實作紀錄/5-cloudformation實作', '2-實作紀錄/6-資料庫'] },
     { k: 'k8s', n: '容器與 K8s', ic: '🐳', pre: ['1-觀念筆記/5-容器與-kubernetes', '2-實作紀錄/2-容器實作'] },
   ]
-  const TITLES = [[1, '新手村見習生'], [3, '封包學徒'], [5, '雲端冒險者'], [8, '架構師候補'], [12, 'DevOps 騎士'], [16, '雲端賢者']]
+  const TITLES = [[1, '實習生'], [3, '初級工程師'], [5, '維運工程師'], [8, '雲端工程師'], [12, 'SRE'], [16, '架構師']]
   const ACH = [
     { id: 'first', ic: '📖', n: '第一步', d: '讀完第一篇', ok: s => s.readN >= 1 },
     { id: 'ten', ic: '📚', n: '十篇達成', d: '讀過 10 篇', ok: s => s.readN >= 10 },
@@ -48,24 +48,26 @@
     const before = stats()
     if (kind === 'read') { if (D.read[id]) return; D.read[id] = Date.now() } else { if (D.clear[id]) return; D.clear[id] = Date.now() }
     const after = stats(); save(D)
-    toast(`<b>+${kind === 'read' ? 10 : 30} EXP</b><span>${ic || '✨'} ${label}</span><i style="--w:${Math.round((after.exp - need(after.lv)) / (need(after.lv + 1) - need(after.lv)) * 100)}%"></i>`)
-    if (after.lv > before.lv) setTimeout(() => toast(`<b>LEVEL UP!</b><span>Lv.${after.lv} ${titleOf(after.lv)}</span>`, true), 500)
-    ACH.forEach((a, i) => { if (!D.ach[a.id] && a.ok(after)) { D.ach[a.id] = Date.now(); save(D); setTimeout(() => toast(`<b>🏆 解鎖成就</b><span>${a.ic} ${a.n}：${a.d}</span>`, true), 900 + i * 150) } })
+    toast(`<b>[+${kind === 'read' ? 10 : 30} EXP]</b><span>${ic || '✨'} ${label}</span><i style="--w:${Math.round((after.exp - need(after.lv)) / (need(after.lv + 1) - need(after.lv)) * 100)}%"></i>`)
+    if (after.lv > before.lv) setTimeout(() => toast(`<b>[LEVEL UP]</b><span>Lv.${after.lv} ${titleOf(after.lv)}</span>`, true), 500)
+    ACH.forEach((a, i) => { if (!D.ach[a.id] && a.ok(after)) { D.ach[a.id] = Date.now(); save(D); setTimeout(() => toast(`<b>[ACHIEVEMENT]</b><span>${a.ic} ${a.n}：${a.d}</span>`, true), 900 + i * 150) } })
     render()
   }
   // ---- 首頁的玩家狀態欄 ----
+  const bar = (p, n) => { const f = Math.round(p / 100 * n); return '█'.repeat(f) + '░'.repeat(n - f) }
   function render() {
     const el = document.getElementById('player-status'); if (!el) return
     const s = stats(), lo = need(s.lv), hi = need(s.lv + 1), pct = Math.min(100, Math.round((s.exp - lo) / (hi - lo) * 100))
-    const total = Object.values(s.sk).reduce((a, b) => a + b.t, 0)
-    el.innerHTML = `<div class="rpg-card">
-      <div class="rpg-top"><div class="rpg-ava">🧑‍💻<span>Lv.${s.lv}</span></div>
-        <div class="rpg-main"><div class="rpg-name">網工班冒險者 <small>${titleOf(s.lv)}</small></div>
-          <div class="rpg-exp"><i style="width:${pct}%"></i></div>
-          <div class="rpg-sub">EXP ${s.exp} ／ 下一級 ${hi}　·　已讀 ${s.readN} / ${total} 篇　·　通關 ${s.clearN} 個遊戲</div></div></div>
-      <div class="rpg-skills">${SKILLS.map(k => { const v = s.sk[k.k], p = v.t ? Math.round(v.r / v.t * 100) : 0; return `<div class="rpg-skill"><span class="rpg-sn">${k.ic} ${k.n}</span><span class="rpg-bar"><i style="width:${p}%"></i></span><span class="rpg-sv">${v.r}/${v.t}</span></div>` }).join('')}</div>
-      <div class="rpg-ach">${ACH.map(a => `<span class="${D.ach[a.id] ? 'on' : ''}" title="${a.n}：${a.d}">${a.ic}</span>`).join('')}</div>
-      <div class="rpg-foot">讀一篇文章第一次 +10 EXP，小遊戲打到「任務完成」+30 EXP。進度存在這台瀏覽器，換電腦會從頭開始。<button id="rpg-reset">重置進度</button></div></div>`
+    const total = Object.values(s.sk).reduce((a, b) => a + b.t, 0), got = ACH.filter(a => D.ach[a.id]).length
+    el.innerHTML = `<div class="st">
+      <div class="st-row"><span class="k">LEVEL</span><span class="v"><b>Lv.${s.lv}</b> ${titleOf(s.lv)}</span></div>
+      <div class="st-row"><span class="k">EXP</span><span class="v"><span class="bar">[${bar(pct, 20)}]</span> ${s.exp} / ${hi}</span></div>
+      <div class="st-row"><span class="k">READ</span><span class="v">${s.readN} / ${total} 篇　<span class="k2">CLEARED</span> ${s.clearN} 個演練</span></div>
+      <div class="st-sep">-- skills --</div>
+      ${SKILLS.map(k => { const v = s.sk[k.k], p = v.t ? Math.round(v.r / v.t * 100) : 0; return `<div class="st-row"><span class="k sk">${k.n}</span><span class="v"><span class="bar">[${bar(p, 14)}]</span> ${v.r}/${v.t}</span></div>` }).join('')}
+      <div class="st-sep">-- achievements ${got}/${ACH.length} --</div>
+      <div class="st-ach">${ACH.map(a => `<span class="${D.ach[a.id] ? 'on' : ''}" title="${a.n}：${a.d}">${a.ic}</span>`).join('')}</div>
+      <div class="st-note"># 第一次讀一篇 +10 EXP，演練打到「任務完成」+30 EXP；進度存在這台瀏覽器。<button id="rpg-reset">reset</button></div></div>`
     document.getElementById('rpg-reset').onclick = () => { if (confirm('確定要把等級和經驗值歸零嗎？')) { D.read = {}; D.clear = {}; D.ach = {}; save(D); render() } }
   }
   // ---- 每次換頁 ----
@@ -76,7 +78,7 @@
     if (counts(slug)) { const k = SKILLS.find(x => x.k === skillOf(slug)); gain('read', slug, k.n, k.ic) } else render()
   }
   // 小遊戲（iframe）打完會在 localStorage 寫 rpg-clear-<key>，這裡收
-  function pullClears() { try { Object.keys(localStorage).filter(k => k.startsWith('rpg-clear-')).forEach(k => { const id = k.slice(10); if (!D.clear[id]) gain('clear', id, '遊戲通關：' + (localStorage.getItem(k) || id), '🎮') }) } catch (e) {} }
+  function pullClears() { try { Object.keys(localStorage).filter(k => k.startsWith('rpg-clear-')).forEach(k => { const id = k.slice(10); if (!D.clear[id]) gain('clear', id, '演練完成：' + (localStorage.getItem(k) || id), '🎮') }) } catch (e) {} }
   window.addEventListener('storage', e => { if (e.key && e.key.startsWith('rpg-clear-')) pullClears() })
   document.addEventListener('nav', () => { onPage(); pullClears() })
   if (document.readyState !== 'loading') { onPage(); pullClears() } else document.addEventListener('DOMContentLoaded', () => { onPage(); pullClears() })

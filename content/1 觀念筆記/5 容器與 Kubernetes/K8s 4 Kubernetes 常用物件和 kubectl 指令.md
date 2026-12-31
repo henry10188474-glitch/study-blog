@@ -175,11 +175,11 @@ flowchart TB
 | CrashLoopBackOff | 容器一開就掛，一直重開 | `kubectl logs` 看程式錯誤 |
 | ImagePullBackOff | 映像檔抓不下來 | 名稱或標籤打錯？私有倉庫沒給權限？ |
 
-## 六、小遊戲：Kubernetes 的元件和物件
+## 六、演練：Kubernetes 的元件和物件
 
 ☸️ 你是叢集維運新手：追蹤 Pod 怎麼生出來、把元件拖到控制平面或工作節點，再翻牌做物件小抄。
 
-> [!example] 🎮 到小遊戲區玩：[[6 Kubernetes 物件|Kubernetes 物件]]
+> [!example] 🎮 到演練場玩：[[6 Kubernetes 物件|Kubernetes 物件]]
 ## 本章重點
 
 - Pod 是最小單位，Deployment 管 Pod 要幾個、怎麼更新，Service 給 Pod 一個固定的入口。

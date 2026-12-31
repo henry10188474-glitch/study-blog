@@ -1,7 +1,7 @@
 # 只寫跟 Quartz 預設不同的地方，其餘沿用官方預設
 extends: default
 configuration:
-  pageTitle: 網工班學習歷程
+  pageTitle: Henry 的雲端實驗室
   locale: zh-TW
   # 網站網址（儲存庫網站一定要帶 /study-blog），少了這行網站內的連結會 404
   baseUrl: henry10188474-glitch.github.io/study-blog
@@ -16,28 +16,28 @@ configuration:
       header: Noto Sans TC
       body: Noto Sans TC
       code: IBM Plex Mono
-    # 深色科技 RPG：深藍底、青色連結、紫色滑過；淺色模式用同一組色系
+    # 終端機風格：黑底綠字、琥珀色滑過；淺色模式是米白紙張配深綠
     colors:
       lightMode:
-        light: "#f3f6fc"
-        lightgray: "#d6deec"
-        gray: "#66789a"
-        darkgray: "#27324a"
-        dark: "#0f172a"
-        secondary: "#0369a1"
-        tertiary: "#7c3aed"
-        highlight: rgba(3, 105, 161, 0.08)
-        textHighlight: "#facc1566"
+        light: "#f7f6ef"
+        lightgray: "#d9d9cb"
+        gray: "#6c7565"
+        darkgray: "#2a3226"
+        dark: "#121811"
+        secondary: "#15803d"
+        tertiary: "#b45309"
+        highlight: rgba(21, 128, 61, 0.07)
+        textHighlight: "#fbbf2455"
       darkMode:
-        light: "#0a0f1e"
-        lightgray: "#1f2b45"
-        gray: "#6f82a8"
-        darkgray: "#c8d3ea"
-        dark: "#eef3ff"
-        secondary: "#38bdf8"
-        tertiary: "#a78bfa"
-        highlight: rgba(56, 189, 248, 0.1)
-        textHighlight: "#facc1555"
+        light: "#0c100c"
+        lightgray: "#233023"
+        gray: "#6b8a6b"
+        darkgray: "#cde2cd"
+        dark: "#eefbee"
+        secondary: "#4ade80"
+        tertiary: "#fbbf24"
+        highlight: rgba(74, 222, 128, 0.08)
+        textHighlight: "#fbbf2455"
 
 # 文章屬性區不顯示 aliases（aliases 只用來讓舊網址轉到新位置）
 plugins:

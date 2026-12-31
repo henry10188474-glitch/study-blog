@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RDS 值班十分鐘</title></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RDS 十分鐘救火</title></head>
 <body><div id="game"></div><script src="game-kit.js"></script><script src="oncall-engine.js"></script><script>
 const ACTS={insights:['查 Database Insights',0],index:['加索引',0],kill:['中斷卡住的連線',0],replica:['開唯讀複本',3],pitr:['時間點還原',2],swap:['交換資料庫名稱',0],
  storage:['開儲存空間自動擴展',1],scaleup:['升級規格',4],reboot:['重新開機',0],grant:['收回網站帳號的刪表權限',0],rotate:['到 Secrets Manager 輪換密碼',0],wait:['先觀察，不動',0]};
@@ -30,9 +30,9 @@ const EVENTS=[
   step:['到 Secrets Manager 馬上輪換主密碼，主機每次連線都會自己去拿新密碼，網站不用改設定。'],
   no:{grant:'問題是密碼外流，不是權限。',reboot:'重開資料庫，密碼還是同一組。',wait:'密碼已經外流了，不能等。',_:'密碼外流要馬上換掉。'},src:'RDS 2-1'}
 ];
-runOncall({key:'rds-oncall',title:'RDS 值班十分鐘',story:{avatar:'📟',role:'晚上十點接班的資料庫值班工程師',
+runOncall({key:'rds-oncall',title:'RDS 十分鐘救火',story:{avatar:'📟',role:'晚上十點接手的資料庫救火工程師',
   brief:'今晚課程網站開賣，你要顧著 cxcxc-reviews-db 撐過十分鐘。儀表板上的數字會變，狀況一個接一個跳出來。點一個狀況，再從下面選對策；有些要兩步才處理得完。<b>選錯會扣愛心，花錢的對策會用掉預算</b>，狀況放著不管，使用者滿意度會一直往下掉。',
-  win:'十分鐘撐過去了，網站一路沒倒，主管在群組裡貼了一個讚。',lose:'網站撐不住了……回去看一次 RDS 實作，下次值班再來。'},acts:ACTS,events:EVENTS,base:BASE,budget:8,pick:6,lowBad:['disk'],
+  win:'十分鐘撐過去了，網站一路沒倒，主管在群組裡貼了一個讚。',lose:'網站撐不住了……回去看一次 RDS 實作，下次救火再來。'},acts:ACTS,events:EVENTS,base:BASE,budget:8,pick:6,lowBad:['disk'],
  rule:'預算只有 $8，升級規格、開複本這種要花錢的，要想清楚再用。',
  gauges:[{k:'cpu',n:'CPU',fmt:v=>Math.round(v)+'%',lvl:v=>v>85?'hot':v>60?'warn':''},{k:'conn',n:'連線數',fmt:v=>Math.round(v),lvl:v=>v>150?'hot':v>50?'warn':''},
   {k:'disk',n:'剩餘空間',fmt:v=>Math.round(v)+' GB',lvl:v=>v<15?'hot':v<40?'warn':''},{k:'resp',n:'網頁回應',fmt:v=>v.toFixed(1)+' 秒',lvl:v=>v>5?'hot':v>1?'warn':''}]});

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>值班分流台</title></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>事故分流台</title></head>
 <body><div id="game"></div><script src="game-kit.js"></script><script>
 // 狀況卡從上面掉下來，在掉到底之前丟進白板上六條分支裡對的那一格
 const CSS=`
@@ -13,10 +13,10 @@ const CSS=`
 .bin.flash{animation:kpop .4s}
 .top2{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;margin-bottom:6px}
 .log{min-height:40px;margin-top:8px;font-size:13.5px;line-height:1.6;padding:6px 10px;border-radius:8px;background:var(--chip)}`;
-const K=GameKit({key:'rds-triage',title:'值班分流台',hearts:3,css:CSS,extraStat:'<span>連對 <b id="kCombo">0</b></span>',
- story:{avatar:'🚑',role:'RDS 值班台的分流員',
+const K=GameKit({key:'rds-triage',title:'事故分流台',hearts:3,css:CSS,extraStat:'<span>連對 <b id="kCombo">0</b></span>',
+ story:{avatar:'🚑',role:'RDS 事故台的分流員',
   brief:'老師白板上 RDS 有六條分支。狀況卡會從上面一張一張掉下來，在它掉到底之前，點下面六格裡<b>該去處理它的那條分支</b>。越後面掉越快。',
-  win:'每一張狀況卡都丟對了分支，值班主管說你已經把整面白板記在腦袋裡。',lose:'丟錯太多張了……回去看一次 RDS 白板的六條分支。'}});
+  win:'每一張狀況卡都丟對了分支，事故指揮官說你已經把整面白板記在腦袋裡。',lose:'丟錯太多張了……回去看一次 RDS 白板的六條分支。'}});
 const BINS=[['build','🏗️ 搭建','選資料庫引擎'],['net','🔌 連線','VPC、Subnet group'],['auth','🔑 帳號權限','Secrets Manager、IAM'],['mon','📈 系統監控','CloudWatch、DB Insight'],['opt','⚡ 資料庫優化','索引、讀寫分離'],['bak','💾 備份還原','快照、Point In Time']];
 const CARDS=[
  ['c1','團隊比較熟 PostgreSQL，新專案要決定 RDS 跑哪一套','build','選引擎是「搭建」的第一步。'],

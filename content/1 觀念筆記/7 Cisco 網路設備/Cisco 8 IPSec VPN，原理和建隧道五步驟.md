@@ -6,7 +6,7 @@ tags:
   - Cisco
   - 資安
   - VPN
-description: "VPN 是什麼、IPSec 三大安全特色、對稱和非對稱加密、HMAC、AH 和 ESP，Cisco Site-to-Site VPN 建隧道的五步驟、IKE 兩個階段、DMVPN，以及 Cisco 和 AWS 的差別，附 VPN 動畫和機密專線特派員小遊戲"
+description: "VPN 是什麼、IPSec 三大安全特色、對稱和非對稱加密、HMAC、AH 和 ESP，Cisco Site-to-Site VPN 建隧道的五步驟、IKE 兩個階段、DMVPN，以及 Cisco 和 AWS 的差別，附 VPN 動畫和機密專線特派員演練"
 aliases:
   - "VPN"
   - "網路與資安/VPN"
@@ -127,11 +127,11 @@ flowchart LR
 - **設定方式不同**：Cisco 是在路由器上設定；AWS 是在主控台建立連線、勾選選項
 - **演算法比較新**：AWS 加密只能選 AES 系列，沒有 DES、3DES；講義 Lab 用的舊參數（例如 DH Group 2）只是上課練習用，實際環境要選比較新的
 
-## 八、小遊戲：機密專線特派員
+## 八、演練：機密專線特派員
 
 排出五步驟和第一階段的流程、分第一和第二階段、翻牌配對術語、分辨駭客的假消息。
 
-> [!example] 🎮 到小遊戲區玩：[[10 機密專線特派員|機密專線特派員]]
+> [!example] 🎮 到演練場玩：[[10 機密專線特派員|機密專線特派員]]
 ## 本章重點
 
 - VPN 是在公共網路上建一條加密的通道；Site-to-Site 是據點對據點，Remote Access 是員工連回公司。

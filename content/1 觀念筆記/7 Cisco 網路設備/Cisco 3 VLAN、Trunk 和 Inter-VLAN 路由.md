@@ -5,7 +5,7 @@ tags:
   - 網路
   - Cisco
   - VLAN
-description: "VLAN 怎麼把一台交換器切成好幾個廣播網域、Trunk 和 802.1Q 標籤、Native VLAN 不一致的問題、VTP 三種角色、單臂路由讓不同 VLAN 互通，附 VLAN 動畫和大樓網管小遊戲"
+description: "VLAN 怎麼把一台交換器切成好幾個廣播網域、Trunk 和 802.1Q 標籤、Native VLAN 不一致的問題、VTP 三種角色、單臂路由讓不同 VLAN 互通，附 VLAN 動畫和大樓網管演練"
 draft: false
 ---
 
@@ -66,11 +66,11 @@ flowchart TB
 - 子介面和 VLAN 是一對一的關係；Native VLAN 那個沒標籤的封包也要有一個子介面接
 - L3 交換器可以直接在交換器裡做這件事，不用另外接路由器
 
-## 六、小遊戲：大樓網管
+## 六、演練：大樓網管
 
 新玩法：在拓樸圖上**一站一站點**，把封包送到對的地方。接著設定埠、分配 VTP 角色，最後老闆驗收。
 
-> [!example] 🎮 到小遊戲區玩：[[5 大樓網管的 VLAN 任務|大樓網管的 VLAN 任務]]
+> [!example] 🎮 到演練場玩：[[5 大樓網管的 VLAN 任務|大樓網管的 VLAN 任務]]
 ## 本章重點
 
 - 一個 VLAN ＝ 一個廣播網域 ＝ 一個 IP 網段

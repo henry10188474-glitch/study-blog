@@ -115,7 +115,7 @@ docker run -d --name site -p 8081:80 study-blog:v2
 | study-blog:v1 | 1.53 GB | 371 MB | Node.js、套件、Quartz、文章 |
 | study-blog:v2 | 105 MB | 29.4 MB | nginx 和做好的網頁 |
 
-## 六、小遊戲
+## 六、演練
 
 這篇的建置快取變成[[容器實作紀錄總覽|容器除錯偵探]]裡的一個案件：「改一個字，建置就要等好幾分鐘」，看建置紀錄找出 Dockerfile 哪一行讓快取失效。
 

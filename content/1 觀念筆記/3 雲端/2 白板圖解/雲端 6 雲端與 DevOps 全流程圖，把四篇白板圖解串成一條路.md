@@ -44,11 +44,11 @@ draft: false
 
 <iframe src="../../../static/animations/cloud-devops-flow.html" width="100%" height="620" style="border:0;border-radius:8px" loading="lazy" title="雲端與 DevOps 全流程互動動畫"></iframe>
 
-### 看完考考自己：小遊戲
+### 看完考考自己：演練
 
 🚀 你是剛加入 DevOps 團隊的新人：走一遍八段流程、翻牌把工具和工作配對，再站立會議快問快答。
 
-> [!example] 🎮 到小遊戲區玩：[[3 雲端與 DevOps 全流程|雲端與 DevOps 全流程]]
+> [!example] 🎮 到演練場玩：[[3 雲端與 DevOps 全流程|雲端與 DevOps 全流程]]
 ### 完整流程圖
 
 ```mermaid
@@ -244,5 +244,5 @@ flowchart TB
 - [[雲端 4 DevOps 課堂白板圖解]]
 - [[雲端 5 AWS 課堂白板圖解]]：AWS 的白板和架構圖，五個部分都在這一篇
 - [[暖身賽 R2 建置篇，在 AWS 上開 Luanti 遊戲伺服器]]
-- [[VPC 1 怎麼運作，封包從網際網路走到 EC2]]：第 ④ 段網路的細節，附動畫和小遊戲
+- [[VPC 1 怎麼運作，封包從網際網路走到 EC2]]：第 ④ 段網路的細節，附動畫和演練
 %% AI 管理區：結束 %%
