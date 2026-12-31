@@ -1,7 +1,7 @@
 # 只寫跟 Quartz 預設不同的地方，其餘沿用官方預設
 extends: default
 configuration:
-  pageTitle: Henry 的雲端實驗室
+  pageTitle: 網工班學習歷程
   locale: zh-TW
   # 網站網址（儲存庫網站一定要帶 /study-blog），少了這行網站內的連結會 404
   baseUrl: henry10188474-glitch.github.io/study-blog
