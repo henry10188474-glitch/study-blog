@@ -100,3 +100,7 @@ description: 一句話
 - 改 `quartz.config.yaml`、`.github/`、`.obsidian/` 裡的設定（要改先問我）
 - 把任何檔案從 `raw/` 搬到 `content/`（要公開由我自己決定）
 - 自己 git commit 或 push（我在對話裡明確說要上傳時除外）
+
+## 畫 AWS 架構圖
+
+畫任何 AWS 架構圖（文章、動畫、演練場）都照 `_meta/架構圖規範.md`：外框層級、服務類別色、線條和版面都在裡面。範例：`quartz/static/animations/arch-classic.html`。
