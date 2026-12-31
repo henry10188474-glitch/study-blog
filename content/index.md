@@ -18,10 +18,10 @@ description: "雲端、網路與資安的學習筆記和演練紀錄：觀念筆
 <a class="s" href="1-觀念筆記/5-容器與-kubernetes/"><span class="ic t">🐳</span><span><b>容器與 K8s</b><small>Docker、Pod</small></span></a>
 <a class="s" href="1-觀念筆記/3-雲端/"><span class="ic p">☁️</span><span><b>雲端與 DevOps</b><small>CI/CD、白板圖解</small></span></a>
 <a class="s" href="2-實作紀錄/"><span class="ic r">🛠️</span><span><b>實作紀錄</b><small>68 篇動手做</small></span></a>
-<a class="s" href="3-演練場/"><span class="ic g">🎯</span><span><b>演練場</b><small>36 個複習遊戲</small></span></a>
+<a class="s" href="3-演練場/"><span class="ic g">🎯</span><span><b>演練場</b><small>35 個複習遊戲</small></span></a>
 </div></section>
 <section class="w c4"><div class="w-h">最近造訪<small>這台瀏覽器</small></div><div class="w-b rec" id="recent-visits"><div class="empty">還沒有讀過的文章</div></div></section>
-<section class="w c4"><div class="w-h">健康狀態</div><div class="w-b health"><div><span class="ok">✓</span>119 篇筆記　正常</div><div><span class="ok">✓</span>36 個演練　正常</div><div><span class="ok">✓</span>28 個架構動畫　正常</div><div><span class="ok">✓</span>自動部署　GitHub Actions</div></div></section>
+<section class="w c4"><div class="w-h">健康狀態</div><div class="w-b health"><div><span class="ok">✓</span>119 篇筆記　正常</div><div><span class="ok">✓</span>35 個演練　正常</div><div><span class="ok">✓</span>28 個架構動畫　正常</div><div><span class="ok">✓</span>自動部署　GitHub Actions</div></div></section>
 <section class="w c4"><div class="w-h">學習用量<small>這台瀏覽器</small></div><div class="w-b use" id="player-status"></div></section>
 <section class="w c4"><div class="w-h">歡迎</div><div class="w-b" style="line-height:1.75">第一次來？先看 AWS 全景架構圖，知道每個服務在哪，再去演練場考自己。<p style="margin:10px 0 0"><a class="btn" href="1-觀念筆記/4-aws/aws-1-全景架構圖和常用服務">開始導覽</a></p></div></section>
 <section class="w"><div class="w-h">快速開始<small>不知道從哪開始就點這裡</small></div><div class="w-b qs">
