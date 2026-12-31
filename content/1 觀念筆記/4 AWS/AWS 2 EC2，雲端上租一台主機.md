@@ -21,20 +21,19 @@ EC2 就是在 AWS 上租一台電腦。課程網站最後就是跑在一台 EC2 
 像租一間套房：映像檔是房間的裝潢（裝好什麼系統），機型是坪數，子網路是蓋在哪一區，安全群組是大門的門禁，IAM 角色是房客的通行證。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  ami[映像檔 AMI<br/>Amazon Linux 2023]:::key --> ec2[EC2 主機<br/>t3.micro]:::db
-  type[機型]:::key --> ec2
-  sub[子網路<br/>公有才連得到]:::key --> ec2
-  sg[安全群組<br/>開 80 和 22]:::key --> ec2
-  role[IAM 角色<br/>讀 S3 的權限]:::key --> ec2
-  ud[User Data<br/>開機自動跑的腳本]:::step --> ec2
-  ec2 --> site[課程網站上線]:::person
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  ami[映像檔 AMI<br/>Amazon Linux 2023]:::aws_compute --> ec2[EC2 主機<br/>t3.micro]:::aws_compute
+  type[機型]:::aws_plain --> ec2
+  sub[子網路<br/>公有才連得到]:::aws_network --> ec2
+  sg[安全群組<br/>開 80 和 22]:::aws_security --> ec2
+  role[IAM 角色<br/>讀 S3 的權限]:::aws_security --> ec2
+  ud[User Data<br/>開機自動跑的腳本]:::aws_plain --> ec2
+  ec2 --> site[課程網站上線]:::aws_plain
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 ## 二、互動動畫

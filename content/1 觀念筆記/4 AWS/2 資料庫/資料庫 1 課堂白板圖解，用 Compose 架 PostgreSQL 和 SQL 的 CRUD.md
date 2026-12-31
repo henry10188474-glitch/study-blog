@@ -228,20 +228,22 @@ flowchart TB
 ### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  rds[(RDS<br/>AWS 代管的資料庫)]:::db
-  rds --> c1[建立<br/>選引擎和規格就開好]:::step
-  rds --> c2[連線<br/>帳密，或 IAM 驗證]:::step
-  rds --> c3[權限<br/>GRANT 加上 IAM、安全群組]:::step
-  rds --> c4[資料操作<br/>一樣寫 SQL]:::local
-  rds --> c5[效能監控<br/>CloudWatch、Performance Insights]:::step
-  rds --> c6[優化<br/>索引、Parameter group、Option group]:::step
-  rds --> c7[備份還原<br/>快照、時間點還原]:::step
-  c7 --> h1[高可用<br/>Multi-AZ 自動切換]:::db
-  c7 --> h2[讀寫分離<br/>唯讀副本]:::db
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  rds[(RDS<br/>AWS 代管的資料庫)]:::aws_database
+  rds --> c1[建立<br/>選引擎和規格就開好]:::aws_plain
+  rds --> c2[連線<br/>帳密，或 IAM 驗證]:::aws_security
+  rds --> c3[權限<br/>GRANT 加上 IAM、安全群組]:::aws_security
+  rds --> c4[資料操作<br/>一樣寫 SQL]:::aws_plain
+  rds --> c5[效能監控<br/>CloudWatch、Performance Insights]:::aws_mgmt
+  rds --> c6[優化<br/>索引、Parameter group、Option group]:::aws_plain
+  rds --> c7[備份還原<br/>快照、時間點還原]:::aws_plain
+  c7 --> h1[高可用<br/>Multi-AZ 自動切換]:::aws_plain
+  c7 --> h2[讀寫分離<br/>唯讀副本]:::aws_database
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解

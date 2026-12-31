@@ -234,24 +234,23 @@ flowchart TD
 #### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
   subgraph ec2 [EC2]
-    app[APP]:::local --> log[Log]:::local
-    agent[Agent]:::step
+    app[APP]:::aws_plain --> log[Log]:::aws_plain
+    agent[Agent]:::aws_mgmt
     log --> agent
   end
-  ec2 -->|主機指標| data[Data]:::cloud
+  ec2 -->|主機指標| data[Data]:::aws_plain
   agent -->|記憶體、Log| data
-  data --> metric[Metric]:::cloud
-  metric --> alarm{Alarm}:::bad
-  alarm --> mail([Email 通知]):::person
-  alarm --> auto[自動處理]:::step --> event[Event<br/>Event-Driven Architecture]:::step
-  metric --> dash[Dashboard<br/>決定一個應用要看哪些指標]:::cloud
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  data --> metric[Metric]:::aws_plain
+  metric --> alarm{Alarm}:::aws_bad
+  alarm --> mail([Email 通知]):::aws_plain
+  alarm --> auto[自動處理]:::aws_plain --> event[Event<br/>Event-Driven Architecture]:::aws_plain
+  metric --> dash[Dashboard<br/>決定一個應用要看哪些指標]:::aws_plain
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -469,21 +468,24 @@ flowchart LR
 沿著白板右上角的線，想像有人打開相簿。實線表示網站請求或管理操作，虛線標示權限和監控。相簿是用來說明白板的例子。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  u[使用者開啟相簿]:::person --> net
+  u[使用者開啟相簿]:::aws_plain --> net
   subgraph vpc [VPC 網路環境]
-    net[網站入口]:::cloud --> srv[EC2 網頁伺服器]:::local
+    net[網站入口]:::aws_plain --> srv[EC2 網頁伺服器]:::aws_compute
   end
-  srv -->|讀取照片| data[S3 儲存桶]:::cloud
-  perm[IAM 角色與權限]:::bad -.->|允許讀取指定照片| srv
-  srv -.->|CPU 使用率| cw[CloudWatch 效能監控]:::step
-  admin[管理員]:::person -->|調整安全群組| net
-  admin -.->|記錄變更操作| trail[CloudTrail 操作紀錄]:::step
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  srv -->|讀取照片| data[S3 儲存桶]:::aws_storage
+  perm[IAM 角色與權限]:::aws_bad -.->|允許讀取指定照片| srv
+  srv -.->|CPU 使用率| cw[CloudWatch 效能監控]:::aws_mgmt
+  admin[管理員]:::aws_plain -->|調整安全群組| net
+  admin -.->|記錄變更操作| trail[CloudTrail 操作紀錄]:::aws_mgmt
+  style vpc fill:#ffffff,stroke:#248814,color:#248814
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_storage fill:#7AA116,stroke:#7AA116,color:#ffffff
+  style vpc fill:#ffffff,stroke:#248814,color:#248814
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -525,17 +527,16 @@ flowchart TB
 #### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
   subgraph tpl [同一份 template.yaml]
-    p[Parameters 輸入參數・選填]:::local
-    r[Resources 要建的資源・必填]:::local
-    o[Outputs 顯示結果・選填]:::local
+    p[Parameters 輸入參數・選填]:::aws_plain
+    r[Resources 要建的資源・必填]:::aws_plain
+    o[Outputs 顯示結果・選填]:::aws_plain
   end
-  tpl --> cf[CloudFormation]:::cloud --> stack[堆疊中的資源]:::cloud
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  tpl --> cf[CloudFormation]:::aws_mgmt --> stack[堆疊中的資源]:::aws_mgmt
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -569,22 +570,21 @@ flowchart LR
 這張圖把 01 白板下方的「變更的正常程序」接到變更集實作。原照右下綠字看不清楚，驗收和回滾是補充說明。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  me[管理員提出變更]:::person --> tpl[修改範本]:::local
-  tpl --> verify[確認權限與驗證範本]:::step --> cs[建立變更集 Change Set]:::cloud
-  cs --> review{變更符合預期嗎？}:::step
+  me[管理員提出變更]:::aws_plain --> tpl[修改範本]:::aws_plain
+  tpl --> verify[確認權限與驗證範本]:::aws_plain --> cs[建立變更集 Change Set]:::aws_mgmt
+  cs --> review{變更符合預期嗎？}:::aws_plain
   review -->|否| tpl
-  review -->|是| run[執行變更集]:::cloud
-  run --> result{堆疊更新成功嗎？}:::step
-  result -->|是| done[驗收服務與監控]:::step
-  result -->|否| fail[查堆疊事件與回滾狀態]:::bad
-  manual[手動修改資源]:::person -.->|可能造成| drift[漂移 Drift]:::bad
+  review -->|是| run[執行變更集]:::aws_mgmt
+  run --> result{堆疊更新成功嗎？}:::aws_mgmt
+  result -->|是| done[驗收服務與監控]:::aws_plain
+  result -->|否| fail[查堆疊事件與回滾狀態]:::aws_bad
+  manual[手動修改資源]:::aws_plain -.->|可能造成| drift[漂移 Drift]:::aws_bad
   drift -.->|核對差異後決定怎麼改| me
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -623,29 +623,29 @@ flowchart TB
 先沿著 Quartz 那一支看這篇文章怎麼上線。再看 AWS 那一支，想想如果成品換成 Docker 映像檔，誰會負責儲存、誰會負責執行？
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  dev[工程師在地端修改檔案]:::person -->|git push| repo[GitHub 儲存庫]:::local
-  repo --> actions[GitHub Actions 讀取工作流程]:::step
+  dev[工程師在地端修改檔案]:::aws_plain -->|git push| repo[GitHub 儲存庫]:::aws_plain
+  repo --> actions[GitHub Actions 讀取工作流程]:::aws_plain
   subgraph blog [這個部落格實際走的路]
-    build[Quartz 建置靜態網頁]:::step --> artifact[保存網站成品]:::local
-    artifact --> test[檢查首頁和文章]:::step -->|通過| pages[GitHub Pages 發布]:::local
+    build[Quartz 建置靜態網頁]:::aws_plain --> artifact[保存網站成品]:::aws_plain
+    artifact --> test[檢查首頁和文章]:::aws_plain -->|通過| pages[GitHub Pages 發布]:::aws_plain
   end
   subgraph demo [AWS 容器部署範例]
-    image[測試程式並建置 Docker 映像檔]:::step --> scan[掃描映像檔]:::bad
-    scan -->|通過後 docker push| ecr[Amazon ECR 儲存映像檔]:::cloud
-    ecr -->|部署新版| ecs[Amazon ECS 執行容器]:::cloud
-    ecs --> mon[CloudWatch 監控]:::cloud
+    image[測試程式並建置 Docker 映像檔]:::aws_compute --> scan[掃描映像檔]:::aws_bad
+    scan -->|通過後 docker push| ecr[Amazon ECR 儲存映像檔]:::aws_compute
+    ecr -->|部署新版| ecs[Amazon ECS 執行容器]:::aws_compute
+    ecs --> mon[CloudWatch 監控]:::aws_mgmt
   end
   actions -->|目前的 deploy.yml| build
   actions -->|另設工作流程| image
-  tpl[基礎設施範本 template.yaml]:::local --> cf[CloudFormation]:::cloud
+  tpl[基礎設施範本 template.yaml]:::aws_plain --> cf[CloudFormation]:::aws_mgmt
   cf -.->|預先建立儲存庫| ecr
   cf -.->|配置執行環境| ecs
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -768,32 +768,31 @@ flowchart LR
 左邊是團隊怎麼分工，中間是程式怎麼一路變成 AWS 上的容器，右邊是上線之後怎麼留下紀錄。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
   subgraph team [團隊分工]
-    p1[組員 A＋Agent]:::person
-    p2[組員 B＋Agent]:::person
-    lead[負責看進度的人<br/>（看不清楚）]:::person
+    p1[組員 A＋Agent]:::aws_mgmt
+    p2[組員 B＋Agent]:::aws_mgmt
+    lead[負責看進度的人<br/>（看不清楚）]:::aws_plain
   end
-  p1 --> gh[GitHub]:::local
+  p1 --> gh[GitHub]:::aws_plain
   p2 --> gh
-  gh --> issue[Issue 追蹤<br/>流程動態]:::step
+  gh --> issue[Issue 追蹤<br/>流程動態]:::aws_plain
   issue --> lead
   subgraph pipe [程式怎麼上線]
-    t[測試]:::step --> pk[封裝]:::step --> img[Image]:::local --> sec[安全檢測<br/>Trivy]:::step --> hub[(Docker Hub)]:::local
+    t[測試]:::aws_plain --> pk[封裝]:::aws_plain --> img[Image]:::aws_plain --> sec[安全檢測<br/>Trivy]:::aws_plain --> hub[(Docker Hub)]:::aws_plain
   end
   gh --> t
-  cfn[CloudFormation 範本<br/>IaC]:::local -->|放在| gh
-  hub --> aws[AWS 上的容器]:::cloud
+  cfn[CloudFormation 範本<br/>IaC]:::aws_mgmt -->|放在| gh
+  hub --> aws[AWS 上的容器]:::aws_plain
   cfn -->|建出資源| aws
   subgraph record [上線之後留下紀錄]
-    ops[好幾個人<br/>操作 AWS]:::person --> trail[CloudTrail<br/>誰、幾點、做了什麼]:::cloud
-    ops --> cfg[AWS Config<br/>設定變成什麼樣子]:::cloud
+    ops[好幾個人<br/>操作 AWS]:::aws_plain --> trail[CloudTrail<br/>誰、幾點、做了什麼]:::aws_mgmt
+    ops --> cfg[AWS Config<br/>設定變成什麼樣子]:::aws_plain
   end
   aws --- ops
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -844,24 +843,30 @@ flowchart LR
 #### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  onprem[地端機房<br/>舊伺服器、資料]:::local
-  user[使用者<br/>瀏覽器、手機]:::person
+  onprem[地端機房<br/>舊伺服器、資料]:::aws_plain
+  user[使用者<br/>瀏覽器、手機]:::aws_plain
   subgraph region [AWS 區域，例如雪梨]
     subgraph vpc [VPC 私有網路]
-      pub[公有子網路<br/>EC2 網站主機]:::cloud --> pri[私有子網路<br/>RDS 資料庫]:::cloud
+      pub[公有子網路<br/>EC2 網站主機]:::aws_network --> pri[私有子網路<br/>RDS 資料庫]:::aws_network
     end
-    s3[S3<br/>檔案、照片、備份]:::cloud
-    cw[CloudWatch<br/>監控與警報]:::cloud
-    iam[IAM<br/>誰能做什麼]:::bad
+    s3[S3<br/>檔案、照片、備份]:::aws_storage
+    cw[CloudWatch<br/>監控與警報]:::aws_mgmt
+    iam[IAM<br/>誰能做什麼]:::aws_bad
   end
   onprem -->|搬資料、搬程式| pub
   onprem -->|上傳檔案| s3
   user --> pub
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  style region fill:#ffffff,stroke:#147EBA,stroke-dasharray:5 4,color:#147EBA
+  style vpc fill:#E6F2F8,stroke:#E6F2F8,color:#147EBA
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_storage fill:#7AA116,stroke:#7AA116,color:#ffffff
+  style region fill:#ffffff,stroke:#147EBA,stroke-dasharray:5 4,color:#147EBA
+  style vpc fill:#E6F2F8,stroke:#E6F2F8,color:#147EBA
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -900,19 +905,18 @@ flowchart LR
 #### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
   subgraph dev [Dev 開發]
-    plan[計畫<br/>需求、分工]:::person --> code[寫程式<br/>Git、GitHub]:::local --> ci[建置、測試<br/>GitHub Actions]:::step
+    plan[計畫<br/>需求、分工]:::aws_plain --> code[寫程式<br/>Git、GitHub]:::aws_plain --> ci[建置、測試<br/>GitHub Actions]:::aws_plain
   end
   subgraph ops [Ops 維運]
-    deploy[部署<br/>Docker、AWS、GCP]:::step --> run[維運<br/>主機、容器運作]:::cloud --> mon[監控<br/>Prometheus、CloudWatch]:::cloud
+    deploy[部署<br/>Docker、AWS、GCP]:::aws_plain --> run[維運<br/>主機、容器運作]:::aws_plain --> mon[監控<br/>Prometheus、CloudWatch]:::aws_mgmt
   end
   ci --> deploy
   mon -.->|回饋給下一輪| plan
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -956,19 +960,18 @@ flowchart LR
 #### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
   subgraph gh [GitHub 這邊]
-    edit[改設定<br/>docker-compose.yml]:::person --> push[git push<br/>合併到 main]:::local --> act[GitHub Actions<br/>檢查、觸發部署]:::step
+    edit[改設定<br/>docker-compose.yml]:::aws_plain --> push[git push<br/>合併到 main]:::aws_plain --> act[GitHub Actions<br/>檢查、觸發部署]:::aws_plain
   end
   subgraph aws [AWS 這邊]
-    role[IAM 角色<br/>OIDC 臨時權限]:::bad --> ssm[SSM Run Command<br/>不用開 SSH]:::cloud --> ec2[EC2 主機<br/>更新並重啟容器]:::cloud
+    role[IAM 角色<br/>OIDC 臨時權限]:::aws_bad --> ssm[SSM Run Command<br/>不用開 SSH]:::aws_plain --> ec2[EC2 主機<br/>更新並重啟容器]:::aws_compute
   end
   act --> role
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -1065,32 +1068,33 @@ permissions:
 #### 架構圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  me[我]:::person
+  me[我]:::aws_plain
   subgraph pc [我的筆電 Windows]
-    obs[Obsidian<br/>寫部落格文章]:::local
-    vb[VirtualBox、Vagrant<br/>Linux、K8s 練習 VM]:::local
-    browser[瀏覽器<br/>AWS 主控台]:::local
+    obs[Obsidian<br/>寫部落格文章]:::aws_plain
+    vb[VirtualBox、Vagrant<br/>Linux、K8s 練習 VM]:::aws_network
+    browser[瀏覽器<br/>AWS 主控台]:::aws_plain
   end
   subgraph gh [GitHub]
-    repo[study-blog repo]:::local --> act[GitHub Actions<br/>build、test、deploy]:::step --> pages[GitHub Pages<br/>部落格網站]:::cloud
-    lab[課程範本 repo]:::local --> cs[Codespaces<br/>Docker、Prometheus 練習]:::cloud
+    repo[study-blog repo]:::aws_plain --> act[GitHub Actions<br/>build、test、deploy]:::aws_plain --> pages[GitHub Pages<br/>部落格網站]:::aws_plain
+    lab[課程範本 repo]:::aws_plain --> cs[Codespaces<br/>Docker、Prometheus 練習]:::aws_plain
   end
   subgraph aws [AWS]
-    mine[自己的練習帳號<br/>CloudFormation、EC2]:::cloud
-    team[組上的帳號<br/>暖身賽 Luanti]:::bad
+    mine[自己的練習帳號<br/>CloudFormation、EC2]:::aws_mgmt
+    team[組上的帳號<br/>暖身賽 Luanti]:::aws_bad
   end
-  hub[Docker Hub<br/>映像檔]:::cloud
+  hub[Docker Hub<br/>映像檔]:::aws_compute
   me --> obs -->|git push| repo
   me --> browser --> mine
   browser --> team
   me --> vb
   cs -->|docker push| hub
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -1145,22 +1149,24 @@ flowchart LR
 #### 架構圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  dev[工程師]:::person --> br[feature branch]:::local --> pr[PR 審查<br/>合併到 main]:::local
-  pr --> ci[CI 建置、測試<br/>建一次映像檔]:::step --> reg[映像檔倉庫<br/>例如 ECR]:::cloud
+  dev[工程師]:::aws_plain --> br[feature branch]:::aws_plain --> pr[PR 審查<br/>合併到 main]:::aws_plain
+  pr --> ci[CI 建置、測試<br/>建一次映像檔]:::aws_compute --> reg[映像檔倉庫<br/>例如 ECR]:::aws_compute
   subgraph envs [三套環境，最好分開帳號或 VPC]
-    d[開發環境 Dev<br/>隨便試]:::cloud --> s[測試環境 Staging<br/>跟正式一樣的設定]:::cloud --> p[正式環境 Prod<br/>真正的使用者]:::bad
+    d[開發環境 Dev<br/>隨便試]:::aws_plain --> s[測試環境 Staging<br/>跟正式一樣的設定]:::aws_plain --> p[正式環境 Prod<br/>真正的使用者]:::aws_bad
   end
   reg --> d
   reg --> s
-  ok[人工確認<br/>或自動測試通過]:::person -.-> p
+  ok[人工確認<br/>或自動測試通過]:::aws_plain -.-> p
   reg --> p
-  p --> mon[監控、警報]:::step
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  p --> mon[監控、警報]:::aws_mgmt
+  style envs fill:#ffffff,stroke:#248814,color:#248814
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  style envs fill:#ffffff,stroke:#248814,color:#248814
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -1232,29 +1238,31 @@ flowchart LR
 #### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  dev([工程師]):::person -->|add、commit| local[本機分支]:::local
-  local -->|PR 合併| gh[(GitHub)]:::cloud
-  gh --> ci[測試、打包、儲存]:::step --> deploy[部署]:::step
+  dev([工程師]):::aws_plain -->|add、commit| local[本機分支]:::aws_plain
+  local -->|PR 合併| gh[(GitHub)]:::aws_plain
+  gh --> ci[測試、打包、儲存]:::aws_plain --> deploy[部署]:::aws_plain
   subgraph acct [AWS Account]
-    prod[EC2 正式]:::local
-    test[EC2 測試]:::local
-    role[IAM Role 權限]:::cloud
-    s3[(S3 資料)]:::cloud
+    prod[EC2 正式]:::aws_compute
+    test[EC2 測試]:::aws_compute
+    role[IAM Role 權限]:::aws_security
+    s3[(S3 資料)]:::aws_storage
   end
   deploy --> prod
   deploy --> test
   role --> prod
   role --> s3
-  out([外人]):::person -->|只開必要的門| prod
-  prod --> cw[CloudWatch<br/>硬體指標、軟體 Log、Filter、Dashboard]:::cloud
-  acct --> ct[CloudTrail<br/>行為紀錄]:::step
-  tag[預算、項目 Tag]:::cloud --> acct
-  manager([有權限的人]):::person -.->|Email 通知| acct
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  out([外人]):::aws_plain -->|只開必要的門| prod
+  prod --> cw[CloudWatch<br/>硬體指標、軟體 Log、Filter、Dashboard]:::aws_mgmt
+  acct --> ct[CloudTrail<br/>行為紀錄]:::aws_mgmt
+  tag[預算、項目 Tag]:::aws_plain --> acct
+  manager([有權限的人]):::aws_plain -.->|Email 通知| acct
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
+  classDef aws_storage fill:#7AA116,stroke:#7AA116,color:#ffffff
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解

@@ -14,15 +14,15 @@ draft: false
 ## 一、這篇的流程
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  a["主機 cxcxc-app-host<br/>有 IAM 角色"]:::ok --> b["政策 ConnectReviewsDb<br/>准許用 cxcxc_app_iam 連這座資料庫"]:::step
-  b --> c["generate-db-auth-token<br/>短效憑證，15 分鐘到期"]:::step
-  c --> d[("RDS 檢查憑證<br/>帳號要有 rds_iam")]:::db
-  d --> e["查詢成功，刪表一樣被擋"]:::ok
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef ok fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  a["主機 cxcxc-app-host<br/>有 IAM 角色"]:::aws_security --> b["政策 ConnectReviewsDb<br/>准許用 cxcxc_app_iam 連這座資料庫"]:::aws_security
+  b --> c["generate-db-auth-token<br/>短效憑證，15 分鐘到期"]:::aws_plain
+  c --> d[("RDS 檢查憑證<br/>帳號要有 rds_iam")]:::aws_database
+  d --> e["查詢成功，刪表一樣被擋"]:::aws_plain
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 ## 二、先看記憶體夠不夠（動作 1）

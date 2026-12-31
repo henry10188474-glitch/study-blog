@@ -21,18 +21,17 @@ draft: false
 像一間倉庫：儲存貯體是整間倉庫（名字全世界不能撞），物件是一箱一箱的貨，key 是貨架上的位置標籤，版本控制是每箱貨都留舊版。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  you[上傳照片]:::person --> bk[儲存貯體<br/>course-site-photos]:::db
-  bk --> obj[物件<br/>photos/aws-saa/xxx.jpg]:::db
-  out[外面的人直接開網址]:::bad -.->|403 拒絕| obj
-  ec2[EC2 掛 IAM 角色]:::key -->|讀得到| obj
-  ver[版本控制]:::key -.->|刪錯也能救| obj
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  you[上傳照片]:::aws_plain --> bk[儲存貯體<br/>course-site-photos]:::aws_storage
+  bk --> obj[物件<br/>photos/aws-saa/xxx.jpg]:::aws_plain
+  out[外面的人直接開網址]:::aws_bad -.->|403 拒絕| obj
+  ec2[EC2 掛 IAM 角色]:::aws_compute -->|讀得到| obj
+  ver[版本控制]:::aws_plain -.->|刪錯也能救| obj
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_storage fill:#7AA116,stroke:#7AA116,color:#ffffff
 ```
 
 ## 二、互動動畫

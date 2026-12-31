@@ -15,17 +15,17 @@ draft: false
 ## 一、一張圖看五種用途
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  t["範本 YAML<br/>把資源寫成一份清單"]:::local --> u1["① 建立<br/>一次建出整套環境"]:::step
-  u1 --> u2["② 變更<br/>變更集先預覽再執行"]:::step
-  u2 --> u3["③ 稽核<br/>漂移偵測抓出手動修改"]:::bad
-  u3 --> u4["④ 復原<br/>壞了用同一份範本重建"]:::db
-  t -.放進 Git.-> u5["⑤ 自動化<br/>IaC：PR 審查、合併後自動套用"]:::db
+  t["範本 YAML<br/>把資源寫成一份清單"]:::aws_plain --> u1["① 建立<br/>一次建出整套環境"]:::aws_plain
+  u1 --> u2["② 變更<br/>變更集先預覽再執行"]:::aws_mgmt
+  u2 --> u3["③ 稽核<br/>漂移偵測抓出手動修改"]:::aws_bad
+  u3 --> u4["④ 復原<br/>壞了用同一份範本重建"]:::aws_plain
+  t -.放進 Git.-> u5["⑤ 自動化<br/>IaC：PR 審查、合併後自動套用"]:::aws_plain
   u5 -.-> u1
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 ## 二、五種用途對照表

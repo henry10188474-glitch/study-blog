@@ -129,21 +129,32 @@ draft: false
 > - **CloudFront**：CDN，把網站內容快取到世界各地的節點，讓使用者從最近的地方拿。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  U[使用者] --> IGW[Internet Gateway]
+  U[使用者]:::aws_plain --> IGW[Internet Gateway]:::aws_network
   subgraph VPC 10.0.0.0/16
     subgraph 公有子網路
-      ALB[負載平衡器] --> EC2a[EC2]
-      ALB --> EC2b[EC2]
-      NAT[NAT Gateway]
+      ALB[負載平衡器]:::aws_plain --> EC2a[EC2]:::aws_compute
+      ALB --> EC2b[EC2]:::aws_compute
+      NAT[NAT Gateway]:::aws_network
     end
     subgraph 私有子網路
-      DB[(RDS 資料庫)]
+      DB[(RDS 資料庫)]:::aws_database
     end
     EC2a --> DB
     EC2b --> DB
   end
   IGW --> ALB
+  style VPC fill:#ffffff,stroke:#248814,color:#248814
+  style 公有子網路 fill:#E9F3E6,stroke:#E9F3E6,color:#248814
+  style 私有子網路 fill:#E6F2F8,stroke:#E6F2F8,color:#147EBA
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  style VPC fill:#ffffff,stroke:#248814,color:#248814
+  style 公有子網路 fill:#E9F3E6,stroke:#E9F3E6,color:#248814
+  style 私有子網路 fill:#E6F2F8,stroke:#E6F2F8,color:#147EBA
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解

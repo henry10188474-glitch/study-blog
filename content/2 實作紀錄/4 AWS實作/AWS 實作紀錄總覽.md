@@ -22,16 +22,21 @@ AWS 各個服務是做什麼的，可以先看 [[AWS 1 全景架構圖和常用�
 ## 一、整個架構
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  U[訪客瀏覽器] -- HTTP 80 --> IGW[course-site-igw]
+  U[訪客瀏覽器]:::aws_plain -- HTTP 80 --> IGW[course-site-igw]:::aws_network
   subgraph VPC[course-site-vpc 10.0.0.0/16]
     subgraph PUB[public1 子網路]
-      EC2[EC2 course-site-web<br/>nginx 容器]
+      EC2[EC2 course-site-web<br/>nginx 容器]:::aws_compute
     end
   end
   IGW --> EC2
-  EC2 -- course-site-role<br/>S3 唯讀 --> S3[(S3<br/>course-site-photos-xxxxx)]
-  GH[GitHub course-site] -- 開機時 git clone --> EC2
+  EC2 -- course-site-role<br/>S3 唯讀 --> S3[(S3<br/>course-site-photos-xxxxx)]:::aws_storage
+  GH[GitHub course-site]:::aws_plain -- 開機時 git clone --> EC2
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_storage fill:#7AA116,stroke:#7AA116,color:#ffffff
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解

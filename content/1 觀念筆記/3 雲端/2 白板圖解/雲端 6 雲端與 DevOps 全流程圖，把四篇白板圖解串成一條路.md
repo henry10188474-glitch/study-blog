@@ -52,54 +52,55 @@ draft: false
 ### 完整流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
   subgraph s1 [① 寫程式和版本控制]
     direction LR
-    g1[寫程式<br/>工作目錄]:::local --> g2[暫存區<br/>git add]:::local --> g3[本機儲存庫<br/>git commit]:::local --> g4[GitHub<br/>git push]:::cloud --> g5[開分支、發 PR<br/>審查後合併]:::cloud
-    c1[組員和 Agent<br/>分工]:::person --> c2[Issue 追蹤<br/>流程動態]:::cloud --> g1
+    g1[寫程式<br/>工作目錄]:::aws_plain --> g2[暫存區<br/>git add]:::aws_plain --> g3[本機儲存庫<br/>git commit]:::aws_plain --> g4[GitHub<br/>git push]:::aws_plain --> g5[開分支、發 PR<br/>審查後合併]:::aws_plain
+    c1[組員和 Agent<br/>分工]:::aws_mgmt --> c2[Issue 追蹤<br/>流程動態]:::aws_plain --> g1
   end
   subgraph s2 [② 自動化建置]
     direction LR
-    a1[自動測試<br/>沒過就停]:::step --> a2[建置映像檔<br/>docker build]:::step --> a3[上傳倉庫<br/>docker push]:::step --> a4[(Docker Hub)]:::cloud
-    a1 --> a5[建置部落格<br/>Quartz 轉網頁]:::step
+    a1[自動測試<br/>沒過就停]:::aws_plain --> a2[建置映像檔<br/>docker build]:::aws_compute --> a3[上傳倉庫<br/>docker push]:::aws_plain --> a4[(Docker Hub)]:::aws_plain
+    a1 --> a5[建置部落格<br/>Quartz 轉網頁]:::aws_plain
   end
   subgraph s3 [③ 部署上線]
     direction LR
-    d1[路線 A<br/>GitHub Pages]:::cloud
-    d2[路線 B<br/>主機 docker pull、run]:::cloud
-    d3[路線 C<br/>SSM 部署到 EC2<br/>OIDC 借 IAM Role]:::cloud
-    d4([使用者看網站<br/>或連進遊戲]):::person
+    d1[路線 A<br/>GitHub Pages]:::aws_plain
+    d2[路線 B<br/>主機 docker pull、run]:::aws_plain
+    d3[路線 C<br/>SSM 部署到 EC2<br/>OIDC 借 IAM Role]:::aws_compute
+    d4([使用者看網站<br/>或連進遊戲]):::aws_plain
     d1 --> d4
     d2 --> d4
   end
   subgraph s4 [④ 網路 VPC]
     direction LR
-    v1([使用者]):::person --> v2[Internet Gateway]:::cloud --> v3[公有子網路路由表]:::cloud --> v4[NACL]:::cloud --> v5[Security Group]:::cloud --> v6[EC2 網頁伺服器]:::cloud
-    v6 -->|內部連線| v7[私有子網路的機器]:::cloud
-    v7 -->|連外| v8[NAT Gateway]:::cloud
-    v7 -->|連 S3| v9[VPC Endpoint]:::cloud
+    v1([使用者]):::aws_plain --> v2[Internet Gateway]:::aws_network --> v3[公有子網路路由表]:::aws_network --> v4[NACL]:::aws_network --> v5[Security Group]:::aws_security --> v6[EC2 網頁伺服器]:::aws_compute
+    v6 -->|內部連線| v7[私有子網路的機器]:::aws_network
+    v7 -->|連外| v8[NAT Gateway]:::aws_network
+    v7 -->|連 S3| v9[VPC Endpoint]:::aws_network
   end
   subgraph s5 [⑤ 主機和儲存]
     direction LR
-    h1[EC2 主機<br/>AMI、EBS、ENI、Key pair<br/>User Data、IAM Role]:::cloud
-    h2[Elastic IP<br/>停機再開 IP 不變]:::cloud
-    h3[User Data 只在<br/>第一次開機執行]:::bad
-    h4[(S3 儲存桶<br/>在 VPC 外面)]:::cloud
+    h1[EC2 主機<br/>AMI、EBS、ENI、Key pair<br/>User Data、IAM Role]:::aws_compute
+    h2[Elastic IP<br/>停機再開 IP 不變]:::aws_plain
+    h3[User Data 只在<br/>第一次開機執行]:::aws_bad
+    h4[(S3 儲存桶<br/>在 VPC 外面)]:::aws_storage
     h1 --- h2
     h1 --- h3
   end
   subgraph s6 [⑥ 監控和稽核]
     direction LR
-    m1[CloudWatch<br/>指標、Log、Dashboard]:::cloud --> m2[警報 Alarm]:::cloud --> m3[SNS 寄 Email]:::cloud
-    m4[CloudTrail<br/>誰改了什麼]:::cloud
-    m5[預算和 Tag<br/>照專案分帳]:::cloud
-    m6[AWS Config<br/>設定變成什麼樣子]:::cloud
+    m1[CloudWatch<br/>指標、Log、Dashboard]:::aws_mgmt --> m2[警報 Alarm]:::aws_mgmt --> m3[SNS 寄 Email]:::aws_mgmt
+    m4[CloudTrail<br/>誰改了什麼]:::aws_mgmt
+    m5[預算和 Tag<br/>照專案分帳]:::aws_plain
+    m6[AWS Config<br/>設定變成什麼樣子]:::aws_plain
   end
   subgraph s7 [⑦ IaC 和 DevSecOps]
     direction LR
-    i1[寫範本<br/>Parameters、Resources、Outputs]:::local --> i2[CloudFormation]:::cloud --> i3[Stack 堆疊]:::cloud
-    i3 -.-> i4[有人在主控台手動改<br/>漂移 MODIFIED]:::bad --> i5[改範本、建變更集<br/>確認才套用]:::local
-    t1[建好的映像檔<br/>和專案資料夾]:::local --> t2[Trivy 掃描<br/>系統層、專案層、封裝層]:::step --> t3[有修補方法的嚴重問題<br/>修好才上線]:::bad
+    i1[寫範本<br/>Parameters、Resources、Outputs]:::aws_plain --> i2[CloudFormation]:::aws_mgmt --> i3[Stack 堆疊]:::aws_mgmt
+    i3 -.-> i4[有人在主控台手動改<br/>漂移 MODIFIED]:::aws_bad --> i5[改範本、建變更集<br/>確認才套用]:::aws_mgmt
+    t1[建好的映像檔<br/>和專案資料夾]:::aws_compute --> t2[Trivy 掃描<br/>系統層、專案層、封裝層]:::aws_plain --> t3[有修補方法的嚴重問題<br/>修好才上線]:::aws_bad
   end
   s1 -->|合併進 main，觸發自動流程| s2
   s2 -->|建置好的網頁和映像檔| s3
@@ -108,18 +109,23 @@ flowchart TB
   s5 -->|送指標和 Log| s6
   subgraph s8 [⑧ 資料庫]
     direction LR
-    b1[docker-compose.yml<br/>和 .env 密碼]:::local --> b2[(PostgreSQL 容器<br/>資料存 volume)]:::cloud
-    b3[pgAdmin]:::local -->|5432 port| b2
-    b2 --> b4[建表 + CRUD<br/>INSERT、SELECT、UPDATE、DELETE]:::step --> b5[危險動作包進交易<br/>BEGIN → COMMIT 或 ROLLBACK]:::bad
-    b2 -.搬上雲.-> b6[(RDS 代管<br/>備份、Multi-AZ 交給 AWS)]:::cloud
+    b1[docker-compose.yml<br/>和 .env 密碼]:::aws_plain --> b2[(PostgreSQL 容器<br/>資料存 volume)]:::aws_database
+    b3[pgAdmin]:::aws_plain -->|5432 port| b2
+    b2 --> b4[建表 + CRUD<br/>INSERT、SELECT、UPDATE、DELETE]:::aws_plain --> b5[危險動作包進交易<br/>BEGIN → COMMIT 或 ROLLBACK]:::aws_bad
+    b2 -.搬上雲.-> b6[(RDS 代管<br/>備份、Multi-AZ 交給 AWS)]:::aws_database
   end
   s6 ~~~ s7
   s7 ~~~ s8
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  style s4 fill:#ffffff,stroke:#248814,color:#248814
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
+  classDef aws_storage fill:#7AA116,stroke:#7AA116,color:#ffffff
+  style s4 fill:#ffffff,stroke:#248814,color:#248814
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -189,24 +195,26 @@ flowchart TB
 上面那張是課堂上學的做法。到了公司，最常見的是程式碼走 CI/CD、架構走 IaC、前端用託管平台，三條線都從 Git 開始。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
   subgraph app [程式碼：CI/CD 自動化]
     direction LR
-    p1[開分支寫程式<br/>git push]:::local --> p2[發 PR<br/>審查後合併]:::cloud --> p3[CI 自動測試]:::step --> p4[建置映像檔<br/>掃描漏洞]:::step --> p5[(映像檔倉庫<br/>ECR、Docker Hub)]:::cloud --> p6[CD 自動部署<br/>Kubernetes、ECS]:::step --> p7[滾動更新<br/>藍綠、金絲雀]:::step --> p8[上線後監控<br/>出事退回]:::cloud
+    p1[開分支寫程式<br/>git push]:::aws_plain --> p2[發 PR<br/>審查後合併]:::aws_plain --> p3[CI 自動測試]:::aws_plain --> p4[建置映像檔<br/>掃描漏洞]:::aws_compute --> p5[(映像檔倉庫<br/>ECR、Docker Hub)]:::aws_compute --> p6[CD 自動部署<br/>Kubernetes、ECS]:::aws_compute --> p7[滾動更新<br/>藍綠、金絲雀]:::aws_mgmt --> p8[上線後監控<br/>出事退回]:::aws_plain
   end
   subgraph infra [架構：IaC]
     direction LR
-    r1[架構寫成範本<br/>Terraform、CloudFormation]:::local --> r2[發 PR<br/>先看會改什麼]:::cloud --> r3[合併後自動套用]:::step --> r4[建出 VPC<br/>容器叢集、資料庫]:::cloud
+    r1[架構寫成範本<br/>Terraform、CloudFormation]:::aws_mgmt --> r2[發 PR<br/>先看會改什麼]:::aws_plain --> r3[合併後自動套用]:::aws_plain --> r4[建出 VPC<br/>容器叢集、資料庫]:::aws_network
   end
   subgraph web [前端網站、部落格：託管平台]
     direction LR
-    w1[push 到 GitHub]:::local --> w2[平台自動建置上線<br/>GitHub Pages、Vercel]:::cloud
+    w1[push 到 GitHub]:::aws_plain --> w2[平台自動建置上線<br/>GitHub Pages、Vercel]:::aws_plain
   end
   app ~~~ infra
   infra ~~~ web
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef cloud fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解

@@ -22,18 +22,16 @@ draft: false
 像社團的群組公告：主題是群組，訂閱是加入群組，警報是發公告的人。發的人不用知道群組裡有誰，有加入的都收得到。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  a1[CPU 警報]:::step --> topic[SNS 主題<br/>course-site-alerts]:::key
-  a2[狀態檢查警報]:::step --> topic
-  a3[金絲雀警報]:::step --> topic
-  topic --> e1[Email 訂閱<br/>已確認]:::person
-  topic -.->|還沒確認收不到| e2[Email 訂閱<br/>待確認]:::bad
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  a1[CPU 警報]:::aws_mgmt --> topic[SNS 主題<br/>course-site-alerts]:::aws_mgmt
+  a2[狀態檢查警報]:::aws_mgmt --> topic
+  a3[金絲雀警報]:::aws_mgmt --> topic
+  topic --> e1[Email 訂閱<br/>已確認]:::aws_plain
+  topic -.->|還沒確認收不到| e2[Email 訂閱<br/>待確認]:::aws_bad
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 ## 二、互動動畫

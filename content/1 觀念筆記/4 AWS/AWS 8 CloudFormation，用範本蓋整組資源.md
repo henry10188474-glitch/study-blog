@@ -21,18 +21,16 @@ CloudFormation 三個單元我用一份範本建出 S3 和整套 VPC，再用變
 像蓋房子的設計圖：範本是設計圖，堆疊是照圖蓋好的房子，變更集是改圖前先看「哪面牆要拆」，漂移偵測是比對房子跟設計圖有沒有被偷改。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  tpl[範本 YAML]:::key --> stack[堆疊 Stack<br/>一次建好整組]:::db
-  tpl2[改過的範本]:::key --> cs[變更集<br/>Add / Modify / Replace]:::step --> stack
-  hand[有人在主控台手動改]:::bad -.-> stack
-  drift[漂移偵測]:::step -.->|DRIFTED| stack
-  stack -->|刪堆疊| gone[整組一起刪掉]:::note
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  tpl[範本 YAML]:::aws_plain --> stack[堆疊 Stack<br/>一次建好整組]:::aws_mgmt
+  tpl2[改過的範本]:::aws_plain --> cs[變更集<br/>Add / Modify / Replace]:::aws_mgmt --> stack
+  hand[有人在主控台手動改]:::aws_bad -.-> stack
+  drift[漂移偵測]:::aws_mgmt -.->|DRIFTED| stack
+  stack -->|刪堆疊| gone[整組一起刪掉]:::aws_plain
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 ## 二、互動動畫

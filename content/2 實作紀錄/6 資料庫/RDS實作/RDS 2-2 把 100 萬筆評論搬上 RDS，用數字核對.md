@@ -14,15 +14,14 @@ draft: false
 ## 一、這篇的流程
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  a["git clone<br/>備份檔 reviews.dump 放到主機"]:::step --> b["pg_restore --no-privileges<br/>7.8 秒"]:::step
-  b --> c[("RDS 的 reviews 資料庫")]:::db
-  c --> d["ANALYZE reviews<br/>讓資料庫重新認識資料"]:::step
-  d --> e["核對：1000000 筆、最大編號 1000000、211 MB"]:::ok
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef ok fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  a["git clone<br/>備份檔 reviews.dump 放到主機"]:::aws_plain --> b["pg_restore --no-privileges<br/>7.8 秒"]:::aws_plain
+  b --> c[("RDS 的 reviews 資料庫")]:::aws_database
+  c --> d["ANALYZE reviews<br/>讓資料庫重新認識資料"]:::aws_database
+  d --> e["核對：1000000 筆、最大編號 1000000、211 MB"]:::aws_plain
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 ## 二、拿到備份檔（動作 1）

@@ -22,18 +22,18 @@ AWS 的每一個動作都要先過 IAM 這關。我在 EC2 掛角色讀 S3、幫
 像公司的門禁系統：使用者是員工的識別證，角色是臨時通行證（誰拿到誰就有這些權限），政策是寫著「可以進哪幾間房、能做什麼」的規定。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  user[使用者<br/>給人登入]:::person --> pol[政策 Policy<br/>允許／拒絕哪些動作]:::key
-  ec2[EC2 主機]:::db -->|扮演| role[角色 Role<br/>短效憑證]:::key
+  user[使用者<br/>給人登入]:::aws_plain --> pol[政策 Policy<br/>允許／拒絕哪些動作]:::aws_plain
+  ec2[EC2 主機]:::aws_compute -->|扮演| role[角色 Role<br/>短效憑證]:::aws_security
   role --> pol
-  pol -->|允許| ok[s3:GetObject<br/>讀照片]:::step
-  pol -.->|沒寫到就拒絕| no[刪儲存貯體]:::bad
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  pol -->|允許| ok[s3:GetObject<br/>讀照片]:::aws_storage
+  pol -.->|沒寫到就拒絕| no[刪儲存貯體]:::aws_bad
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
+  classDef aws_storage fill:#7AA116,stroke:#7AA116,color:#ffffff
 ```
 
 ## 二、互動動畫

@@ -16,16 +16,18 @@ draft: false
 ## 一、這篇的流程
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  a["① 安全群組 cxcxc-rds-sg<br/>只讓主機的安全群組連 5432"]:::step --> b["② 子網路群組 cxcxc-rds-subnets<br/>兩個私有子網路（2a、2b）"]:::step
-  b --> c["③～⑦ 建立 RDS<br/>PostgreSQL 18.7、db.t4g.micro、不公開"]:::step
-  c --> d[("⑧ cxcxc-reviews-db<br/>狀態：可用")]:::db
-  d --> e["⑨ 從 cxcxc-app-host 測<br/>accepting connections"]:::ok
-  d --> f["⑩ 從 CloudShell 測<br/>no response"]:::bad
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef ok fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  a["① 安全群組 cxcxc-rds-sg<br/>只讓主機的安全群組連 5432"]:::aws_security --> b["② 子網路群組 cxcxc-rds-subnets<br/>兩個私有子網路（2a、2b）"]:::aws_network
+  b --> c["③～⑦ 建立 RDS<br/>PostgreSQL 18.7、db.t4g.micro、不公開"]:::aws_database
+  c --> d[("⑧ cxcxc-reviews-db<br/>狀態：可用")]:::aws_plain
+  d --> e["⑨ 從 cxcxc-app-host 測<br/>accepting connections"]:::aws_plain
+  d --> f["⑩ 從 CloudShell 測<br/>no response"]:::aws_bad
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 ## 二、先決定誰能連進來（動作 1）

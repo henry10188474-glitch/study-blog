@@ -22,17 +22,14 @@ draft: false
 像大樓的監視器加進出紀錄：每個人刷卡進哪個房間、動了什麼都記下來，出事之後倒帶去看。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  who[某個成員]:::person -->|在主控台刪 80 埠規則| api[AWS API<br/>RevokeSecurityGroupIngress]:::step
-  api --> trail[CloudTrail 事件]:::key
-  trail --> f[篩選：事件名稱、資源]:::note
-  f --> ans[誰、何時、從哪、改了什麼<br/>onBehalfOf 看是哪個人]:::key
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  who[某個成員]:::aws_plain -->|在主控台刪 80 埠規則| api[AWS API<br/>RevokeSecurityGroupIngress]:::aws_plain
+  api --> trail[CloudTrail 事件]:::aws_mgmt
+  trail --> f[篩選：事件名稱、資源]:::aws_plain
+  f --> ans[誰、何時、從哪、改了什麼<br/>onBehalfOf 看是哪個人]:::aws_plain
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 ## 二、互動動畫

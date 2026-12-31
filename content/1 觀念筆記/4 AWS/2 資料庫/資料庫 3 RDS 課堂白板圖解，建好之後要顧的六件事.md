@@ -45,17 +45,19 @@ draft: false
 ### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  rds[(RDS)]:::db
-  rds --> a[搭建]:::key --> a1[資料庫引擎]:::key
-  rds --> b[連線]:::key --> b1[網路結構<br/>Subnet group]:::note
-  rds --> c[帳號權限]:::key --> c1[Secrets Manager<br/>Role、RDS_IAM]:::note
-  rds --> d[系統監控]:::key --> d1[四種忙法<br/>SQL 查詢]:::key
-  rds --> e[資料庫優化]:::key --> e1[索引<br/>讀寫分離]:::key
-  rds --> f[系統備份與還原]:::key --> f1[備份週期<br/>還原]:::key
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  rds[(RDS)]:::aws_database
+  rds --> a[搭建]:::aws_plain --> a1[資料庫引擎]:::aws_database
+  rds --> b[連線]:::aws_plain --> b1[網路結構<br/>Subnet group]:::aws_network
+  rds --> c[帳號權限]:::aws_plain --> c1[Secrets Manager<br/>Role、RDS_IAM]:::aws_security
+  rds --> d[系統監控]:::aws_plain --> d1[四種忙法<br/>SQL 查詢]:::aws_plain
+  rds --> e[資料庫優化]:::aws_database --> e1[索引<br/>讀寫分離]:::aws_plain
+  rds --> f[系統備份與還原]:::aws_plain --> f1[備份週期<br/>還原]:::aws_plain
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 ### 互動動畫
@@ -73,17 +75,16 @@ flowchart LR
 ### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  you[建立 RDS]:::step --> eng{選資料庫引擎}:::key
-  eng --> pg[PostgreSQL]:::db
-  eng --> my[MySQL / MariaDB]:::db
-  eng --> au[Aurora]:::db
-  eng --> ot[Oracle / SQL Server]:::db
-  pg --> same[SQL 照原本的寫法用]:::note
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  you[建立 RDS]:::aws_database --> eng{選資料庫引擎}:::aws_database
+  eng --> pg[PostgreSQL]:::aws_database
+  eng --> my[MySQL / MariaDB]:::aws_database
+  eng --> au[Aurora]:::aws_database
+  eng --> ot[Oracle / SQL Server]:::aws_plain
+  pg --> same[SQL 照原本的寫法用]:::aws_plain
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -101,21 +102,28 @@ flowchart LR
 ### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
   subgraph vpc[VPC]
     subgraph pub[公有子網路 ×2]
-      ap[網站 AP]:::local
+      ap[網站 AP]:::aws_plain
     end
     subgraph sg[Subnet group：私有子網路 ×2]
-      db1[(RDS 主)]:::db
-      db2[(備援)]:::db
+      db1[(RDS 主)]:::aws_database
+      db2[(備援)]:::aws_plain
     end
   end
   ap -->|5432 只開給 AP| db1
-  out[外面的人]:::bad -.->|連不進來| db1
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  out[外面的人]:::aws_bad -.->|連不進來| db1
+  style vpc fill:#ffffff,stroke:#248814,color:#248814
+  style pub fill:#E9F3E6,stroke:#E9F3E6,color:#248814
+  style sg fill:#E6F2F8,stroke:#E6F2F8,color:#147EBA
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  style vpc fill:#ffffff,stroke:#248814,color:#248814
+  style pub fill:#E9F3E6,stroke:#E9F3E6,color:#248814
+  style sg fill:#E6F2F8,stroke:#E6F2F8,color:#147EBA
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -135,14 +143,15 @@ flowchart TB
 ### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  ap[網站 AP]:::local -->|路線一：拿帳密| sm[Secrets Manager]:::key
-  sm -->|帳號密碼| db[(RDS_IAM)]:::db
-  ap -->|路線二：靠角色| role[IAM Role]:::key
+  ap[網站 AP]:::aws_plain -->|路線一：拿帳密| sm[Secrets Manager]:::aws_security
+  sm -->|帳號密碼| db[(RDS_IAM)]:::aws_database
+  ap -->|路線二：靠角色| role[IAM Role]:::aws_security
   role -->|短效憑證| db
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef local fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -163,19 +172,19 @@ flowchart LR
 ### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  db[(RDS)]:::db --> m[系統監控]:::key
-  m --> busy[四種忙法]:::key
-  busy --> b1[大量讀寫]:::note
-  busy --> b2[大量連線佔用]:::note
-  busy --> b3[硬碟讀寫]:::note
-  busy --> b4[暫存使用率]:::note
-  b1 & b2 & b3 & b4 --> cw[CloudWatch<br/>看數字、設警報]:::step
-  m --> sql[SQL 查詢]:::key --> ins[DB Insight<br/>找出是哪一句 SQL 在拖]:::step
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  db[(RDS)]:::aws_database --> m[系統監控]:::aws_plain
+  m --> busy[四種忙法]:::aws_plain
+  busy --> b1[大量讀寫]:::aws_plain
+  busy --> b2[大量連線佔用]:::aws_plain
+  busy --> b3[硬碟讀寫]:::aws_plain
+  busy --> b4[暫存使用率]:::aws_plain
+  b1 & b2 & b3 & b4 --> cw[CloudWatch<br/>看數字、設警報]:::aws_mgmt
+  m --> sql[SQL 查詢]:::aws_plain --> ins[DB Insight<br/>找出是哪一句 SQL 在拖]:::aws_plain
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解
@@ -224,17 +233,16 @@ flowchart LR
 ### 流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  db[(RDS)]:::db --> cyc[備份週期]:::key
-  cyc --> snap[快照]:::note
-  cyc --> pit[Point In Time<br/>還原到某一秒]:::note
-  snap & pit --> rs[還原]:::key
-  rs --> new[(新的一座 RDS<br/>新的端點)]:::db
-  new --> sw[域名切換<br/>網站改連這座]:::step
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  db[(RDS)]:::aws_database --> cyc[備份週期]:::aws_plain
+  cyc --> snap[快照]:::aws_plain
+  cyc --> pit[Point In Time<br/>還原到某一秒]:::aws_plain
+  snap & pit --> rs[還原]:::aws_plain
+  rs --> new[(新的一座 RDS<br/>新的端點)]:::aws_database
+  new --> sw[域名切換<br/>網站改連這座]:::aws_plain
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 > [!tip]- 圖上的名詞看不懂？點開看註解

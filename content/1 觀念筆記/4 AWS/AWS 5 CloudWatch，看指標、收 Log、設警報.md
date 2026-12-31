@@ -22,20 +22,18 @@ draft: false
 像醫院的監測儀：指標是心跳血壓的數字，Log 是護理紀錄，警報是數字超標時響的那個鈴，金絲雀是定時去按門鈴看有沒有人應門。
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  ec2[EC2]:::db -->|CPU、狀態檢查| met[指標 Metrics]:::key
-  agent[CloudWatch Agent]:::step -->|記憶體| met
-  agent -->|nginx Log| logs[Log 群組]:::key
+  ec2[EC2]:::aws_compute -->|CPU、狀態檢查| met[指標 Metrics]:::aws_plain
+  agent[CloudWatch Agent]:::aws_mgmt -->|記憶體| met
+  agent -->|nginx Log| logs[Log 群組]:::aws_plain
   logs -->|篩選條件：狀態碼 ≥ 400| met
-  logs --> ins[Logs Insights<br/>查詢統計]:::note
-  can[金絲雀<br/>每 5 分鐘開網站]:::step --> met
-  met --> al[警報 Alarm]:::key --> sns[SNS 寄信]:::person
-  classDef key fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
-  classDef person fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-  classDef note fill:#f3f4f6,stroke:#9ca3af,color:#374151
+  logs --> ins[Logs Insights<br/>查詢統計]:::aws_mgmt
+  can[金絲雀<br/>每 5 分鐘開網站]:::aws_mgmt --> met
+  met --> al[警報 Alarm]:::aws_mgmt --> sns[SNS 寄信]:::aws_mgmt
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 ## 二、互動動畫

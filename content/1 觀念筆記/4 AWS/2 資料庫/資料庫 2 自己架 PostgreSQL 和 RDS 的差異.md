@@ -30,22 +30,24 @@ draft: false
 ## 二、兩種做法的流程圖
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
   subgraph self [自己架：PostgreSQL 實作]
     direction TB
-    a1[docker-compose.yml<br/>和 .env 密碼]:::local --> a2[(PostgreSQL 容器<br/>資料放 volume)]:::db
-    a3[pgAdmin 容器]:::local -->|服務名稱:5432| a2
+    a1[docker-compose.yml<br/>和 .env 密碼]:::aws_plain --> a2[(PostgreSQL 容器<br/>資料放 volume)]:::aws_database
+    a3[pgAdmin 容器]:::aws_plain -->|服務名稱:5432| a2
   end
   subgraph cloud [AWS 代管：RDS 實作]
     direction TB
-    b1[CloudFormation<br/>建 VPC、私有子網路]:::local --> b2[(RDS PostgreSQL<br/>放在私有子網路)]:::db
-    b3[連線主機 EC2<br/>Session Manager 連進去]:::local -->|安全群組只放行它| b2
+    b1[CloudFormation<br/>建 VPC、私有子網路]:::aws_mgmt --> b2[(RDS PostgreSQL<br/>放在私有子網路)]:::aws_database
+    b3[連線主機 EC2<br/>Session Manager 連進去]:::aws_compute -->|安全群組只放行它| b2
   end
-  a2 --> same[兩邊一樣<br/>寫 SQL、GRANT 權限、加索引]:::step
+  a2 --> same[兩邊一樣<br/>寫 SQL、GRANT 權限、加索引]:::aws_plain
   b2 --> same
-  classDef local fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 - 左邊：資料庫和 pgAdmin 都是自己用 Compose 開的容器，彼此用服務名稱連線。
@@ -77,22 +79,24 @@ flowchart TB
 ## 四、誰要負責什麼
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
   subgraph aws [RDS：AWS 負責]
     direction TB
-    x1[機器、磁碟]:::db
-    x2[作業系統、資料庫軟體更新]:::db
-    x3[備份機制、Multi-AZ 切換]:::db
+    x1[機器、磁碟]:::aws_plain
+    x2[作業系統、資料庫軟體更新]:::aws_database
+    x3[備份機制、Multi-AZ 切換]:::aws_plain
   end
   subgraph me [不管哪一種：自己負責]
     direction TB
-    y1[資料本身]:::bad
-    y2[GRANT 給誰、帳號密碼]:::bad
-    y3[安全群組開給誰]:::bad
-    y4[SQL 寫法、索引]:::bad
+    y1[資料本身]:::aws_bad
+    y2[GRANT 給誰、帳號密碼]:::aws_bad
+    y3[安全群組開給誰]:::aws_bad
+    y4[SQL 寫法、索引]:::aws_bad
   end
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 自己架的時候，左右兩邊全部都是自己的事；用 RDS，左邊交給 AWS，右邊還是自己顧。這就是[[雲端 1 雲端運算的服務模式與部署模式|責任分擔模型]]。

@@ -18,28 +18,37 @@ draft: false
 ## 一、要建的樣子
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  net[網際網路]:::out --> igw[Internet Gateway]:::gate
+  net[網際網路]:::aws_plain --> igw[Internet Gateway]:::aws_network
   subgraph vpc [VPC 10.0.0.0/16]
     subgraph pubA [公有子網路 10.0.1.0/24（可用區 a）]
-      web[EC2 網站<br/>web-sg：80]:::host
-      nat[NAT Gateway<br/>＋Elastic IP]:::gate
+      web[EC2 網站<br/>web-sg：80]:::aws_compute
+      nat[NAT Gateway<br/>＋Elastic IP]:::aws_network
     end
     subgraph privA [私有子網路 10.0.11.0/24（可用區 a）]
-      app[EC2 後端<br/>app-sg]:::host
-      rds[(RDS<br/>rds-sg：5432 只給 app-sg)]:::db
+      app[EC2 後端<br/>app-sg]:::aws_compute
+      rds[(RDS<br/>rds-sg：5432 只給 app-sg)]:::aws_database
     end
     subgraph privB [私有子網路 10.0.12.0/24（可用區 b）]
-      rdsb[RDS 子網路群組<br/>需要第二個可用區]:::db
+      rdsb[RDS 子網路群組<br/>需要第二個可用區]:::aws_database
     end
   end
   igw --> web
   app --> nat --> igw
   app --> rds
-  classDef out fill:#f1f5f9,stroke:#64748b,color:#0f172a
-  classDef gate fill:#fef3c7,stroke:#d97706,color:#78350f
-  classDef host fill:#dcfce7,stroke:#16a34a,color:#14532d
-  classDef db fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+  style vpc fill:#ffffff,stroke:#248814,color:#248814
+  style pubA fill:none,stroke:#147EBA,stroke-dasharray:5 4,color:#147EBA
+  style privA fill:none,stroke:#147EBA,stroke-dasharray:5 4,color:#147EBA
+  style privB fill:none,stroke:#147EBA,stroke-dasharray:5 4,color:#147EBA
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  style vpc fill:#ffffff,stroke:#248814,color:#248814
+  style pubA fill:none,stroke:#147EBA,stroke-dasharray:5 4,color:#147EBA
+  style privA fill:none,stroke:#147EBA,stroke-dasharray:5 4,color:#147EBA
+  style privB fill:none,stroke:#147EBA,stroke-dasharray:5 4,color:#147EBA
 ```
 
 網站要給外面看，放公有子網路；後端和資料庫不用給外面直接連，放私有子網路。RDS 的子網路群組至少要兩個不同可用區的子網路，所以私有子網路切兩個。
@@ -47,9 +56,12 @@ flowchart TB
 ## 二、七個步驟
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  s1["① 規劃網段"]:::step --> s2["② 建 VPC<br/>切子網路"]:::step --> s3["③ 掛 IGW"]:::step --> s4["④ 路由表"]:::step --> s5["⑤ NAT<br/>（需要時）"]:::step --> s6["⑥ 安全群組"]:::step --> s7["⑦ 開主機<br/>驗收"]:::step
-  classDef step fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  s1["① 規劃網段"]:::aws_plain --> s2["② 建 VPC<br/>切子網路"]:::aws_network --> s3["③ 掛 IGW"]:::aws_network --> s4["④ 路由表"]:::aws_network --> s5["⑤ NAT<br/>（需要時）"]:::aws_network --> s6["⑥ 安全群組"]:::aws_security --> s7["⑦ 開主機<br/>驗收"]:::aws_plain
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 | 步驟 | 要做什麼 | 容易漏掉的地方 |

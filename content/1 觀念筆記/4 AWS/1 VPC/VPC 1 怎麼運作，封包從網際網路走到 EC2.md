@@ -42,13 +42,13 @@ VPC（Virtual Private Cloud）就是在 AWS 上圈出一塊**自己的私有網�
 ## 三、使用者連網站，封包經過的五關
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  u[使用者]:::out --> igw[Internet Gateway<br/>大門]:::gate --> rt[路由表<br/>往哪走]:::rt --> nacl[NACL<br/>子網路門禁]:::fw --> sg[Security Group<br/>房門的鎖]:::fw --> ec2[EC2 網站]:::host
-  classDef out fill:#f1f5f9,stroke:#64748b,color:#0f172a
-  classDef gate fill:#fef3c7,stroke:#d97706,color:#78350f
-  classDef rt fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-  classDef fw fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-  classDef host fill:#dcfce7,stroke:#16a34a,color:#14532d
+  u[使用者]:::aws_plain --> igw[Internet Gateway<br/>大門]:::aws_network --> rt[路由表<br/>往哪走]:::aws_network --> nacl[NACL<br/>子網路門禁]:::aws_network --> sg[Security Group<br/>房門的鎖]:::aws_security --> ec2[EC2 網站]:::aws_compute
+  classDef aws_compute fill:#ED7100,stroke:#ED7100,color:#ffffff
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 1. **Internet Gateway**：外面的請求先到大門。一個 VPC 只掛一個 IGW。
@@ -90,14 +90,14 @@ flowchart LR
 ## 六、私有子網路要連外，或要連 S3
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
-  app[私有子網路的 EC2]:::host --> rt{私有路由表}:::rt
-  rt -- "0.0.0.0/0" --> nat[NAT Gateway<br/>在公有子網路]:::gate --> igw[Internet Gateway]:::gate --> net[網際網路<br/>套件來源]:::out
-  rt -- "S3 的網段清單" --> ep[VPC Endpoint<br/>閘道端點]:::gate --> s3[(S3<br/>在 VPC 外面)]:::out
-  classDef out fill:#f1f5f9,stroke:#64748b,color:#0f172a
-  classDef gate fill:#fef3c7,stroke:#d97706,color:#78350f
-  classDef rt fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-  classDef host fill:#dcfce7,stroke:#16a34a,color:#14532d
+  app[私有子網路的 EC2]:::aws_network --> rt{私有路由表}:::aws_network
+  rt -- "0.0.0.0/0" --> nat[NAT Gateway<br/>在公有子網路]:::aws_network --> igw[Internet Gateway]:::aws_network --> net[網際網路<br/>套件來源]:::aws_plain
+  rt -- "S3 的網段清單" --> ep[VPC Endpoint<br/>閘道端點]:::aws_network --> s3[(S3<br/>在 VPC 外面)]:::aws_storage
+  classDef aws_network fill:#8C4FFF,stroke:#8C4FFF,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_storage fill:#7AA116,stroke:#7AA116,color:#ffffff
 ```
 
 - **NAT Gateway**：私有主機只出不進。NAT 自己要放在**公有子網路**、配一個 Elastic IP，按小時和流量收費，不用的時候要記得刪。

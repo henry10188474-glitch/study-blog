@@ -14,15 +14,15 @@ draft: false
 ## 一、這篇的流程
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  w["寫評論"]:::step --> p[("主要資料庫<br/>cxcxc-reviews-db")]:::db
-  p -->|"RDS 自動複製<br/>這次 0.148 秒就看得到"| r[("唯讀複本<br/>cxcxc-reviews-db-replica")]:::db
-  v["看評論的人很多"]:::ok --> r
-  x["想寫到複本"]:::bad -->|"read-only transaction"| r
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef ok fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  w["寫評論"]:::aws_plain --> p[("主要資料庫<br/>cxcxc-reviews-db")]:::aws_database
+  p -->|"RDS 自動複製<br/>這次 0.148 秒就看得到"| r[("唯讀複本<br/>cxcxc-reviews-db-replica")]:::aws_database
+  v["看評論的人很多"]:::aws_plain --> r
+  x["想寫到複本"]:::aws_bad -->|"read-only transaction"| r
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
 ```
 
 ## 二、建立唯讀複本（動作 1）

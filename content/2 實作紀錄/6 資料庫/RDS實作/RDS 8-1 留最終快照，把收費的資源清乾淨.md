@@ -14,16 +14,17 @@ draft: false
 ## 一、這篇的流程
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  a["① 刪唯讀複本"]:::step --> b["② 刪主要資料庫<br/>先留最終快照 cxcxc-reviews-final"]:::db
-  b --> c["③ 移除自己加的<br/>IAM 政策、子網路群組、安全群組"]:::step
-  c --> d["④ 刪 CloudFormation 堆疊<br/>主機、網路、角色一起刪"]:::step
-  d --> e["⑤ 不需要的快照和範本也刪掉"]:::step
-  e --> f["檢查：全部都是 0"]:::ok
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef ok fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  a["① 刪唯讀複本"]:::aws_database --> b["② 刪主要資料庫<br/>先留最終快照 cxcxc-reviews-final"]:::aws_database
+  b --> c["③ 移除自己加的<br/>IAM 政策、子網路群組、安全群組"]:::aws_security
+  c --> d["④ 刪 CloudFormation 堆疊<br/>主機、網路、角色一起刪"]:::aws_mgmt
+  d --> e["⑤ 不需要的快照和範本也刪掉"]:::aws_plain
+  e --> f["檢查：全部都是 0"]:::aws_plain
+  classDef aws_database fill:#3B48CC,stroke:#3B48CC,color:#ffffff
+  classDef aws_mgmt fill:#E7157B,stroke:#E7157B,color:#ffffff
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 ## 二、先刪複本（動作 1）

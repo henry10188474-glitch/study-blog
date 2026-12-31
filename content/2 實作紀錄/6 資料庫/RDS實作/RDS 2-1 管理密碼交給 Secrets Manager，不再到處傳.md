@@ -14,15 +14,15 @@ draft: false
 ## 一、這篇的流程
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  a["source ~/db.sh<br/>檔案裡只有 ARN，沒有密碼"]:::step --> b["Secrets Manager<br/>用主機的 IAM 角色去拿密碼"]:::ok
-  b --> c["PGPASSWORD<br/>只放在這個終端機的環境變數"]:::step
-  c --> d[("cxcxc-reviews-db<br/>psql 連線成功")]:::db
-  e["每 7 天自動換一次密碼"]:::bad -.-> b
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef ok fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  a["source ~/db.sh<br/>檔案裡只有 ARN，沒有密碼"]:::aws_plain --> b["Secrets Manager<br/>用主機的 IAM 角色去拿密碼"]:::aws_security
+  b --> c["PGPASSWORD<br/>只放在這個終端機的環境變數"]:::aws_plain
+  c --> d[("cxcxc-reviews-db<br/>psql 連線成功")]:::aws_plain
+  e["每 7 天自動換一次密碼"]:::aws_bad -.-> b
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 ## 二、看密碼放在哪裡（動作 1）

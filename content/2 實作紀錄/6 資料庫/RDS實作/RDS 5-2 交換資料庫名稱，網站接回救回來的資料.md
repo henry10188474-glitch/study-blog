@@ -14,16 +14,16 @@ draft: false
 ## 一、這篇的流程
 
 ```mermaid
+%%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart TB
-  a["還原的那座先設新密碼<br/>確認連得上"]:::step --> b["舊的改名<br/>cxcxc-reviews-db-old"]:::bad
-  b --> c["新的改名<br/>cxcxc-reviews-db"]:::db
-  c --> d["原本的位址查得到 1000004 筆"]:::ok
-  d --> e["IAM 政策換成新的資源 ID"]:::step
-  e --> f["確認沒問題，刪掉舊的"]:::ok
-  classDef step fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef db fill:#dcfce7,stroke:#16a34a,color:#052e16
-  classDef ok fill:#dbeafe,stroke:#2563eb,color:#172554
-  classDef bad fill:#fee2e2,stroke:#dc2626,color:#450a0a
+  a["還原的那座先設新密碼<br/>確認連得上"]:::aws_plain --> b["舊的改名<br/>cxcxc-reviews-db-old"]:::aws_bad
+  b --> c["新的改名<br/>cxcxc-reviews-db"]:::aws_plain
+  c --> d["原本的位址查得到 1000004 筆"]:::aws_plain
+  d --> e["IAM 政策換成新的資源 ID"]:::aws_security
+  e --> f["確認沒問題，刪掉舊的"]:::aws_plain
+  classDef aws_bad fill:#fdf3f1,stroke:#d91515,color:#a4101d,stroke-dasharray:4 3
+  classDef aws_plain fill:#ffffff,stroke:#232f3e,color:#16191f
+  classDef aws_security fill:#DD344C,stroke:#DD344C,color:#ffffff
 ```
 
 ## 二、先替還原的這座設新密碼（動作 1）
