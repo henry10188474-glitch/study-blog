@@ -15,7 +15,7 @@ aliases:
 ```mermaid
 flowchart LR
   n0["網路與 Cisco<br/>10 個"]:::f
-  n1["AWS<br/>15 個"]:::f
+  n1["AWS<br/>16 個"]:::f
   n2["資料庫<br/>4 個"]:::f
   n3["雲端、DevOps 和容器<br/>6 個"]:::f
   n0 --> n1 --> n2 --> n3
@@ -28,7 +28,7 @@ flowchart LR
 | 遊戲 | 玩什麼 | |
 |---|---|---|
 | 📁 [[3 演練場/1 網路與 Cisco/index\|網路與 Cisco]] | 網路概論和 Cisco 設備的演練：OSI、TCP/UDP、交換器、VLAN、路由、OSPF、ACL、NAT、IPSec（10 個） | 🎮 |
-| 📁 [[3 演練場/2 AWS/index\|AWS]] | AWS 的演練：整體運作的四個複習遊戲，加上 EC2、S3、IAM、VPC、CloudWatch、SNS……（15 個） | 🎮 |
+| 📁 [[3 演練場/2 AWS/index\|AWS]] | AWS 的演練：整體運作的四個複習遊戲，加上 EC2、S3、IAM、VPC、CloudWatch、SNS……（16 個） | 🎮 |
 | 📁 [[3 演練場/3 資料庫/index\|資料庫]] | SQL、自己架和 RDS 的差異、RDS 六條分支、RDS 救火的演練（4 個） | 🎮 |
 | 📁 [[3 演練場/4 雲端、DevOps 和容器/index\|雲端、DevOps 和容器]] | 雲端服務模式、監控、DevOps 全流程、Git、Docker 和 Kubernetes 的演練（6 個） | 🎮 |
 
