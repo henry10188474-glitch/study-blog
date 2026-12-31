@@ -30,7 +30,8 @@
   const titleOf = l => TITLES.filter(t => l >= t[0]).pop()[1]
   let INDEX = null
   const idxUrl = () => { const ic = document.querySelector('link[rel="icon"]'); return ic ? ic.href.replace(/icon\.png.*$/, 'contentIndex.json') : null }
-  async function index() { if (INDEX) return INDEX; try { INDEX = Object.keys(await (await fetch(idxUrl())).json()) } catch (e) { INDEX = [] } return INDEX }
+  let TITLE = {}
+  async function index() { if (INDEX) return INDEX; try { const j = await (await fetch(idxUrl())).json(); INDEX = Object.keys(j); INDEX.forEach(k => TITLE[k] = j[k].title) } catch (e) { INDEX = [] } return INDEX }
   function stats() {
     const exp = Object.keys(D.read).length * 10 + Object.keys(D.clear).length * 30, lv = levelOf(exp)
     const sk = {}; SKILLS.forEach(k => sk[k.k] = { r: 0, t: 0 })
@@ -48,26 +49,24 @@
     const before = stats()
     if (kind === 'read') { if (D.read[id]) return; D.read[id] = Date.now() } else { if (D.clear[id]) return; D.clear[id] = Date.now() }
     const after = stats(); save(D)
-    toast(`<b>[+${kind === 'read' ? 10 : 30} EXP]</b><span>${ic || '✨'} ${label}</span><i style="--w:${Math.round((after.exp - need(after.lv)) / (need(after.lv + 1) - need(after.lv)) * 100)}%"></i>`)
-    if (after.lv > before.lv) setTimeout(() => toast(`<b>[LEVEL UP]</b><span>Lv.${after.lv} ${titleOf(after.lv)}</span>`, true), 500)
-    ACH.forEach((a, i) => { if (!D.ach[a.id] && a.ok(after)) { D.ach[a.id] = Date.now(); save(D); setTimeout(() => toast(`<b>[ACHIEVEMENT]</b><span>${a.ic} ${a.n}：${a.d}</span>`, true), 900 + i * 150) } })
+    toast(`<b>+${kind === 'read' ? 10 : 30} EXP</b><span>${ic || '✨'} ${label}</span><i style="--w:${Math.round((after.exp - need(after.lv)) / (need(after.lv + 1) - need(after.lv)) * 100)}%"></i>`)
+    if (after.lv > before.lv) setTimeout(() => toast(`<b>升級了！</b><span>Lv.${after.lv} ${titleOf(after.lv)}</span>`, true), 500)
+    ACH.forEach((a, i) => { if (!D.ach[a.id] && a.ok(after)) { D.ach[a.id] = Date.now(); save(D); setTimeout(() => toast(`<b>解鎖成就</b><span>${a.ic} ${a.n}：${a.d}</span>`, true), 900 + i * 150) } })
     render()
   }
   // ---- 首頁的玩家狀態欄 ----
-  const bar = (p, n) => { const f = Math.round(p / 100 * n); return '█'.repeat(f) + '░'.repeat(n - f) }
   function render() {
+    const rec = document.getElementById('recent-visits')
+    if (rec) { const list = Object.entries(D.read).sort((a, b) => b[1] - a[1]).slice(0, 5); const base = idxUrl() ? idxUrl().replace(/static\/contentIndex\.json$/, '') : './'
+      if (list.length) rec.innerHTML = list.map(([slug]) => { const k = SKILLS.find(x => x.k === skillOf(slug)); return `<a href="${base}${slug}">${(TITLE[slug] || slug.split('/').pop()).replace(/</g, '&lt;')}<span>${k ? k.n : ''}</span></a>` }).join('') }
     const el = document.getElementById('player-status'); if (!el) return
     const s = stats(), lo = need(s.lv), hi = need(s.lv + 1), pct = Math.min(100, Math.round((s.exp - lo) / (hi - lo) * 100))
-    const total = Object.values(s.sk).reduce((a, b) => a + b.t, 0), got = ACH.filter(a => D.ach[a.id]).length
-    el.innerHTML = `<div class="st">
-      <div class="st-row"><span class="k">LEVEL</span><span class="v"><b>Lv.${s.lv}</b> ${titleOf(s.lv)}</span></div>
-      <div class="st-row"><span class="k">EXP</span><span class="v"><span class="bar">[${bar(pct, 20)}]</span> ${s.exp} / ${hi}</span></div>
-      <div class="st-row"><span class="k">READ</span><span class="v">${s.readN} / ${total} 篇　<span class="k2">CLEARED</span> ${s.clearN} 個演練</span></div>
-      <div class="st-sep">-- skills --</div>
-      ${SKILLS.map(k => { const v = s.sk[k.k], p = v.t ? Math.round(v.r / v.t * 100) : 0; return `<div class="st-row"><span class="k sk">${k.n}</span><span class="v"><span class="bar">[${bar(p, 14)}]</span> ${v.r}/${v.t}</span></div>` }).join('')}
-      <div class="st-sep">-- achievements ${got}/${ACH.length} --</div>
-      <div class="st-ach">${ACH.map(a => `<span class="${D.ach[a.id] ? 'on' : ''}" title="${a.n}：${a.d}">${a.ic}</span>`).join('')}</div>
-      <div class="st-note"># 第一次讀一篇 +10 EXP，演練打到「任務完成」+30 EXP；進度存在這台瀏覽器。<button id="rpg-reset">reset</button></div></div>`
+    const total = Object.values(s.sk).reduce((a, b) => a + b.t, 0)
+    el.innerHTML = `<div class="kv"><div><small>等級</small><span class="big">Lv.${s.lv}</span></div><div><small>已讀</small><span class="big">${s.readN}</span></div><div><small>演練完成</small><span class="big">${s.clearN}</span></div></div>
+      <div class="title">${titleOf(s.lv)}　·　EXP ${s.exp} / ${hi}</div><div class="pb"><i style="width:${pct}%"></i></div>
+      ${SKILLS.map(k => { const v = s.sk[k.k], p = v.t ? Math.round(v.r / v.t * 100) : 0; return `<div class="sk"><span>${k.ic} ${k.n}</span><span class="pb"><i style="width:${p}%"></i></span><span>${v.r}/${v.t}</span></div>` }).join('')}
+      <div class="ach">${ACH.map(a => `<span class="${D.ach[a.id] ? 'on' : ''}" title="${a.n}：${a.d}">${a.ic}</span>`).join('')}</div>
+      <div class="note">第一次讀一篇 +10 EXP，演練完成 +30 EXP；共 ${total} 篇。<button id="rpg-reset">重置</button></div>`
     document.getElementById('rpg-reset').onclick = () => { if (confirm('確定要把等級和經驗值歸零嗎？')) { D.read = {}; D.clear = {}; D.ach = {}; save(D); render() } }
   }
   // ---- 每次換頁 ----

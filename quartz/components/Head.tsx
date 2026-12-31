@@ -60,10 +60,10 @@ export default (() => {
       <head>
         <title>{title}</title>
         <meta charSet="utf-8" />
-        {/* 網站預設深色（深色科技 RPG 風格）；自己切過淺色就照自己的設定 */}
+        {/* 網站預設淺色（AWS 主控台風）；自己切過深色就照自己的設定 */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(!localStorage.getItem("theme"))localStorage.setItem("theme","dark")}catch(e){}`,
+            __html: `try{if(!localStorage.getItem("theme"))localStorage.setItem("theme","light")}catch(e){}`,
           }}
         />
         {/* 玩家狀態欄和經驗值 */}

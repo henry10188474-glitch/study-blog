@@ -16,28 +16,28 @@ configuration:
       header: Noto Sans TC
       body: Noto Sans TC
       code: IBM Plex Mono
-    # 終端機風格：黑底綠字、琥珀色滑過；淺色模式是米白紙張配深綠
+    # AWS 主控台風：淺灰底、白色方塊、藍色連結、橘色重點；深色模式照主控台的深色模式
     colors:
       lightMode:
-        light: "#f7f6ef"
-        lightgray: "#d9d9cb"
-        gray: "#6c7565"
-        darkgray: "#2a3226"
-        dark: "#121811"
-        secondary: "#15803d"
-        tertiary: "#b45309"
-        highlight: rgba(21, 128, 61, 0.07)
-        textHighlight: "#fbbf2455"
+        light: "#f2f3f3"
+        lightgray: "#d5dbdb"
+        gray: "#5f6b7a"
+        darkgray: "#16191f"
+        dark: "#000716"
+        secondary: "#0972d3"
+        tertiary: "#ec7211"
+        highlight: rgba(9, 114, 211, 0.07)
+        textHighlight: "#ff990044"
       darkMode:
-        light: "#0c100c"
-        lightgray: "#233023"
-        gray: "#6b8a6b"
-        darkgray: "#cde2cd"
-        dark: "#eefbee"
-        secondary: "#4ade80"
-        tertiary: "#fbbf24"
-        highlight: rgba(74, 222, 128, 0.08)
-        textHighlight: "#fbbf2455"
+        light: "#0f1b2a"
+        lightgray: "#414d5c"
+        gray: "#8d99a8"
+        darkgray: "#d1d5db"
+        dark: "#fbfbfb"
+        secondary: "#539fe5"
+        tertiary: "#ff9900"
+        highlight: rgba(83, 159, 229, 0.12)
+        textHighlight: "#ff990044"
 
 # 文章屬性區不顯示 aliases（aliases 只用來讓舊網址轉到新位置）
 plugins:
