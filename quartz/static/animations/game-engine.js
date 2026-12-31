@@ -275,6 +275,7 @@
     function confetti(){ const cs=['#f59e0b','#10b981','#3b82f6','#ef4444','#8b5cf6','#ec4899']; for(let i=0;i<70;i++){ const d=document.createElement('div'); d.className='conf'; d.style.left=Math.random()*100+'vw'; d.style.background=cs[i%cs.length]; d.style.animationDuration=(1.6+Math.random()*1.6)+'s'; d.style.animationDelay=(Math.random()*.6)+'s'; document.body.appendChild(d); setTimeout(()=>d.remove(),4000);} }
     function result(win){
       clearT(); const ratio=total?right/total:1; const stars= !win?0 : (ratio>=0.9&&hearts===MAXH)?3 : ratio>=0.7?2 : 1;
+      if(win) try{localStorage.setItem('rpg-clear-'+(cfg.key||cfg.title),cfg.title||document.title)}catch(e){}
       const prev=getBest(), rec=win&&score>prev; if(rec) try{localStorage.setItem(KEY,score)}catch(e){}
       $('gStage').textContent=win?'任務完成':'任務失敗';
       main.innerHTML=`<div class="center">

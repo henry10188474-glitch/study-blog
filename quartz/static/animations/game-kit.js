@@ -62,6 +62,7 @@
       $('kGo').onclick=go; };
     K.confetti=()=>{ const cs=['#f59e0b','#10b981','#3b82f6','#ef4444','#8b5cf6','#ec4899']; for(let i=0;i<70;i++){ const d=document.createElement('div'); d.className='conf'; d.style.left=Math.random()*100+'vw'; d.style.background=cs[i%cs.length]; d.style.animationDuration=(1.6+Math.random()*1.6)+'s'; d.style.animationDelay=(Math.random()*.6)+'s'; document.body.appendChild(d); setTimeout(()=>d.remove(),4000);} };
     K.result=(win,extra,again)=>{ const ratio=K.total?K.right/K.total:1; const stars=!win?0:(ratio>=0.9&&K.hearts>=K.maxH)?3:ratio>=0.7?2:1;
+      if(win) try{localStorage.setItem('rpg-clear-'+(opt.key||opt.title),opt.title||document.title)}catch(e){}
       let prev=0; try{prev=+localStorage.getItem(BK)||0}catch(e){} const rec=win&&K.score>prev; if(rec) try{localStorage.setItem(BK,K.score)}catch(e){}
       const saved=K.review.save();
       K.stage(win?'任務完成':'任務失敗');

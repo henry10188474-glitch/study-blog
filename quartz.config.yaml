@@ -16,6 +16,28 @@ configuration:
       header: Noto Sans TC
       body: Noto Sans TC
       code: IBM Plex Mono
+    # 深色科技 RPG：深藍底、青色連結、紫色滑過；淺色模式用同一組色系
+    colors:
+      lightMode:
+        light: "#f3f6fc"
+        lightgray: "#d6deec"
+        gray: "#66789a"
+        darkgray: "#27324a"
+        dark: "#0f172a"
+        secondary: "#0369a1"
+        tertiary: "#7c3aed"
+        highlight: rgba(3, 105, 161, 0.08)
+        textHighlight: "#facc1566"
+      darkMode:
+        light: "#0a0f1e"
+        lightgray: "#1f2b45"
+        gray: "#6f82a8"
+        darkgray: "#c8d3ea"
+        dark: "#eef3ff"
+        secondary: "#38bdf8"
+        tertiary: "#a78bfa"
+        highlight: rgba(56, 189, 248, 0.1)
+        textHighlight: "#facc1555"
 
 # 文章屬性區不顯示 aliases（aliases 只用來讓舊網址轉到新位置）
 plugins:

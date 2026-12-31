@@ -428,3 +428,8 @@ AI 助手每次整理後在最下面加一筆，舊的不刪。
 - 文章裡的 35 個遊戲 iframe 換成「🎮 到小遊戲區玩」連結，遊戲只放在小遊戲項目，不重複
 - 首頁加上小遊戲表，原本「有動畫和小遊戲的文章」改成只列動畫；make_indexes 會處理 3 小遊戲（用「遊戲列表」「玩法順序」的說法）
 - 產生程式：scripts/games_section.py
+
+## 2026-12-31 深色科技 RPG 風格、玩家狀態欄和經驗值
+- 配色改成深色科技 RPG（quartz.config.yaml 的 colors），預設深色（Head.tsx 加一行：沒選過主題就用深色），深色背景加淡淡的格線和光暈，標題、表格、連結加發光效果（custom.scss）
+- 新增 quartz/static/rpg/player.js：讀一篇文章第一次 +10 EXP、小遊戲任務完成 +30 EXP，等級、稱號、五棵技能樹（網路基礎、Linux、雲端與 DevOps、AWS、容器與 K8s）、11 個成就；全部存在瀏覽器 localStorage，技能樹總數從 contentIndex.json 自動算
+- 首頁加「🧑‍💻 玩家狀態」；game-kit.js、game-engine.js 通關時寫 rpg-clear-<遊戲>
